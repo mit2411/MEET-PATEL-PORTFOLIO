@@ -1,2497 +1,1637 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Meet Patel | Developer & Security Portfolio</title>
-    <meta name="description" content="Meet Patel - Computer Science Engineering Student, Web Developer and Cybersecurity Enthusiast" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meet Patel | Developer & Security Portfolio</title>
+<meta name="description" content="Meet Patel - Computer Science Engineering Student, Web Developer and Cybersecurity Enthusiast">
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- Fonts & Lucide Icons -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest">
-    </script>
+<style>
+/* =========================================================
+   DESIGN SYSTEM & VARIABLES
+========================================================= */
+:root {
+    --bg-dark: #05070f;
+    --bg-card: rgba(15, 23, 42, 0.55);
+    --bg-card-hover: rgba(30, 41, 59, 0.7);
+    --border-color: rgba(255, 255, 255, 0.08);
+    --border-hover: rgba(139, 92, 246, 0.4);
+    
+    --primary: #8b5cf6;
+    --primary-glow: rgba(139, 92, 246, 0.35);
+    --secondary: #06b6d4;
+    --accent: #38bdf8;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --success: #10b981;
+    
+    --font-main: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    <!-- Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js">
-    </script>
-    <script src="https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js">
-    </script>
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-    <style>
-        /* =========================================================
-           DESIGN SYSTEM & VARIABLES
-        ========================================================= */
-        :root {
-            --bg-dark: #05070f;
-            --bg-card: rgba(15, 23, 42, 0.55);
-            --bg-card-hover: rgba(30, 41, 59, 0.7);
-            --border-color: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(139, 92, 246, 0.4);
-            --primary: #8b5cf6;
-            --primary-glow: rgba(139, 92, 246, 0.35);
-            --secondary: #06b6d4;
-            --accent: #38bdf8;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --success: #10b981;
-            --danger: #ef4444;
-            --font-main: 'Plus Jakarta Sans', sans-serif;
-            --font-mono: 'JetBrains Mono', monospace;
-            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+html {
+    scroll-behavior: smooth;
+}
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        html {
-            scroll-behavior: smooth;
-        }
-        body {
-            font-family: var(--font-main);
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            overflow-x: hidden;
-            line-height: 1.6;
-            min-height: 100vh;
-        }
-        a {
-            text-decoration: none;
-            color: inherit;
-        }
-        button,
-        input,
-        textarea {
-            font-family: inherit;
-        }
+body {
+    font-family: var(--font-main);
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    overflow-x: hidden;
+    line-height: 1.6;
+}
 
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: var(--bg-dark);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #1e293b;
-            border-radius: 10px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary);
-        }
+a {
+    text-decoration: none;
+    color: inherit;
+}
 
-        .ambient-glow {
-            position: fixed;
-            border-radius: 50%;
-            filter: blur(120px);
-            pointer-events: none;
-            z-index: -2;
-            opacity: 0.5;
-        }
-        .glow-1 {
-            width: 500px;
-            height: 500px;
-            top: -100px;
-            left: -100px;
-            background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
-        }
-        .glow-2 {
-            width: 400px;
-            height: 400px;
-            top: 40%;
-            right: -100px;
-            background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%);
-        }
-        .glow-3 {
-            width: 600px;
-            height: 600px;
-            bottom: -100px;
-            left: 20%;
-            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
-        }
+button, input, textarea {
+    font-family: inherit;
+}
 
-        .grid-overlay {
-            position: fixed;
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-            background-size: 40px 40px;
-            z-index: -1;
-            pointer-events: none;
-        }
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: var(--bg-dark);
+}
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+}
 
-        .container {
-            width: min(1200px, 90%);
-            margin: auto;
-        }
+/* Dynamic Ambient Glow Objects */
+.ambient-glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: -2;
+    opacity: 0.5;
+}
+.glow-1 {
+    width: 500px;
+    height: 500px;
+    top: -100px;
+    left: -100px;
+    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+}
+.glow-2 {
+    width: 400px;
+    height: 400px;
+    top: 40%;
+    right: -100px;
+    background: radial-gradient(circle, rgba(6, 182, 212, 0.25) 0%, transparent 70%);
+}
+.glow-3 {
+    width: 600px;
+    height: 600px;
+    bottom: -100px;
+    left: 20%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%);
+}
 
-        section {
-            padding: 120px 0;
-        }
+.grid-overlay {
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    z-index: -1;
+    pointer-events: none;
+}
 
-        .section-label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            color: var(--secondary);
-            font-size: 13px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 12px;
-        }
-        .section-heading {
-            font-size: clamp(32px, 5vw, 48px);
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.15;
-        }
-        .section-description {
-            max-width: 600px;
-            margin-top: 14px;
-            color: var(--text-muted);
-            font-size: 16px;
-        }
-        .section-header {
-            margin-bottom: 60px;
-        }
+.container {
+    width: min(1200px, 90%);
+    margin: auto;
+}
 
-        .gradient-text {
-            background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #38bdf8 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-        }
+/* Section Header Styles */
+section {
+    padding: 120px 0;
+}
+.section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+.section-heading {
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.15;
+}
+.section-description {
+    max-width: 600px;
+    margin-top: 14px;
+    color: var(--text-muted);
+    font-size: 16px;
+}
+.section-header {
+    margin-bottom: 60px;
+}
 
-        .glass-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            transition: var(--transition);
-        }
-        .glass-card:hover {
-            border-color: var(--border-hover);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 92, 246, 0.15);
-        }
+/* Gradient Text Effect */
+.gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #c4b5fd 50%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
 
-        /* =========================================================
-           AUTH OVERLAY
-        ========================================================= */
-        .auth-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 9999;
-            background: rgba(5, 7, 15, 0.92);
-            backdrop-filter: blur(24px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
-        }
-        .auth-overlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
+/* Glassmorphism Card Style */
+.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    transition: var(--transition);
+}
+.glass-card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 92, 246, 0.15);
+}
 
-        .auth-modal {
-            width: 100%;
-            max-width: 440px;
-            background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: 24px;
-            padding: 40px 36px;
-            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6);
-            position: relative;
-            max-height: 90vh;
-            overflow-y: auto;
-        }
-        .auth-modal::-webkit-scrollbar {
-            width: 4px;
-        }
-        .auth-modal .close-auth {
-            position: absolute;
-            top: 16px;
-            right: 20px;
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 24px;
-            cursor: pointer;
-            transition: var(--transition);
-            padding: 4px 8px;
-            border-radius: 8px;
-        }
-        .auth-modal .close-auth:hover {
-            color: var(--text-main);
-            background: rgba(255, 255, 255, 0.05);
-        }
+/* =========================================================
+   NAVBAR
+========================================================= */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 80px;
+    z-index: 1000;
+    transition: var(--transition);
+}
+.navbar.scrolled {
+    background: rgba(5, 7, 15, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.nav-container {
+    height: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.logo {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.logo span {
+    color: var(--primary);
+}
+.nav-links {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+}
+.nav-links a {
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+}
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--text-main);
+}
+.nav-links a.active::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 2px;
+}
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.icon-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: var(--transition);
+}
+.icon-btn:hover {
+    border-color: var(--primary);
+    background: rgba(139, 92, 246, 0.1);
+}
+.menu-btn {
+    display: none;
+}
 
-        .auth-modal .logo-mini {
-            text-align: center;
-            margin-bottom: 24px;
-        }
-        .auth-modal .logo-mini .icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: 800;
-            color: #fff;
-            box-shadow: 0 0 30px var(--primary-glow);
-        }
-        .auth-modal .logo-mini h2 {
-            margin-top: 12px;
-            font-size: 22px;
-            font-weight: 700;
-        }
-        .auth-modal .logo-mini p {
-            color: var(--text-muted);
-            font-size: 14px;
-        }
+/* =========================================================
+   HERO SECTION
+========================================================= */
+.hero {
+    min-height: 100vh;
+    padding-top: 100px;
+    display: flex;
+    align-items: center;
+}
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 60px;
+    align-items: center;
+}
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 100px;
+    background: rgba(16, 185, 129, 0.08);
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+}
+.status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--success);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--success);
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
 
-        .auth-tabs {
-            display: flex;
-            gap: 4px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 12px;
-            padding: 4px;
-            margin-bottom: 24px;
-            border: 1px solid var(--border-color);
-        }
-        .auth-tabs button {
-            flex: 1;
-            padding: 10px;
-            border: none;
-            background: transparent;
-            border-radius: 10px;
-            color: var(--text-muted);
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-        .auth-tabs button.active {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
-        }
-        .auth-tabs button:hover:not(.active) {
-            color: var(--text-main);
-        }
+.hero h1 {
+    margin-top: 24px;
+    font-size: clamp(48px, 6.5vw, 84px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+}
+.hero-role {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#typing {
+    color: var(--secondary);
+    font-family: var(--font-mono);
+}
+.cursor {
+    color: var(--primary);
+    animation: blink 0.8s infinite;
+}
+@keyframes blink { 50% { opacity: 0; } }
 
-        .auth-form .form-group {
-            margin-bottom: 16px;
-        }
-        .auth-form .form-group label {
-            display: block;
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-        }
-        .auth-form .form-group input {
-            width: 100%;
-            padding: 12px 16px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-main);
-            font-size: 14px;
-            outline: none;
-            transition: var(--transition);
-        }
-        .auth-form .form-group input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
-        }
-        .auth-form .form-group input::placeholder {
-            color: var(--text-muted);
-            opacity: 0.5;
-        }
+.hero-description {
+    max-width: 580px;
+    margin-top: 20px;
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.7;
+}
 
-        .auth-form .forgot-row {
-            display: flex;
-            justify-content: flex-end;
-            margin: -4px 0 16px;
-        }
-        .auth-form .forgot-row button {
-            background: none;
-            border: none;
-            color: var(--secondary);
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-        .auth-form .forgot-row button:hover {
-            color: var(--primary);
-        }
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 36px;
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 28px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    transition: var(--transition);
+    cursor: pointer;
+    border: none;
+}
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+    color: white;
+    box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+}
+.btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px -5px rgba(139, 92, 246, 0.6);
+}
+.btn-outline {
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+}
+.btn-outline:hover {
+    border-color: var(--primary);
+    background: rgba(139, 92, 246, 0.1);
+    transform: translateY(-3px);
+}
 
-        .auth-btn {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            background: linear-gradient(135deg, var(--primary), #6d28d9);
-            color: #fff;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            transition: var(--transition);
-            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
-        }
-        .auth-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 32px rgba(139, 92, 246, 0.45);
-        }
-        .auth-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-            transform: none;
-        }
+.social-row {
+    display: flex;
+    gap: 16px;
+    margin-top: 32px;
+}
+.social-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+    transition: var(--transition);
+}
+.social-icon:hover {
+    color: var(--primary);
+    border-color: var(--primary);
+    transform: translateY(-3px);
+    background: rgba(139, 92, 246, 0.1);
+}
 
-        .auth-divider {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin: 20px 0;
-            color: var(--text-muted);
-            font-size: 13px;
-        }
-        .auth-divider::before,
-        .auth-divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: var(--border-color);
-        }
+/* Hero Profile Card */
+.hero-profile {
+    display: flex;
+    justify-content: center;
+    position: relative;
+}
+.profile-card {
+    width: min(380px, 100%);
+    padding: 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+.profile-avatar {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    display: grid;
+    place-items: center;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 50px rgba(139, 92, 246, 0.3);
+    position: relative;
+}
 
-        .google-btn {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.04);
-            color: var(--text-main);
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-        }
-        .google-btn:hover {
-            border-color: var(--primary);
-            background: rgba(139, 92, 246, 0.08);
-            transform: translateY(-2px);
-        }
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.profile-card h3 {
+    font-size: 26px;
+    font-weight: 700;
+}
+.profile-card p {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.available {
+    margin-top: 24px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--success);
+    font-size: 13px;
+    font-weight: 600;
+}
 
-        .auth-message {
-            margin-top: 14px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 13px;
-            font-weight: 500;
-            display: none;
-        }
-        .auth-message.error {
-            display: block;
-            background: rgba(239, 68, 68, 0.12);
-            color: var(--danger);
-            border: 1px solid rgba(239, 68, 68, 0.2);
-        }
-        .auth-message.success {
-            display: block;
-            background: rgba(16, 185, 129, 0.12);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.2);
-        }
+/* =========================================================
+   ABOUT SECTION
+========================================================= */
+.about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: center;
+}
+.about-text h3 {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.about-text p {
+    margin-top: 18px;
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.7;
+}
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+.stat-card {
+    padding: 30px;
+}
+.stat-number {
+    font-size: 42px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    color: var(--secondary);
+}
+.stat-card p {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+}
 
-        .auth-form .hidden-form {
-            display: none;
-        }
+/* =========================================================
+   SKILLS SECTION
+========================================================= */
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+.skill-card {
+    padding: 28px;
+}
+.skill-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.skill-name {
+    font-weight: 700;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.skill-percent {
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 14px;
+}
+.skill-bar {
+    height: 8px;
+    margin-top: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+.skill-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+    border-radius: 10px;
+    transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.skill-card p {
+    margin-top: 14px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
 
-        /* =========================================================
-           NAVBAR
-        ========================================================= */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 80px;
-            z-index: 1000;
-            transition: var(--transition);
-        }
-        .navbar.scrolled {
-            background: rgba(5, 7, 15, 0.85);
-            backdrop-filter: blur(20px);
-            border-bottom: 1px solid var(--border-color);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        }
-        .nav-container {
-            height: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .logo {
-            font-size: 24px;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .logo span {
-            color: var(--primary);
-        }
-        .nav-links {
-            display: flex;
-            gap: 32px;
-            list-style: none;
-            align-items: center;
-        }
-        .nav-links a {
-            color: var(--text-muted);
-            font-size: 14px;
-            font-weight: 500;
-            transition: var(--transition);
-            position: relative;
-        }
-        .nav-links a:hover,
-        .nav-links a.active {
-            color: var(--text-main);
-        }
-        .nav-links a.active::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            left: 0;
-            width: 100%;
-            height: 2px;
-            background: var(--primary);
-            border-radius: 2px;
-        }
+/* =========================================================
+   PROJECTS SECTION
+========================================================= */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+.project-card {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.project-cover {
+    height: 180px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
+    border-bottom: 1px solid var(--border-color);
+}
+.project-icon {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text-main);
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-color);
+}
+.project-body {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.project-index {
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+.project-body h3 {
+    margin-top: 8px;
+    font-size: 22px;
+    font-weight: 700;
+}
+.project-body p {
+    margin-top: 10px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+}
+.tags span {
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
+.project-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 24px;
+}
+.project-footer a {
+    color: var(--secondary);
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: var(--transition);
+}
+.project-footer a:hover {
+    color: var(--primary);
+    transform: translateX(3px);
+}
 
-        .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .icon-btn {
-            width: 44px;
-            height: 44px;
-            display: grid;
-            place-items: center;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: var(--bg-card);
-            color: var(--text-main);
-            cursor: pointer;
-            transition: var(--transition);
-        }
-        .icon-btn:hover {
-            border-color: var(--primary);
-            background: rgba(139, 92, 246, 0.1);
-        }
+/* =========================================================
+   EDUCATION SECTION
+========================================================= */
+.timeline {
+    max-width: 800px;
+    margin: auto;
+    position: relative;
+    padding-left: 30px;
+}
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 2px;
+    background: var(--border-color);
+}
+.timeline-item {
+    position: relative;
+    padding-bottom: 40px;
+}
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+.timeline-dot {
+    position: absolute;
+    left: -35px;
+    top: 6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary);
+    box-shadow: 0 0 12px var(--primary);
+}
+.timeline-date {
+    font-family: var(--font-mono);
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+.timeline-card {
+    padding: 28px;
+    margin-top: 10px;
+}
+.timeline-card h3 {
+    font-size: 20px;
+    font-weight: 700;
+}
+.timeline-card h4 {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-top: 4px;
+}
+.timeline-card p {
+    margin-top: 12px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
 
-        .auth-nav-btn {
-            padding: 10px 22px;
-            border-radius: 12px;
-            border: none;
-            background: linear-gradient(135deg, var(--primary), #6d28d9);
-            color: #fff;
-            font-weight: 600;
-            font-size: 14px;
-            cursor: pointer;
-            transition: var(--transition);
-            box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
-        }
-        .auth-nav-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.4);
-        }
+/* =========================================================
+   CERTIFICATES SECTION
+========================================================= */
+.certificate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+.certificate-card {
+    padding: 28px;
+}
+.certificate-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(139, 92, 246, 0.1);
+    color: var(--primary);
+}
+.certificate-card h3 {
+    margin-top: 20px;
+    font-size: 20px;
+    font-weight: 700;
+}
+.certificate-card p {
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-size: 14px;
+}
 
-        .user-badge {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 6px 16px 6px 6px;
-            border-radius: 30px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-        }
-        .user-badge .avatar {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            display: grid;
-            place-items: center;
-            font-weight: 700;
-            font-size: 14px;
-            color: #fff;
-        }
-        .user-badge .name {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-main);
-            max-width: 120px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .user-badge .logout-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            cursor: pointer;
-            font-size: 18px;
-            transition: var(--transition);
-            padding: 4px;
-            border-radius: 6px;
-        }
-        .user-badge .logout-btn:hover {
-            color: var(--danger);
-            background: rgba(239, 68, 68, 0.1);
-        }
+/* =========================================================
+   RESUME SECTION
+========================================================= */
+.resume-wrapper {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 40px;
+    align-items: center;
+}
+.resume-text h3 {
+    font-size: 36px;
+    font-weight: 700;
+}
+.resume-text p {
+    margin-top: 16px;
+    color: var(--text-muted);
+    font-size: 16px;
+    margin-bottom: 28px;
+}
+.resume-preview {
+    padding: 40px;
+}
+.resume-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.resume-top h3 {
+    font-size: 28px;
+    font-weight: 800;
+}
+.resume-top p {
+    color: var(--secondary);
+    font-size: 14px;
+    font-weight: 600;
+}
+.resume-avatar-mini {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--primary);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+}
+.resume-line {
+    height: 1px;
+    background: var(--border-color);
+    margin: 24px 0;
+}
+.resume-preview strong {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+}
+.resume-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.resume-skill {
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 12px;
+    font-family: var(--font-mono);
+}
 
-        .menu-btn {
-            display: none;
-        }
+/* =========================================================
+   CONTACT SECTION
+========================================================= */
+.contact-box {
+    max-width: 750px;
+    margin: auto;
+    text-align: center;
+}
+.contact-details {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 32px;
+}
+.contact-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 24px;
+    border-radius: 100px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    font-size: 14px;
+    transition: var(--transition);
+}
+.contact-pill:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+}
+.contact-form {
+    display: grid;
+    gap: 16px;
+    margin-top: 40px;
+}
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 16px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: white;
+    outline: none;
+    transition: var(--transition);
+    font-size: 15px;
+}
+.contact-form input:focus,
+.contact-form textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+}
+.contact-form textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+.form-message {
+    display: none;
+    color: var(--success);
+    font-size: 14px;
+    margin-top: 10px;
+}
 
-        /* =========================================================
-           HERO
-        ========================================================= */
-        .hero {
-            min-height: 100vh;
-            padding-top: 100px;
-            display: flex;
-            align-items: center;
-        }
-        .hero-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 0.8fr;
-            gap: 60px;
-            align-items: center;
-        }
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 16px;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 100px;
-            background: rgba(16, 185, 129, 0.08);
-            color: var(--success);
-            font-size: 13px;
-            font-weight: 600;
-            font-family: var(--font-mono);
-        }
-        .status-dot {
-            width: 8px;
-            height: 8px;
-            background: var(--success);
-            border-radius: 50%;
-            box-shadow: 0 0 10px var(--success);
-            animation: pulse 2s infinite;
-        }
-        @keyframes pulse {
-            0% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 0 10px rgba(16, 185, 129, 0);
-            }
-            100% {
-                transform: scale(0.95);
-                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
-            }
-        }
+/* =========================================================
+   FOOTER & BACK TO TOP
+========================================================= */
+footer {
+    padding: 40px 0;
+    border-top: 1px solid var(--border-color);
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+.back-top {
+    position: fixed;
+    right: 30px;
+    bottom: 30px;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-card);
+    color: white;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition);
+    z-index: 100;
+}
+.back-top.show {
+    opacity: 1;
+    visibility: visible;
+}
+.back-top:hover {
+    border-color: var(--primary);
+    background: var(--primary);
+    transform: translateY(-3px);
+}
 
-        .hero h1 {
-            margin-top: 24px;
-            font-size: clamp(48px, 6.5vw, 84px);
-            font-weight: 800;
-            line-height: 1.05;
-            letter-spacing: -2px;
-        }
-        .hero-role {
-            margin-top: 20px;
-            font-size: 24px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        #typing {
-            color: var(--secondary);
-            font-family: var(--font-mono);
-        }
-        .cursor {
-            color: var(--primary);
-            animation: blink 0.8s infinite;
-        }
-        @keyframes blink {
-            50% {
-                opacity: 0;
-            }
-        }
+/* =========================================================
+   SCROLL REVEAL ANIMATIONS
+========================================================= */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal.show {
+    opacity: 1;
+    transform: translateY(0);
+}
 
-        .hero-description {
-            max-width: 580px;
-            margin-top: 20px;
-            color: var(--text-muted);
-            font-size: 17px;
-            line-height: 1.7;
-        }
+/* =========================================================
+   RESPONSIVE DESIGN
+========================================================= */
+@media(max-width: 992px) {
+    .hero-grid,
+    .about-grid,
+    .resume-wrapper {
+        grid-template-columns: 1fr;
+        gap: 50px;
+    }
+    .skills-grid,
+    .projects-grid,
+    .certificate-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
 
-        .hero-buttons {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 16px;
-            margin-top: 36px;
-        }
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 14px 28px;
-            border-radius: 12px;
-            font-size: 15px;
-            font-weight: 600;
-            transition: var(--transition);
-            cursor: pointer;
-            border: none;
-        }
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
-            color: white;
-            box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
-        }
-        .btn-primary:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 15px 35px -5px rgba(139, 92, 246, 0.6);
-        }
-        .btn-outline {
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            color: var(--text-main);
-        }
-        .btn-outline:hover {
-            border-color: var(--primary);
-            background: rgba(139, 92, 246, 0.1);
-            transform: translateY(-3px);
-        }
-
-        .social-row {
-            display: flex;
-            gap: 16px;
-            margin-top: 32px;
-        }
-        .social-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            display: grid;
-            place-items: center;
-            color: var(--text-muted);
-            transition: var(--transition);
-        }
-        .social-icon:hover {
-            color: var(--primary);
-            border-color: var(--primary);
-            transform: translateY(-3px);
-            background: rgba(139, 92, 246, 0.1);
-        }
-
-        .hero-profile {
-            display: flex;
-            justify-content: center;
-            position: relative;
-        }
-        .profile-card {
-            width: min(380px, 100%);
-            padding: 40px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .profile-avatar {
-            width: 140px;
-            height: 140px;
-            margin: 0 auto 24px;
-            border-radius: 50%;
-            overflow: hidden;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 0 50px rgba(139, 92, 246, 0.3);
-            font-size: 40px;
-            font-weight: 800;
-            color: #fff;
-        }
-        .profile-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .profile-card h3 {
-            font-size: 26px;
-            font-weight: 700;
-        }
-        .profile-card p {
-            margin-top: 8px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-        .available {
-            margin-top: 24px;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            border-radius: 20px;
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--success);
-            font-size: 13px;
-            font-weight: 600;
-        }
-
-        /* =========================================================
-           ABOUT
-        ========================================================= */
-        .about-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 60px;
-            align-items: center;
-        }
-        .about-text h3 {
-            font-size: 32px;
-            font-weight: 700;
-            line-height: 1.3;
-        }
-        .about-text p {
-            margin-top: 18px;
-            color: var(--text-muted);
-            font-size: 16px;
-            line-height: 1.7;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-        }
-        .stat-card {
-            padding: 30px;
-        }
-        .stat-number {
-            font-size: 42px;
-            font-weight: 800;
-            font-family: var(--font-mono);
-            color: var(--secondary);
-        }
-        .stat-card p {
-            margin-top: 6px;
-            color: var(--text-muted);
-            font-size: 14px;
-            font-weight: 500;
-        }
-
-        /* =========================================================
-           SKILLS
-        ========================================================= */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-        .skill-card {
-            padding: 28px;
-        }
-        .skill-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .skill-name {
-            font-weight: 700;
-            font-size: 17px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .skill-percent {
-            color: var(--secondary);
-            font-family: var(--font-mono);
-            font-weight: 700;
-            font-size: 14px;
-        }
-        .skill-bar {
-            height: 8px;
-            margin-top: 18px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
-            overflow: hidden;
-            border: 1px solid var(--border-color);
-        }
-        .skill-fill {
-            width: 0%;
-            height: 100%;
-            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
-            border-radius: 10px;
-            transition: width 1.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        .skill-card p {
-            margin-top: 14px;
-            color: var(--text-muted);
-            font-size: 13px;
-            line-height: 1.6;
-        }
-
-        /* =========================================================
-           PROJECTS
-        ========================================================= */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-        .project-card {
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-        .project-cover {
-            height: 180px;
-            display: grid;
-            place-items: center;
-            position: relative;
-            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(6, 182, 212, 0.1) 100%);
-            border-bottom: 1px solid var(--border-color);
-        }
-        .project-icon {
-            font-family: var(--font-mono);
-            font-size: 28px;
-            font-weight: 800;
-            color: var(--text-main);
-            padding: 12px 24px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-color);
-        }
-        .project-body {
-            padding: 28px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-        }
-        .project-index {
-            color: var(--primary);
-            font-family: var(--font-mono);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        .project-body h3 {
-            margin-top: 8px;
-            font-size: 22px;
-            font-weight: 700;
-        }
-        .project-body p {
-            margin-top: 10px;
-            color: var(--text-muted);
-            font-size: 14px;
-            line-height: 1.6;
-        }
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 20px;
-        }
-        .tags span {
-            padding: 4px 10px;
-            border-radius: 6px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-color);
-            color: var(--text-muted);
-            font-size: 12px;
-            font-family: var(--font-mono);
-        }
-        .project-footer {
-            display: flex;
-            justify-content: space-between;
-            margin-top: auto;
-            padding-top: 24px;
-        }
-        .project-footer a {
-            color: var(--secondary);
-            font-size: 14px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            transition: var(--transition);
-        }
-        .project-footer a:hover {
-            color: var(--primary);
-            transform: translateX(3px);
-        }
-
-        /* =========================================================
-           EDUCATION
-        ========================================================= */
-        .timeline {
-            max-width: 800px;
-            margin: auto;
-            position: relative;
-            padding-left: 30px;
-        }
-        .timeline::before {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: 10px;
-            bottom: 10px;
-            width: 2px;
-            background: var(--border-color);
-        }
-        .timeline-item {
-            position: relative;
-            padding-bottom: 40px;
-        }
-        .timeline-item:last-child {
-            padding-bottom: 0;
-        }
-        .timeline-dot {
-            position: absolute;
-            left: -35px;
-            top: 6px;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--primary);
-            box-shadow: 0 0 12px var(--primary);
-        }
-        .timeline-date {
-            font-family: var(--font-mono);
-            color: var(--secondary);
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .timeline-card {
-            padding: 28px;
-            margin-top: 10px;
-        }
-        .timeline-card h3 {
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .timeline-card h4 {
-            color: var(--text-muted);
-            font-size: 15px;
-            margin-top: 4px;
-        }
-        .timeline-card p {
-            margin-top: 12px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        /* =========================================================
-           CERTIFICATES
-        ========================================================= */
-        .certificate-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-        .certificate-card {
-            padding: 28px;
-        }
-        .certificate-icon {
-            width: 48px;
-            height: 48px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            background: rgba(139, 92, 246, 0.1);
-            color: var(--primary);
-        }
-        .certificate-card h3 {
-            margin-top: 20px;
-            font-size: 20px;
-            font-weight: 700;
-        }
-        .certificate-card p {
-            margin-top: 8px;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-
-        /* =========================================================
-           RESUME
-        ========================================================= */
-        .resume-wrapper {
-            display: grid;
-            grid-template-columns: 0.9fr 1.1fr;
-            gap: 40px;
-            align-items: center;
-        }
-        .resume-text h3 {
-            font-size: 36px;
-            font-weight: 700;
-        }
-        .resume-text p {
-            margin-top: 16px;
-            color: var(--text-muted);
-            font-size: 16px;
-            margin-bottom: 28px;
-        }
-        .resume-preview {
-            padding: 40px;
-        }
-        .resume-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        .resume-top h3 {
-            font-size: 28px;
-            font-weight: 800;
-        }
-        .resume-top p {
-            color: var(--secondary);
-            font-size: 14px;
-            font-weight: 600;
-        }
-        .resume-avatar-mini {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            background: var(--primary);
-            display: grid;
-            place-items: center;
-            font-weight: 800;
-        }
-        .resume-line {
-            height: 1px;
-            background: var(--border-color);
-            margin: 24px 0;
-        }
-        .resume-preview strong {
-            font-family: var(--font-mono);
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--text-muted);
-        }
-        .resume-skills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-top: 12px;
-        }
-        .resume-skill {
-            padding: 6px 12px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            font-size: 12px;
-            font-family: var(--font-mono);
-        }
-
-        /* =========================================================
-           CONTACT
-        ========================================================= */
-        .contact-box {
-            max-width: 750px;
-            margin: auto;
-            text-align: center;
-        }
-        .contact-details {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin-top: 32px;
-        }
-        .contact-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 24px;
-            border-radius: 100px;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            font-size: 14px;
-            transition: var(--transition);
-        }
-        .contact-pill:hover {
-            border-color: var(--primary);
-            transform: translateY(-2px);
-        }
-        .contact-form {
-            display: grid;
-            gap: 16px;
-            margin-top: 40px;
-        }
-        .contact-form input,
-        .contact-form textarea {
-            width: 100%;
-            padding: 16px 20px;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            background: var(--bg-card);
-            color: white;
-            outline: none;
-            transition: var(--transition);
-            font-size: 15px;
-        }
-        .contact-form input:focus,
-        .contact-form textarea:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
-        }
-        .contact-form textarea {
-            min-height: 150px;
-            resize: vertical;
-        }
-        .form-message {
-            display: none;
-            color: var(--success);
-            font-size: 14px;
-            margin-top: 10px;
-        }
-
-        /* =========================================================
-           FOOTER & BACK TOP
-        ========================================================= */
-        footer {
-            padding: 40px 0;
-            border-top: 1px solid var(--border-color);
-            text-align: center;
-            color: var(--text-muted);
-            font-size: 14px;
-        }
-        .back-top {
-            position: fixed;
-            right: 30px;
-            bottom: 30px;
-            width: 48px;
-            height: 48px;
-            display: grid;
-            place-items: center;
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            background: var(--bg-card);
-            color: white;
-            cursor: pointer;
-            opacity: 0;
-            visibility: hidden;
-            transition: var(--transition);
-            z-index: 100;
-        }
-        .back-top.show {
-            opacity: 1;
-            visibility: visible;
-        }
-        .back-top:hover {
-            border-color: var(--primary);
-            background: var(--primary);
-            transform: translateY(-3px);
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        .reveal.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* =========================================================
-           RESPONSIVE
-        ========================================================= */
-        @media(max-width: 992px) {
-            .hero-grid,
-            .about-grid,
-            .resume-wrapper {
-                grid-template-columns: 1fr;
-                gap: 50px;
-            }
-            .skills-grid,
-            .projects-grid,
-            .certificate-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media(max-width: 768px) {
-            .nav-links {
-                display: none;
-                position: absolute;
-                top: 80px;
-                left: 0;
-                width: 100%;
-                padding: 30px;
-                flex-direction: column;
-                gap: 20px;
-                background: rgba(5, 7, 15, 0.95);
-                backdrop-filter: blur(20px);
-                border-bottom: 1px solid var(--border-color);
-            }
-            .nav-links.open {
-                display: flex;
-            }
-            .menu-btn {
-                display: grid;
-            }
-            .skills-grid,
-            .projects-grid,
-            .certificate-grid {
-                grid-template-columns: 1fr;
-            }
-            .stats-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .auth-modal {
-                padding: 28px 20px;
-            }
-            .user-badge .name {
-                max-width: 80px;
-                font-size: 12px;
-            }
-            .auth-nav-btn {
-                padding: 8px 16px;
-                font-size: 13px;
-            }
-        }
-
-        @media(max-width: 480px) {
-            .hero h1 {
-                font-size: 36px;
-            }
-            .hero-role {
-                font-size: 18px;
-                flex-wrap: wrap;
-            }
-            .profile-card {
-                padding: 24px;
-            }
-            .profile-avatar {
-                width: 100px;
-                height: 100px;
-                font-size: 30px;
-            }
-            .stat-number {
-                font-size: 30px;
-            }
-            .auth-modal {
-                padding: 20px 16px;
-            }
-            .auth-modal .logo-mini .icon {
-                width: 44px;
-                height: 44px;
-                font-size: 18px;
-            }
-            .contact-pill {
-                font-size: 12px;
-                padding: 10px 16px;
-            }
-        }
-
-        /* =========================================================
-           PAGE LOADING
-        ========================================================= */
-        .page-loader {
-            position: fixed;
-            inset: 0;
-            z-index: 99999;
-            background: var(--bg-dark);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.6s ease, visibility 0.6s ease;
-        }
-        .page-loader.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
-        .page-loader .spinner {
-            width: 48px;
-            height: 48px;
-            border: 3px solid var(--border-color);
-            border-top-color: var(--primary);
-            border-radius: 50%;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
-    </style>
+@media(max-width: 768px) {
+    .nav-links {
+        display: none;
+        position: absolute;
+        top: 80px;
+        left: 0;
+        width: 100%;
+        padding: 30px;
+        flex-direction: column;
+        gap: 20px;
+        background: rgba(5, 7, 15, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-color);
+    }
+    .nav-links.open {
+        display: flex;
+    }
+    .menu-btn {
+        display: grid;
+    }
+    .skills-grid,
+    .projects-grid,
+    .certificate-grid {
+        grid-template-columns: 1fr;
+    }
+    .stats-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
 </head>
+
 <body>
 
-    <!-- PAGE LOADER -->
-    <div class="page-loader" id="pageLoader">
-        <div class="spinner"></div>
-    </div>
+<!-- Glow Effects -->
+<div class="ambient-glow glow-1"></div>
+<div class="ambient-glow glow-2"></div>
+<div class="ambient-glow glow-3"></div>
+<div class="grid-overlay"></div>
 
-    <!-- =========================================================
-       AMBIENT EFFECTS
-    ========================================================= -->
-    <div class="ambient-glow glow-1"></div>
-    <div class="ambient-glow glow-2"></div>
-    <div class="ambient-glow glow-3"></div>
-    <div class="grid-overlay"></div>
+<!-- =========================================================
+     NAVBAR
+========================================================= -->
+<header class="navbar" id="navbar">
+    <div class="container nav-container">
+        <a href="#home" class="logo">
+            Meet<span>.</span>
+        </a>
 
-    <!-- =========================================================
-       AUTH OVERLAY
-    ========================================================= -->
-    <div class="auth-overlay hidden" id="authOverlay">
-        <div class="auth-modal">
-            <button class="close-auth" id="closeAuth" aria-label="Close auth">&times;</button>
+        <nav class="nav-links" id="navLinks">
+            <a href="#home" class="active">Home</a>
+            <a href="#about">About</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#education">Education</a>
+            <a href="#resume">Resume</a>
+            <a href="#contact">Contact</a>
+        </nav>
 
-            <div class="logo-mini">
-                <div class="icon">MP</div>
-                <h2>Welcome Back</h2>
-                <p>Sign in to access your portfolio dashboard</p>
-            </div>
-
-            <div class="auth-tabs">
-                <button class="active" data-tab="login">Sign In</button>
-                <button data-tab="register">Register</button>
-            </div>
-
-            <!-- Login Form -->
-            <form class="auth-form" id="loginForm">
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="loginEmail" placeholder="you@example.com" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="loginPassword" placeholder="••••••••" required>
-                </div>
-                <div class="forgot-row">
-                    <button type="button" id="forgotBtn">Forgot password?</button>
-                </div>
-                <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
-                <div class="auth-divider">or continue with</div>
-                <button type="button" class="google-btn" id="googleBtn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
-                        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-                        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-                        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-                        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-                    </svg>
-                    Sign in with Google
-                </button>
-                <div class="auth-message" id="authMessage"></div>
-            </form>
-
-            <!-- Register Form -->
-            <form class="auth-form hidden-form" id="registerForm">
-                <div class="form-group">
-                    <label>Full Name</label>
-                    <input type="text" id="regName" placeholder="Meet Patel" required>
-                </div>
-                <div class="form-group">
-                    <label>Email</label>
-                    <input type="email" id="regEmail" placeholder="you@example.com" required>
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="regPassword" placeholder="Min 6 characters" required>
-                </div>
-                <button type="submit" class="auth-btn" id="registerBtn">Create Account</button>
-                <div class="auth-divider">or continue with</div>
-                <button type="button" class="google-btn" id="googleRegisterBtn">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
-                        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-                        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-                        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-                        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
-                    </svg>
-                    Sign up with Google
-                </button>
-                <div class="auth-message" id="regMessage"></div>
-            </form>
-
-            <!-- Forgot Password -->
-            <form class="auth-form hidden-form" id="forgotForm">
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="resetEmail" placeholder="you@example.com" required>
-                </div>
-                <button type="submit" class="auth-btn" id="resetBtn">Send Reset Link</button>
-                <button type="button" class="google-btn" id="backToLoginBtn" style="margin-top:10px;background:none;border-color:var(--border-color);">← Back to Sign In</button>
-                <div class="auth-message" id="resetMessage"></div>
-            </form>
+        <div class="nav-right">
+            <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
         </div>
     </div>
+</header>
 
-    <!-- =========================================================
-       NAVBAR
-    ========================================================= -->
-    <header class="navbar" id="navbar">
-        <div class="container nav-container">
-            <a href="#home" class="logo">Meet<span>.</span></a>
-            <nav class="nav-links" id="navLinks">
-                <a href="#home" class="active">Home</a>
-                <a href="#about">About</a>
-                <a href="#skills">Skills</a>
-                <a href="#projects">Projects</a>
-                <a href="#education">Education</a>
-                <a href="#resume">Resume</a>
-                <a href="#contact">Contact</a>
-            </nav>
-            <div class="nav-right">
-                <div id="authNav">
-                    <button class="auth-nav-btn" id="openAuthBtn">Sign In</button>
+<!-- =========================================================
+     HERO SECTION
+========================================================= -->
+<section class="hero" id="home">
+    <div class="container hero-grid">
+        <div class="reveal">
+            <div class="badge">
+                <span class="status-dot"></span>
+                Open to Internship Opportunities
+            </div>
+
+            <h1>
+                Meet<br>
+                <span class="gradient-text">Patel.</span>
+            </h1>
+
+            <div class="hero-role">
+                I'm a <span id="typing"></span><span class="cursor">|</span>
+            </div>
+
+            <p class="hero-description">
+                Computer Science Engineering student interested in web development, application development, programming and cybersecurity.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="#projects" class="btn btn-primary">
+                    View Projects <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="./resume.pdf" download="Meet-Patel-CV.pdf" class="btn btn-outline">
+                    Download CV <i data-lucide="download"></i>
+                </a>
+            </div>
+
+            <div class="social-row">
+                <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub">
+                    <i data-lucide="github"></i>
+                </a>
+                <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn">
+                    <i data-lucide="linkedin"></i>
+                </a>
+                <a href="mailto:mitpatel24112007@gmail.com" class="social-icon" aria-label="Email">
+                    <i data-lucide="mail"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-profile reveal">
+            <div class="glass-card profile-card">
+                <div class="profile-avatar">
+    <img src="portfolio.png" alt="Meet Patel">
+</div>
+                <h3>Meet Patel</h3>
+                <p>CSE Student • Web Developer • Cybersecurity Enthusiast</p>
+                <div class="available">
+                    <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>
+                    Available for Opportunities
                 </div>
-                <div id="userNav" class="hidden">
-                    <div class="user-badge">
-                        <div class="avatar" id="userAvatar">M</div>
-                        <span class="name" id="userName">Meet</span>
-                        <button class="logout-btn" id="logoutBtn" title="Sign out">✕</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     ABOUT SECTION
+========================================================= -->
+<section id="about">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="user" style="width: 16px; height: 16px;"></i> 01 — About Me
+            </div>
+            <h2 class="section-heading">A developer who likes building things.</h2>
+            <p class="section-description">
+                I focus on practical development, programming and cybersecurity while continuously improving my technical skills.
+            </p>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-text reveal">
+                <h3>Who am I?</h3>
+                <p>I'm Meet Patel, a Computer Science Engineering student at GLS University, Ahmedabad.</p>
+                <p>My technical interests include HTML, CSS, JavaScript, C++, Python, web development, application development and cybersecurity.</p>
+                <p>I'm particularly interested in ethical hacking and bug hunting, while also building strong software development fundamentals.</p>
+            </div>
+
+            <div class="stats-grid">
+                <div class="glass-card stat-card reveal">
+                    <div class="stat-number" data-count="9">0</div>
+                    <p>Technical Skills</p>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <div class="stat-number" data-count="3">0</div>
+                    <p>Project Ideas</p>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <div class="stat-number" data-count="2">0</div>
+                    <p>Programming Languages</p>
+                </div>
+                <div class="glass-card stat-card reveal">
+                    <div class="stat-number" data-count="1">0</div>
+                    <p>Career Goal: Cybersecurity</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     SKILLS SECTION
+========================================================= -->
+<section id="skills">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="code-2" style="width: 16px; height: 16px;"></i> 02 — Technical Skills
+            </div>
+            <h2 class="section-heading">What I work with.</h2>
+        </div>
+
+        <div class="skills-grid">
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="file-code"></i> HTML</span>
+                    <span class="skill-percent">90%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
+                <p>Semantic HTML and responsive website structure.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="palette"></i> CSS</span>
+                    <span class="skill-percent">85%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
+                <p>Responsive layouts, animations and modern UI.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="terminal"></i> JavaScript</span>
+                    <span class="skill-percent">80%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
+                <p>DOM manipulation, events and interactive websites.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="cpu"></i> C++</span>
+                    <span class="skill-percent">80%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
+                <p>DSA, algorithms and competitive programming.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="file-json"></i> Python</span>
+                    <span class="skill-percent">75%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
+                <p>Programming, scripting and automation fundamentals.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="shield-check"></i> Ethical Hacking</span>
+                    <span class="skill-percent">65%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
+                <p>Security fundamentals and authorized security testing.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="bug"></i> Bug Hunting</span>
+                    <span class="skill-percent">60%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="60%"></div></div>
+                <p>Learning web vulnerability research and reporting.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="layout"></i> Web Development</span>
+                    <span class="skill-percent">85%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
+                <p>Frontend development and responsive interfaces.</p>
+            </div>
+
+            <div class="glass-card skill-card reveal">
+                <div class="skill-header">
+                    <span class="skill-name"><i data-lucide="smartphone"></i> App Development</span>
+                    <span class="skill-percent">65%</span>
+                </div>
+                <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
+                <p>Application development and UI implementation.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     PROJECTS SECTION
+========================================================= -->
+<section id="projects">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="folder-git-2" style="width: 16px; height: 16px;"></i> 03 — Projects
+            </div>
+            <h2 class="section-heading">Things I'm building.</h2>
+            <p class="section-description">A selection of projects and concepts from my development journey.</p>
+        </div>
+
+        <div class="projects-grid">
+            <div class="glass-card project-card reveal">
+                <div class="project-cover">
+                    <div class="project-icon">AI</div>
+                </div>
+                <div class="project-body">
+                    <div class="project-index">PROJECT 01</div>
+                    <h3>NeuraChat</h3>
+                    <p>AI-powered chat application concept focused on interactive conversational experiences.</p>
+                    <div class="tags">
+                        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>AI</span>
+                    </div>
+                    <div class="project-footer">
+                        <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="https://mit2411.github.io/ChessBYmitpatel/" style="width:14px;"></i></a>
+                        <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="https://mit2411.github.io/ChessBYmitpatel/" style="width:14px;"></i></a>
                     </div>
                 </div>
-                <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle Menu">
-                    <i data-lucide="menu"></i>
-                </button>
+            </div>
+
+            <div class="glass-card project-card reveal">
+                <div class="project-cover">
+                    <div class="project-icon">REEL</div>
+                </div>
+                <div class="project-body">
+                    <div class="project-index">PROJECT 02</div>
+                    <h3>AI Reel Generator</h3>
+                    <p>Application concept for helping content creators generate short-form video content using AI workflows.</p>
+                    <div class="tags">
+                        <span>JavaScript</span><span>AI</span><span>API</span>
+                    </div>
+                    <div class="project-footer">
+                        <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
+                        <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="external-link" style="width:14px;"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card project-card reveal">
+                <div class="project-cover">
+                    <div class="project-icon">WEB</div>
+                </div>
+                <div class="project-body">
+                    <div class="project-index">PROJECT 03</div>
+                    <h3>Developer Portfolio</h3>
+                    <p>Responsive personal portfolio built using HTML, CSS and JavaScript.</p>
+                    <div class="tags">
+                        <span>HTML</span><span>CSS</span><span>JavaScript</span>
+                    </div>
+                    <div class="project-footer">
+                        <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
+                        <a href="#contact">Contact <i data-lucide="arrow-right" style="width:14px;"></i></a>
+                    </div>
+                </div>
             </div>
         </div>
-    </header>
+    </div>
+</section>
 
-    <!-- =========================================================
-       HERO
-    ========================================================= -->
-    <section class="hero" id="home">
-        <div class="container hero-grid">
-            <div class="reveal">
-                <div class="badge">
-                    <span class="status-dot"></span>
-                    Open to Internship Opportunities
+<!-- =========================================================
+     EDUCATION SECTION
+========================================================= -->
+<section id="education">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="graduation-cap" style="width: 16px; height: 16px;"></i> 04 — Education
+            </div>
+            <h2 class="section-heading">My education.</h2>
+        </div>
+
+        <div class="timeline">
+            <div class="timeline-item reveal">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">August-2025 — Present</div>
+                <div class="glass-card timeline-card">
+                    <h3>B.Tech — Computer Science & Engineering</h3>
+                    <h4>GLS University, Ahmedabad</h4>
+                    <p>Studying programming, data structures, computer systems, web technologies and software development.</p>
                 </div>
-                <h1>Meet<br><span class="gradient-text">Patel.</span></h1>
-                <div class="hero-role">
-                    I'm a <span id="typing"></span><span class="cursor">|</span>
+            </div>
+
+            <div class="timeline-item reveal">
+                <div class="timeline-dot"></div>
+                <div class="timeline-date">Completed</div>
+                <div class="glass-card timeline-card">
+                    <h3>Higher Secondary Education</h3>
+                    <p>Completed higher secondary education before pursuing Computer Science Engineering.(March - 2025)</p>
                 </div>
-                <p class="hero-description">
-                    Computer Science Engineering student interested in web development, application development, programming and cybersecurity.
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     CERTIFICATES SECTION
+========================================================= -->
+<section id="certificates">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="award" style="width: 16px; height: 16px;"></i> 05 — Certificates
+            </div>
+            <h2 class="section-heading">Learning & achievements.</h2>
+        </div>
+
+        <div class="certificate-grid">
+            <div class="glass-card certificate-card reveal">
+                <div class="certificate-icon"><i data-lucide="check-circle-2"></i></div>
+                <h3>AWS Academy</h3>
+                <p>Add your exact AWS Academy course or certificate when you want to showcase the verified credential.</p>
+            </div>
+
+            <div class="glass-card certificate-card reveal">
+                <div class="certificate-icon"><i data-lucide="shield-check"></i></div>
+                <h3>Cybersecurity</h3>
+                <p>Add verified cybersecurity certifications and security achievements here.</p>
+            </div>
+
+            <div class="glass-card certificate-card reveal">
+                <div class="certificate-icon"><i data-lucide="code"></i></div>
+                <h3>Programming</h3>
+                <p>Add programming, DSA or competitive programming certificates and achievements here.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =========================================================
+     RESUME SECTION
+========================================================= -->
+<section id="resume">
+    <div class="container">
+        <div class="section-header reveal">
+            <div class="section-label">
+                <i data-lucide="file-text" style="width: 16px; height: 16px;"></i> 06 — Resume
+            </div>
+            <h2 class="section-heading">My CV.</h2>
+        </div>
+
+        <div class="resume-wrapper">
+            <div class="resume-text reveal">
+                <h3>Ready to work.</h3>
+                <p>Download my CV to see my education, technical skills, projects and career interests.</p>
+                <a href="./resume.pdf" download="Meet-Patel-CV.pdf" class="btn btn-primary">
+                    Download CV <i data-lucide="download"></i>
+                </a>
+            </div>
+
+            <div class="glass-card resume-preview reveal">
+                <div class="resume-top">
+                    <div>
+                        <h3>Meet Patel</h3>
+                        <p>Computer Science Engineering Student</p>
+                    </div>
+                    <div class="resume-avatar-mini">MP</div>
+                </div>
+                <div class="resume-line"></div>
+                <strong>Contact</strong>
+                <p style="color:var(--text-muted); font-size:13px; margin-top:8px; line-height: 1.6;">
+                    7096660937<br>mitpatel24112007@gmail.com
                 </p>
-                <div class="hero-buttons">
-                    <a href="#projects" class="btn btn-primary">
-                        View Projects <i data-lucide="arrow-right"></i>
-                    </a>
-                    <a href="#" class="btn btn-outline" onclick="event.preventDefault();document.getElementById('openAuthBtn').click();">
-                        Sign In <i data-lucide="log-in"></i>
-                    </a>
-                </div>
-                <div class="social-row">
-                    <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub">
-                        <i data-lucide="github"></i>
-                    </a>
-                    <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn">
-                        <i data-lucide="linkedin"></i>
-                    </a>
-                    <a href="mailto:mitpatel24112007@gmail.com" class="social-icon" aria-label="Email">
-                        <i data-lucide="mail"></i>
-                    </a>
-                </div>
-            </div>
-            <div class="hero-profile reveal">
-                <div class="glass-card profile-card">
-                    <div class="profile-avatar" id="profileAvatar">MP</div>
-                    <h3>Meet Patel</h3>
-                    <p>CSE Student • Web Developer • Cybersecurity Enthusiast</p>
-                    <div class="available">
-                        <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
-                        Available for Opportunities
-                    </div>
+                <div class="resume-line"></div>
+                <strong>Technical Skills</strong>
+                <div class="resume-skills">
+                    <span class="resume-skill">HTML</span>
+                    <span class="resume-skill">CSS</span>
+                    <span class="resume-skill">JavaScript</span>
+                    <span class="resume-skill">C++</span>
+                    <span class="resume-skill">Python</span>
+                    <span class="resume-skill">Ethical Hacking</span>
+                    <span class="resume-skill">Bug Hunting</span>
+                    <span class="resume-skill">Web Development</span>
+                    <span class="resume-skill">App Development</span>
                 </div>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- =========================================================
-       ABOUT
-    ========================================================= -->
-    <section id="about">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="user" style="width:16px;height:16px;"></i> 01 — About Me</div>
-                <h2 class="section-heading">A developer who likes building things.</h2>
-                <p class="section-description">I focus on practical development, programming and cybersecurity while continuously improving my technical skills.</p>
+<!-- =========================================================
+     CONTACT SECTION
+========================================================= -->
+<section id="contact">
+    <div class="container">
+        <div class="contact-box">
+            <div class="section-label reveal">
+                <i data-lucide="send" style="width: 16px; height: 16px;"></i> 07 — Contact
             </div>
-            <div class="about-grid">
-                <div class="about-text reveal">
-                    <h3>Who am I?</h3>
-                    <p>I'm Meet Patel, a Computer Science Engineering student at GLS University, Ahmedabad.</p>
-                    <p>My technical interests include HTML, CSS, JavaScript, C++, Python, web development, application development and cybersecurity.</p>
-                    <p>I'm particularly interested in ethical hacking and bug hunting, while also building strong software development fundamentals.</p>
-                </div>
-                <div class="stats-grid">
-                    <div class="glass-card stat-card reveal">
-                        <div class="stat-number" data-count="9">0</div>
-                        <p>Technical Skills</p>
-                    </div>
-                    <div class="glass-card stat-card reveal">
-                        <div class="stat-number" data-count="3">0</div>
-                        <p>Project Ideas</p>
-                    </div>
-                    <div class="glass-card stat-card reveal">
-                        <div class="stat-number" data-count="2">0</div>
-                        <p>Programming Languages</p>
-                    </div>
-                    <div class="glass-card stat-card reveal">
-                        <div class="stat-number" data-count="1">0</div>
-                        <p>Career Goal: Cybersecurity</p>
-                    </div>
-                </div>
+            <h2 class="section-heading reveal">Let's build something.</h2>
+            <p class="section-description reveal" style="margin: 14px auto 0;">
+                Interested in working together, discussing an internship, or talking about technology? Get in touch.
+            </p>
+
+            <div class="contact-details reveal">
+                <a href="tel:7096660937" class="contact-pill">
+                    <i data-lucide="phone" style="width: 16px;"></i> 7096660937
+                </a>
+                <a href="mailto:mitpatel24112007@gmail.com" class="contact-pill">
+                    <i data-lucide="mail" style="width: 16px;"></i> mitpatel24112007@gmail.com
+                </a>
+            </div>
+
+            <form class="contact-form reveal" id="contactForm">
+                <input type="text" id="name" placeholder="Your Name" required>
+                <input type="email" id="email" placeholder="Your Email" required>
+                <textarea id="message" placeholder="Your Message" required></textarea>
+                <button type="submit" class="btn btn-primary">
+                    Send Message <i data-lucide="send"></i>
+                </button>
+                <div class="form-message" id="formMessage">Opening your email client...</div>
+            </form>
+
+            <div class="social-row" style="justify-content:center; margin-top: 40px;">
+                <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub">
+                    <i data-lucide="github"></i>
+                </a>
+                <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn">
+                    <i data-lucide="linkedin"></i>
+                </a>
             </div>
         </div>
-    </section>
+    </div>
+</section>
 
-    <!-- =========================================================
-       SKILLS
-    ========================================================= -->
-    <section id="skills">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="code-2" style="width:16px;height:16px;"></i> 02 — Technical Skills</div>
-                <h2 class="section-heading">What I work with.</h2>
-            </div>
-            <div class="skills-grid">
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="file-code"></i> HTML</span>
-                        <span class="skill-percent">90%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
-                    <p>Semantic HTML and responsive website structure.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="palette"></i> CSS</span>
-                        <span class="skill-percent">85%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
-                    <p>Responsive layouts, animations and modern UI.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="terminal"></i> JavaScript</span>
-                        <span class="skill-percent">80%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
-                    <p>DOM manipulation, events and interactive websites.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="cpu"></i> C++</span>
-                        <span class="skill-percent">80%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
-                    <p>DSA, algorithms and competitive programming.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="file-json"></i> Python</span>
-                        <span class="skill-percent">75%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
-                    <p>Programming, scripting and automation fundamentals.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="shield-check"></i> Ethical Hacking</span>
-                        <span class="skill-percent">65%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
-                    <p>Security fundamentals and authorized security testing.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="bug"></i> Bug Hunting</span>
-                        <span class="skill-percent">60%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="60%"></div></div>
-                    <p>Learning web vulnerability research and reporting.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="layout"></i> Web Development</span>
-                        <span class="skill-percent">85%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
-                    <p>Frontend development and responsive interfaces.</p>
-                </div>
-                <div class="glass-card skill-card reveal">
-                    <div class="skill-header">
-                        <span class="skill-name"><i data-lucide="smartphone"></i> App Development</span>
-                        <span class="skill-percent">65%</span>
-                    </div>
-                    <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
-                    <p>Application development and UI implementation.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+<!-- =========================================================
+     FOOTER & BACK TO TOP
+========================================================= -->
+<footer>
+    <div class="container">
+        © 2026 Meet Patel · Built with HTML, CSS & JavaScript
+    </div>
+</footer>
 
-    <!-- =========================================================
-       PROJECTS
-    ========================================================= -->
-    <section id="projects">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="folder-git-2" style="width:16px;height:16px;"></i> 03 — Projects</div>
-                <h2 class="section-heading">Things I'm building.</h2>
-                <p class="section-description">A selection of projects and concepts from my development journey.</p>
-            </div>
-            <div class="projects-grid">
-                <div class="glass-card project-card reveal">
-                    <div class="project-cover"><div class="project-icon">AI</div></div>
-                    <div class="project-body">
-                        <div class="project-index">PROJECT 01</div>
-                        <h3>NeuraChat</h3>
-                        <p>AI-powered chat application concept focused on interactive conversational experiences.</p>
-                        <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>AI</span></div>
-                        <div class="project-footer">
-                            <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
-                            <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="external-link" style="width:14px;"></i></a>
-                        </div>
-                    </div>
-                </div>
-                <div class="glass-card project-card reveal">
-                    <div class="project-cover"><div class="project-icon">REEL</div></div>
-                    <div class="project-body">
-                        <div class="project-index">PROJECT 02</div>
-                        <h3>AI Reel Generator</h3>
-                        <p>Application concept for helping content creators generate short-form video content using AI workflows.</p>
-                        <div class="tags"><span>JavaScript</span><span>AI</span><span>API</span></div>
-                        <div class="project-footer">
-                            <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
-                            <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="external-link" style="width:14px;"></i></a>
-                        </div>
-                    </div>
-                </div>
-                <div class="glass-card project-card reveal">
-                    <div class="project-cover"><div class="project-icon">WEB</div></div>
-                    <div class="project-body">
-                        <div class="project-index">PROJECT 03</div>
-                        <h3>Developer Portfolio</h3>
-                        <p>Responsive personal portfolio built using HTML, CSS and JavaScript with Firebase auth.</p>
-                        <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Firebase</span></div>
-                        <div class="project-footer">
-                            <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
-                            <a href="#contact">Contact <i data-lucide="arrow-right" style="width:14px;"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<button class="back-top" id="backTop" aria-label="Back to Top">
+    <i data-lucide="arrow-up"></i>
+</button>
 
-    <!-- =========================================================
-       EDUCATION
-    ========================================================= -->
-    <section id="education">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i> 04 — Education</div>
-                <h2 class="section-heading">My education.</h2>
-            </div>
-            <div class="timeline">
-                <div class="timeline-item reveal">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-date">August-2025 — Present</div>
-                    <div class="glass-card timeline-card">
-                        <h3>B.Tech — Computer Science & Engineering</h3>
-                        <h4>GLS University, Ahmedabad</h4>
-                        <p>Studying programming, data structures, computer systems, web technologies and software development.</p>
-                    </div>
-                </div>
-                <div class="timeline-item reveal">
-                    <div class="timeline-dot"></div>
-                    <div class="timeline-date">Completed</div>
-                    <div class="glass-card timeline-card">
-                        <h3>Higher Secondary Education</h3>
-                        <p>Completed higher secondary education before pursuing Computer Science Engineering.(March - 2025)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+<!-- =========================================================
+     JAVASCRIPT
+========================================================= -->
+<script>
+// Initialize Lucide Icons
+lucide.createIcons();
 
-    <!-- =========================================================
-       CERTIFICATES
-    ========================================================= -->
-    <section id="certificates">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="award" style="width:16px;height:16px;"></i> 05 — Certificates</div>
-                <h2 class="section-heading">Learning & achievements.</h2>
-            </div>
-            <div class="certificate-grid">
-                <div class="glass-card certificate-card reveal">
-                    <div class="certificate-icon"><i data-lucide="check-circle-2"></i></div>
-                    <h3>AWS Academy</h3>
-                    <p>Add your exact AWS Academy course or certificate when you want to showcase the verified credential.</p>
-                </div>
-                <div class="glass-card certificate-card reveal">
-                    <div class="certificate-icon"><i data-lucide="shield-check"></i></div>
-                    <h3>Cybersecurity</h3>
-                    <p>Add verified cybersecurity certifications and security achievements here.</p>
-                </div>
-                <div class="glass-card certificate-card reveal">
-                    <div class="certificate-icon"><i data-lucide="code"></i></div>
-                    <h3>Programming</h3>
-                    <p>Add programming, DSA or competitive programming certificates and achievements here.</p>
-                </div>
-            </div>
-        </div>
-    </section>
+/* Mobile Menu */
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
 
-    <!-- =========================================================
-       RESUME
-    ========================================================= -->
-    <section id="resume">
-        <div class="container">
-            <div class="section-header reveal">
-                <div class="section-label"><i data-lucide="file-text" style="width:16px;height:16px;"></i> 06 — Resume</div>
-                <h2 class="section-heading">My CV.</h2>
-            </div>
-            <div class="resume-wrapper">
-                <div class="resume-text reveal">
-                    <h3>Ready to work.</h3>
-                    <p>Download my CV to see my education, technical skills, projects and career interests.</p>
-                    <a href="#" class="btn btn-primary" onclick="event.preventDefault();alert('CV download will be available once you upload your resume PDF.');">
-                        Download CV <i data-lucide="download"></i>
-                    </a>
-                </div>
-                <div class="glass-card resume-preview reveal">
-                    <div class="resume-top">
-                        <div><h3>Meet Patel</h3><p>Computer Science Engineering Student</p></div>
-                        <div class="resume-avatar-mini">MP</div>
-                    </div>
-                    <div class="resume-line"></div>
-                    <strong>Contact</strong>
-                    <p style="color:var(--text-muted);font-size:13px;margin-top:8px;line-height:1.6;">7096660937<br>mitpatel24112007@gmail.com</p>
-                    <div class="resume-line"></div>
-                    <strong>Technical Skills</strong>
-                    <div class="resume-skills">
-                        <span class="resume-skill">HTML</span>
-                        <span class="resume-skill">CSS</span>
-                        <span class="resume-skill">JavaScript</span>
-                        <span class="resume-skill">C++</span>
-                        <span class="resume-skill">Python</span>
-                        <span class="resume-skill">Ethical Hacking</span>
-                        <span class="resume-skill">Bug Hunting</span>
-                        <span class="resume-skill">Web Development</span>
-                        <span class="resume-skill">App Development</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+menuBtn.addEventListener("click", () => {
+    navLinks.classList.toggle("open");
+});
 
-    <!-- =========================================================
-       CONTACT
-    ========================================================= -->
-    <section id="contact">
-        <div class="container">
-            <div class="contact-box">
-                <div class="section-label reveal"><i data-lucide="send" style="width:16px;height:16px;"></i> 07 — Contact</div>
-                <h2 class="section-heading reveal">Let's build something.</h2>
-                <p class="section-description reveal" style="margin:14px auto 0;">Interested in working together, discussing an internship, or talking about technology? Get in touch.</p>
-                <div class="contact-details reveal">
-                    <a href="tel:7096660937" class="contact-pill"><i data-lucide="phone" style="width:16px;"></i> 7096660937</a>
-                    <a href="mailto:mitpatel24112007@gmail.com" class="contact-pill"><i data-lucide="mail" style="width:16px;"></i> mitpatel24112007@gmail.com</a>
-                </div>
-                <form class="contact-form reveal" id="contactForm">
-                    <input type="text" id="name" placeholder="Your Name" required>
-                    <input type="email" id="email" placeholder="Your Email" required>
-                    <textarea id="message" placeholder="Your Message" required></textarea>
-                    <button type="submit" class="btn btn-primary">Send Message <i data-lucide="send"></i></button>
-                    <div class="form-message" id="formMessage">Opening your email client...</div>
-                </form>
-                <div class="social-row" style="justify-content:center;margin-top:40px;">
-                    <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub"><i data-lucide="github"></i></a>
-                    <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
-                </div>
-            </div>
-        </div>
-    </section>
+document.querySelectorAll(".nav-links a").forEach(link => {
+    link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+    });
+});
 
-    <!-- =========================================================
-       FOOTER & BACK TOP
-    ========================================================= -->
-    <footer>
-        <div class="container">
-            © 2026 Meet Patel · Built with HTML, CSS & JavaScript · <span id="footerAuthStatus">Signed out</span>
-        </div>
-    </footer>
+/* Typing Animation */
+const typing = document.getElementById("typing");
+const words = [
+    "CSE Student",
+    "Web Developer",
+    "App Developer",
+    "Ethical Hacker",
+    "Bug Hunter",
+    "Problem Solver"
+];
 
-    <button class="back-top" id="backTop" aria-label="Back to Top">
-        <i data-lucide="arrow-up"></i>
-    </button>
+let wordIndex = 0;
+let charIndex = 0;
+let deleting = false;
 
-    <!-- =========================================================
-       JAVASCRIPT
-    ========================================================= -->
-    <script>
-        // Wait for DOM to be ready
-        document.addEventListener('DOMContentLoaded', function() {
+function typeText() {
+    const currentWord = words[wordIndex];
 
-            // =========================================================
-            // FIREBASE CONFIG
-            // =========================================================
-            const firebaseConfig = {
-                apiKey: "AIzaSyBAxkov7Yazas1RMtHbH1D5KiytmTIePUE",
-                authDomain: "khodaambadairy.firebaseapp.com",
-                projectId: "khodaambadairy",
-                storageBucket: "khodaambadairy.firebasestorage.app",
-                messagingSenderId: "806677132863",
-                appId: "1:806677132863:web:17e6c30e2a1630102c2a8a",
-                measurementId: "G-RJ8J919VZ4"
+    if (!deleting) {
+        typing.textContent = currentWord.substring(0, charIndex + 1);
+        charIndex++;
+        if (charIndex === currentWord.length) {
+            deleting = true;
+            setTimeout(typeText, 1300);
+            return;
+        }
+    } else {
+        typing.textContent = currentWord.substring(0, charIndex - 1);
+        charIndex--;
+        if (charIndex === 0) {
+            deleting = false;
+            wordIndex = (wordIndex + 1) % words.length;
+        }
+    }
+    setTimeout(typeText, deleting ? 45 : 90);
+}
+typeText();
+
+/* Scroll Reveal */
+const revealElements = document.querySelectorAll(".reveal");
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+        }
+    });
+}, { threshold: 0.12 });
+
+revealElements.forEach(element => observer.observe(element));
+
+/* Skill Bars */
+const skillObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            const fill = entry.target;
+            fill.style.width = fill.dataset.width;
+            skillObserver.unobserve(fill);
+        }
+    });
+}, { threshold: 0.5 });
+
+document.querySelectorAll(".skill-fill").forEach(fill => skillObserver.observe(fill));
+
+/* Stat Counters */
+const counters = document.querySelectorAll(".stat-number");
+let countersStarted = false;
+
+function startCounters() {
+    if (countersStarted) return;
+    const section = document.getElementById("about");
+    const position = section.getBoundingClientRect().top;
+
+    if (position < window.innerHeight - 100) {
+        countersStarted = true;
+        counters.forEach(counter => {
+            const target = Number(counter.dataset.count);
+            let current = 0;
+            const speed = 40;
+            const update = () => {
+                current++;
+                counter.textContent = current;
+                if (current < target) setTimeout(update, speed);
             };
+            update();
+        });
+    }
+}
+window.addEventListener("scroll", startCounters);
+startCounters();
 
-            // Initialize Firebase
-            let auth, db;
-            try {
-                firebase.initializeApp(firebaseConfig);
-                auth = firebase.auth();
-                db = firebase.firestore();
-                console.log('🔥 Firebase initialized successfully');
-            } catch (e) {
-                console.warn('Firebase init issue:', e);
-                // Continue without Firebase
-            }
+/* Navbar Scroll Effect */
+const navbar = document.getElementById("navbar");
+const backTop = document.getElementById("backTop");
 
-            // =========================================================
-            // DOM REFS
-            // =========================================================
-            const authOverlay = document.getElementById('authOverlay');
-            const closeAuth = document.getElementById('closeAuth');
-            const openAuthBtn = document.getElementById('openAuthBtn');
-            const authNav = document.getElementById('authNav');
-            const userNav = document.getElementById('userNav');
-            const userName = document.getElementById('userName');
-            const userAvatar = document.getElementById('userAvatar');
-            const logoutBtn = document.getElementById('logoutBtn');
-            const footerAuthStatus = document.getElementById('footerAuthStatus');
-            const pageLoader = document.getElementById('pageLoader');
+window.addEventListener("scroll", () => {
+    if (window.scrollY > 50) {
+        navbar.classList.add("scrolled");
+        backTop.classList.add("show");
+    } else {
+        navbar.classList.remove("scrolled");
+        backTop.classList.remove("show");
+    }
+});
 
-            const loginForm = document.getElementById('loginForm');
-            const registerForm = document.getElementById('registerForm');
-            const forgotForm = document.getElementById('forgotForm');
-            const authMessage = document.getElementById('authMessage');
-            const regMessage = document.getElementById('regMessage');
-            const resetMessage = document.getElementById('resetMessage');
+/* Back to Top */
+backTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+});
 
-            const loginEmail = document.getElementById('loginEmail');
-            const loginPassword = document.getElementById('loginPassword');
-            const regName = document.getElementById('regName');
-            const regEmail = document.getElementById('regEmail');
-            const regPassword = document.getElementById('regPassword');
-            const resetEmail = document.getElementById('resetEmail');
+/* Active Nav Highlights */
+const sections = document.querySelectorAll("section");
+const navItems = document.querySelectorAll(".nav-links a");
 
-            const loginBtn = document.getElementById('loginBtn');
-            const registerBtn = document.getElementById('registerBtn');
-            const resetBtn = document.getElementById('resetBtn');
-            const googleBtn = document.getElementById('googleBtn');
-            const googleRegisterBtn = document.getElementById('googleRegisterBtn');
-            const forgotBtn = document.getElementById('forgotBtn');
-            const backToLoginBtn = document.getElementById('backToLoginBtn');
+window.addEventListener("scroll", () => {
+    let current = "home";
+    sections.forEach(section => {
+        const sectionTop = section.offsetTop - 180;
+        if (window.scrollY >= sectionTop) {
+            current = section.id;
+        }
+    });
 
-            const tabs = document.querySelectorAll('.auth-tabs button');
+    navItems.forEach(link => {
+        link.classList.remove("active");
+        if (link.getAttribute("href") === "#" + current) {
+            link.classList.add("active");
+        }
+    });
+});
 
-            // =========================================================
-            // UTILITY
-            // =========================================================
-            function showAuthMessage(el, msg, type = 'error') {
-                el.textContent = msg;
-                el.className = 'auth-message ' + type;
-            }
+/* Contact Form handling */
+const contactForm = document.getElementById("contactForm");
+const formMessage = document.getElementById("formMessage");
 
-            function clearAuthMessages() {
-                ['authMessage', 'regMessage', 'resetMessage'].forEach(id => {
-                    const el = document.getElementById(id);
-                    el.textContent = '';
-                    el.className = 'auth-message';
-                });
-            }
+contactForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+    const name = document.getElementById("name").value;
+    const email = document.getElementById("email").value;
+    const message = document.getElementById("message").value;
 
-            function setLoading(btn, loading) {
-                btn.disabled = loading;
-                btn.textContent = loading ? 'Loading...' : btn.dataset.originalText || btn.textContent;
-                if (!loading) btn.textContent = btn.dataset.originalText || btn.textContent;
-            }
+    const subject = encodeURIComponent("Portfolio Contact - " + name);
+    const body = encodeURIComponent("Name: " + name + "\nEmail: " + email + "\n\nMessage:\n" + message);
 
-            // Store original text
-            [loginBtn, registerBtn, resetBtn, googleBtn, googleRegisterBtn].forEach(btn => {
-                if (btn) btn.dataset.originalText = btn.textContent;
-            });
+    formMessage.style.display = "block";
 
-            function showToast(message) {
-                const existing = document.querySelector('.custom-toast');
-                if (existing) existing.remove();
+    setTimeout(() => {
+        window.location.href = "mailto:mitpatel24112007@gmail.com?subject=" + subject + "&body=" + body;
+    }, 500);
+});
 
-                const toast = document.createElement('div');
-                toast.className = 'custom-toast';
-                toast.textContent = message;
-                Object.assign(toast.style, {
-                    position: 'fixed',
-                    bottom: '30px',
-                    left: '50%',
-                    transform: 'translateX(-50%)',
-                    background: 'rgba(15,23,42,0.95)',
-                    backdropFilter: 'blur(12px)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                    color: '#f8fafc',
-                    padding: '14px 28px',
-                    borderRadius: '14px',
-                    fontSize: '14px',
-                    fontWeight: '500',
-                    zIndex: '10000',
-                    boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-                    transition: 'all 0.4s cubic-bezier(0.2,0.8,0.2,1)',
-                    opacity: '0',
-                    transform: 'translateX(-50%) translateY(20px)',
-                    maxWidth: '90%',
-                    textAlign: 'center',
-                    pointerEvents: 'none'
-                });
-                document.body.appendChild(toast);
-
-                requestAnimationFrame(() => {
-                    toast.style.opacity = '1';
-                    toast.style.transform = 'translateX(-50%) translateY(0)';
-                });
-
-                setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateX(-50%) translateY(20px)';
-                    setTimeout(() => toast.remove(), 400);
-                }, 3200);
-            }
-
-            // =========================================================
-            // AUTH UI
-            // =========================================================
-            function openAuth() {
-                authOverlay.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-                clearAuthMessages();
-                switchTab('login');
-            }
-
-            function closeAuthOverlay() {
-                authOverlay.classList.add('hidden');
-                document.body.style.overflow = '';
-                clearAuthMessages();
-            }
-
-            if (openAuthBtn) openAuthBtn.addEventListener('click', openAuth);
-            if (closeAuth) closeAuth.addEventListener('click', closeAuthOverlay);
-            if (authOverlay) {
-                authOverlay.addEventListener('click', (e) => {
-                    if (e.target === authOverlay) closeAuthOverlay();
-                });
-            }
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') closeAuthOverlay();
-            });
-
-            function switchTab(tab) {
-                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-                loginForm.classList.toggle('hidden-form', tab !== 'login');
-                registerForm.classList.toggle('hidden-form', tab !== 'register');
-                forgotForm.classList.toggle('hidden-form', tab !== 'forgot');
-                clearAuthMessages();
-                const logoH2 = document.querySelector('.logo-mini h2');
-                const logoP = document.querySelector('.logo-mini p');
-                if (logoH2 && logoP) {
-                    if (tab === 'forgot') {
-                        logoH2.textContent = 'Reset Password';
-                        logoP.textContent = 'We\'ll send you a reset link';
-                    } else {
-                        logoH2.textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
-                        logoP.textContent = tab === 'login' ? 'Sign in to access your portfolio' : 'Join the community';
-                    }
-                }
-            }
-
-            tabs.forEach(tab => {
-                tab.addEventListener('click', () => {
-                    switchTab(tab.dataset.tab);
-                });
-            });
-
-            if (forgotBtn) forgotBtn.addEventListener('click', () => switchTab('forgot'));
-            if (backToLoginBtn) backToLoginBtn.addEventListener('click', () => switchTab('login'));
-
-            // =========================================================
-            // FIREBASE AUTH FUNCTIONS (with fallback)
-            // =========================================================
-            async function handleLogin(e) {
-                e.preventDefault();
-                if (!auth) { showAuthMessage(authMessage, 'Firebase not available. Please refresh.', 'error'); return; }
-                clearAuthMessages();
-                const email = loginEmail.value.trim();
-                const password = loginPassword.value;
-                if (!email || !password) {
-                    showAuthMessage(authMessage, 'Please fill in all fields.', 'error');
-                    return;
-                }
-                setLoading(loginBtn, true);
-                try {
-                    await auth.signInWithEmailAndPassword(email, password);
-                    showAuthMessage(authMessage, '✅ Signed in successfully!', 'success');
-                    setTimeout(closeAuthOverlay, 800);
-                } catch (error) {
-                    showAuthMessage(authMessage, error.message, 'error');
-                }
-                setLoading(loginBtn, false);
-            }
-
-            async function handleRegister(e) {
-                e.preventDefault();
-                if (!auth) { showAuthMessage(regMessage, 'Firebase not available. Please refresh.', 'error'); return; }
-                clearAuthMessages();
-                const name = regName.value.trim();
-                const email = regEmail.value.trim();
-                const password = regPassword.value;
-                if (!name || !email || !password) {
-                    showAuthMessage(regMessage, 'Please fill in all fields.', 'error');
-                    return;
-                }
-                if (password.length < 6) {
-                    showAuthMessage(regMessage, 'Password must be at least 6 characters.', 'error');
-                    return;
-                }
-                setLoading(registerBtn, true);
-                try {
-                    const cred = await auth.createUserWithEmailAndPassword(email, password);
-                    await cred.user.updateProfile({ displayName: name });
-                    if (db) {
-                        await db.collection('users').doc(cred.user.uid).set({
-                            name,
-                            email,
-                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                        });
-                    }
-                    showAuthMessage(regMessage, '✅ Account created! Welcome!', 'success');
-                    setTimeout(closeAuthOverlay, 800);
-                } catch (error) {
-                    showAuthMessage(regMessage, error.message, 'error');
-                }
-                setLoading(registerBtn, false);
-            }
-
-            async function handleReset(e) {
-                e.preventDefault();
-                if (!auth) { showAuthMessage(resetMessage, 'Firebase not available. Please refresh.', 'error'); return; }
-                clearAuthMessages();
-                const email = resetEmail.value.trim();
-                if (!email) {
-                    showAuthMessage(resetMessage, 'Please enter your email.', 'error');
-                    return;
-                }
-                setLoading(resetBtn, true);
-                try {
-                    await auth.sendPasswordResetEmail(email);
-                    showAuthMessage(resetMessage, '✅ Reset link sent to ' + email, 'success');
-                    resetEmail.value = '';
-                    setTimeout(() => switchTab('login'), 2000);
-                } catch (error) {
-                    showAuthMessage(resetMessage, error.message, 'error');
-                }
-                setLoading(resetBtn, false);
-            }
-
-            async function handleGoogleSignIn() {
-                if (!auth) { showAuthMessage(authMessage, 'Firebase not available. Please refresh.', 'error'); return; }
-                clearAuthMessages();
-                const provider = new firebase.auth.GoogleAuthProvider();
-                setLoading(googleBtn, true);
-                try {
-                    await auth.signInWithPopup(provider);
-                    showAuthMessage(authMessage, '✅ Signed in with Google!', 'success');
-                    setTimeout(closeAuthOverlay, 800);
-                } catch (error) {
-                    showAuthMessage(authMessage, error.message, 'error');
-                }
-                setLoading(googleBtn, false);
-            }
-
-            async function handleGoogleRegister() {
-                if (!auth) { showAuthMessage(regMessage, 'Firebase not available. Please refresh.', 'error'); return; }
-                clearAuthMessages();
-                const provider = new firebase.auth.GoogleAuthProvider();
-                setLoading(googleRegisterBtn, true);
-                try {
-                    const result = await auth.signInWithPopup(provider);
-                    const user = result.user;
-                    if (db) {
-                        const doc = await db.collection('users').doc(user.uid).get();
-                        if (!doc.exists) {
-                            await db.collection('users').doc(user.uid).set({
-                                name: user.displayName || 'User',
-                                email: user.email,
-                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                            });
-                        }
-                    }
-                    showAuthMessage(regMessage, '✅ Signed up with Google!', 'success');
-                    setTimeout(closeAuthOverlay, 800);
-                } catch (error) {
-                    showAuthMessage(regMessage, error.message, 'error');
-                }
-                setLoading(googleRegisterBtn, false);
-            }
-
-            async function handleLogout() {
-                if (!auth) { showToast('Firebase not available.'); return; }
-                try {
-                    await auth.signOut();
-                    showToast('👋 Signed out successfully.');
-                } catch (error) {
-                    showToast('Error signing out: ' + error.message);
-                }
-            }
-
-            // =========================================================
-            // EVENT LISTENERS
-            // =========================================================
-            if (loginForm) loginForm.addEventListener('submit', handleLogin);
-            if (registerForm) registerForm.addEventListener('submit', handleRegister);
-            if (forgotForm) forgotForm.addEventListener('submit', handleReset);
-            if (googleBtn) googleBtn.addEventListener('click', handleGoogleSignIn);
-            if (googleRegisterBtn) googleRegisterBtn.addEventListener('click', handleGoogleRegister);
-            if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
-
-            // =========================================================
-            // AUTH STATE OBSERVER
-            // =========================================================
-            if (auth) {
-                auth.onAuthStateChanged(async (user) => {
-                    if (user) {
-                        if (authNav) authNav.classList.add('hidden');
-                        if (userNav) userNav.classList.remove('hidden');
-
-                        let displayName = user.displayName || user.email?.split('@')[0] || 'User';
-                        if (db) {
-                            try {
-                                const doc = await db.collection('users').doc(user.uid).get();
-                                if (doc.exists && doc.data().name) {
-                                    displayName = doc.data().name;
-                                }
-                            } catch (e) { console.warn('Could not fetch user data:', e); }
-                        }
-
-                        if (userName) userName.textContent = displayName;
-                        if (userAvatar) userAvatar.textContent = displayName.charAt(0).toUpperCase();
-                        if (footerAuthStatus) {
-                            footerAuthStatus.textContent = 'Signed in as ' + displayName;
-                            footerAuthStatus.style.color = 'var(--success)';
-                        }
-
-                        closeAuthOverlay();
-                        showToast('👋 Welcome back, ' + displayName + '!');
-
-                        // Hide loader
-                        if (pageLoader) pageLoader.classList.add('hidden');
-
-                    } else {
-                        if (authNav) authNav.classList.remove('hidden');
-                        if (userNav) userNav.classList.add('hidden');
-                        if (footerAuthStatus) {
-                            footerAuthStatus.textContent = 'Signed out';
-                            footerAuthStatus.style.color = 'var(--text-muted)';
-                        }
-                        closeAuthOverlay();
-
-                        // Hide loader
-                        if (pageLoader) pageLoader.classList.add('hidden');
-                    }
-                });
-            } else {
-                // No Firebase, show content anyway
-                if (pageLoader) pageLoader.classList.add('hidden');
-                console.warn('Firebase not initialized, running in demo mode');
-            }
-
-            // =========================================================
-            // LUCIDE ICONS
-            // =========================================================
-            if (typeof lucide !== 'undefined') {
-                lucide.createIcons();
-            }
-
-            // =========================================================
-            // MOBILE MENU
-            // =========================================================
-            const menuBtn = document.getElementById('menuBtn');
-            const navLinks = document.getElementById('navLinks');
-
-            if (menuBtn) {
-                menuBtn.addEventListener('click', () => {
-                    navLinks.classList.toggle('open');
-                });
-            }
-
-            document.querySelectorAll('.nav-links a').forEach(link => {
-                link.addEventListener('click', () => {
-                    if (navLinks) navLinks.classList.remove('open');
-                });
-            });
-
-            // =========================================================
-            // TYPING ANIMATION
-            // =========================================================
-            const typing = document.getElementById('typing');
-            if (typing) {
-                const words = ['CSE Student', 'Web Developer', 'App Developer', 'Ethical Hacker', 'Bug Hunter',
-                    'Problem Solver'
-                ];
-                let wordIndex = 0,
-                    charIndex = 0,
-                    deleting = false;
-
-                function typeText() {
-                    const currentWord = words[wordIndex];
-                    if (!deleting) {
-                        typing.textContent = currentWord.substring(0, charIndex + 1);
-                        charIndex++;
-                        if (charIndex === currentWord.length) {
-                            deleting = true;
-                            setTimeout(typeText, 1300);
-                            return;
-                        }
-                    } else {
-                        typing.textContent = currentWord.substring(0, charIndex - 1);
-                        charIndex--;
-                        if (charIndex === 0) {
-                            deleting = false;
-                            wordIndex = (wordIndex + 1) % words.length;
-                        }
-                    }
-                    setTimeout(typeText, deleting ? 45 : 90);
-                }
-                typeText();
-            }
-
-            // =========================================================
-            // SCROLL REVEAL
-            // =========================================================
-            const revealElements = document.querySelectorAll('.reveal');
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('show');
-                    }
-                });
-            }, { threshold: 0.12 });
-
-            revealElements.forEach(element => observer.observe(element));
-
-            // =========================================================
-            // SKILL BARS
-            // =========================================================
-            const skillObserver = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        const fill = entry.target;
-                        fill.style.width = fill.dataset.width;
-                        skillObserver.unobserve(fill);
-                    }
-                });
-            }, { threshold: 0.5 });
-
-            document.querySelectorAll('.skill-fill').forEach(fill => skillObserver.observe(fill));
-
-            // =========================================================
-            // STAT COUNTERS
-            // =========================================================
-            const counters = document.querySelectorAll('.stat-number');
-            let countersStarted = false;
-
-            function startCounters() {
-                if (countersStarted) return;
-                const section = document.getElementById('about');
-                if (!section) return;
-                const position = section.getBoundingClientRect().top;
-                if (position < window.innerHeight - 100) {
-                    countersStarted = true;
-                    counters.forEach(counter => {
-                        const target = Number(counter.dataset.count);
-                        let current = 0;
-                        const speed = 40;
-                        const update = () => {
-                            current++;
-                            counter.textContent = current;
-                            if (current < target) setTimeout(update, speed);
-                        };
-                        update();
-                    });
-                }
-            }
-            window.addEventListener('scroll', startCounters);
-            startCounters();
-
-            // =========================================================
-            // NAVBAR SCROLL EFFECT
-            // =========================================================
-            const navbar = document.getElementById('navbar');
-            const backTop = document.getElementById('backTop');
-
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 50) {
-                    if (navbar) navbar.classList.add('scrolled');
-                    if (backTop) backTop.classList.add('show');
-                } else {
-                    if (navbar) navbar.classList.remove('scrolled');
-                    if (backTop) backTop.classList.remove('show');
-                }
-            });
-
-            if (backTop) {
-                backTop.addEventListener('click', () => {
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                });
-            }
-
-            // =========================================================
-            // ACTIVE NAV HIGHLIGHT
-            // =========================================================
-            const sections = document.querySelectorAll('section');
-            const navItems = document.querySelectorAll('.nav-links a');
-
-            window.addEventListener('scroll', () => {
-                let current = 'home';
-                sections.forEach(section => {
-                    const sectionTop = section.offsetTop - 180;
-                    if (window.scrollY >= sectionTop) {
-                        current = section.id;
-                    }
-                });
-                navItems.forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === '#' + current) {
-                        link.classList.add('active');
-                    }
-                });
-            });
-
-            // =========================================================
-            // CONTACT FORM
-            // =========================================================
-            const contactForm = document.getElementById('contactForm');
-            const formMessage = document.getElementById('formMessage');
-
-            if (contactForm) {
-                contactForm.addEventListener('submit', function(event) {
-                    event.preventDefault();
-                    const name = document.getElementById('name').value;
-                    const email = document.getElementById('email').value;
-                    const message = document.getElementById('message').value;
-
-                    const subject = encodeURIComponent('Portfolio Contact - ' + name);
-                    const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' +
-                    message);
-
-                    if (formMessage) {
-                        formMessage.style.display = 'block';
-                        formMessage.textContent = 'Opening your email client...';
-                    }
-
-                    setTimeout(() => {
-                        window.location.href = 'mailto:mitpatel24112007@gmail.com?subject=' + subject +
-                            '&body=' + body;
-                        if (formMessage) {
-                            formMessage.textContent = '✅ Email client opened!';
-                            setTimeout(() => {
-                                formMessage.style.display = 'none';
-                                formMessage.textContent = 'Opening your email client...';
-                            }, 5000);
-                        }
-                    }, 500);
-                });
-            }
-
-            // =========================================================
-            // PROJECT PLACEHOLDER
-            // =========================================================
-            window.showProjectMessage = function(event) {
-                event.preventDefault();
-                showToast('📁 GitHub repository link will be added once the project is ready.');
-            };
-
-            // =========================================================
-            // KEYBOARD SHORTCUT: Ctrl+Shift+A
-            // =========================================================
-            document.addEventListener('keydown', (e) => {
-                if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                    e.preventDefault();
-                    if (authOverlay.classList.contains('hidden')) {
-                        openAuth();
-                    } else {
-                        closeAuthOverlay();
-                    }
-                }
-            });
-
-            console.log('🚀 Meet Patel Portfolio · Ready');
-            console.log('📌 Press Ctrl+Shift+A to open auth panel');
-
-            // Hide loader after everything is ready
-            setTimeout(() => {
-                if (pageLoader) pageLoader.classList.add('hidden');
-            }, 500);
-
-        }); // end DOMContentLoaded
-    </script>
-
+/* Project Placeholder Alert */
+function showProjectMessage(event) {
+    event.preventDefault();
+    alert("GitHub project link will be added here once the project repository is ready.");
+}
+</script>
 </body>
 </html>
