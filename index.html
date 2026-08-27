@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Meet Patel | Developer & Security Portfolio</title>
-    <meta name="description" content="Meet Patel - Computer Science Engineering Student, Web Developer and Cybersecurity Enthusiast">
+    <meta name="description" content="Meet Patel - Computer Science Engineering Student, Web Developer and Cybersecurity Enthusiast" />
 
-    <!-- Fonts & Lucide Icons -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest">
     </script>
 
@@ -31,7 +33,6 @@
             --bg-card-hover: rgba(30, 41, 59, 0.7);
             --border-color: rgba(255, 255, 255, 0.08);
             --border-hover: rgba(139, 92, 246, 0.4);
-
             --primary: #8b5cf6;
             --primary-glow: rgba(139, 92, 246, 0.35);
             --secondary: #06b6d4;
@@ -40,7 +41,6 @@
             --text-muted: #94a3b8;
             --success: #10b981;
             --danger: #ef4444;
-
             --font-main: 'Plus Jakarta Sans', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
             --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -51,11 +51,9 @@
             padding: 0;
             box-sizing: border-box;
         }
-
         html {
             scroll-behavior: smooth;
         }
-
         body {
             font-family: var(--font-main);
             background-color: var(--bg-dark);
@@ -64,19 +62,16 @@
             line-height: 1.6;
             min-height: 100vh;
         }
-
         a {
             text-decoration: none;
             color: inherit;
         }
-
         button,
         input,
         textarea {
             font-family: inherit;
         }
 
-        /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
         }
@@ -91,7 +86,6 @@
             background: var(--primary);
         }
 
-        /* Ambient Glow */
         .ambient-glow {
             position: fixed;
             border-radius: 50%;
@@ -138,10 +132,10 @@
             margin: auto;
         }
 
-        /* Section Header */
         section {
             padding: 120px 0;
         }
+
         .section-label {
             display: inline-flex;
             align-items: center;
@@ -755,11 +749,14 @@
             border-radius: 50%;
             overflow: hidden;
             background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
-            display: grid;
-            place-items: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
             border: 4px solid rgba(255, 255, 255, 0.1);
             box-shadow: 0 0 50px rgba(139, 92, 246, 0.3);
-            position: relative;
+            font-size: 40px;
+            font-weight: 800;
+            color: #fff;
         }
         .profile-avatar img {
             width: 100%;
@@ -1237,9 +1234,6 @@
             transform: translateY(-3px);
         }
 
-        /* =========================================================
-           REVEAL
-        ========================================================= */
         .reveal {
             opacity: 0;
             transform: translateY(30px);
@@ -1322,6 +1316,7 @@
             .profile-avatar {
                 width: 100px;
                 height: 100px;
+                font-size: 30px;
             }
             .stat-number {
                 font-size: 30px;
@@ -1339,9 +1334,46 @@
                 padding: 10px 16px;
             }
         }
+
+        /* =========================================================
+           PAGE LOADING
+        ========================================================= */
+        .page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        .page-loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .page-loader .spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
     </style>
 </head>
 <body>
+
+    <!-- PAGE LOADER -->
+    <div class="page-loader" id="pageLoader">
+        <div class="spinner"></div>
+    </div>
 
     <!-- =========================================================
        AMBIENT EFFECTS
@@ -1364,7 +1396,6 @@
                 <p>Sign in to access your portfolio dashboard</p>
             </div>
 
-            <!-- Tabs -->
             <div class="auth-tabs">
                 <button class="active" data-tab="login">Sign In</button>
                 <button data-tab="register">Register</button>
@@ -1384,9 +1415,7 @@
                     <button type="button" id="forgotBtn">Forgot password?</button>
                 </div>
                 <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
-
                 <div class="auth-divider">or continue with</div>
-
                 <button type="button" class="google-btn" id="googleBtn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
                         <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
@@ -1396,7 +1425,6 @@
                     </svg>
                     Sign in with Google
                 </button>
-
                 <div class="auth-message" id="authMessage"></div>
             </form>
 
@@ -1415,9 +1443,7 @@
                     <input type="password" id="regPassword" placeholder="Min 6 characters" required>
                 </div>
                 <button type="submit" class="auth-btn" id="registerBtn">Create Account</button>
-
                 <div class="auth-divider">or continue with</div>
-
                 <button type="button" class="google-btn" id="googleRegisterBtn">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
                         <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
@@ -1427,11 +1453,10 @@
                     </svg>
                     Sign up with Google
                 </button>
-
                 <div class="auth-message" id="regMessage"></div>
             </form>
 
-            <!-- Forgot Password Form -->
+            <!-- Forgot Password -->
             <form class="auth-form hidden-form" id="forgotForm">
                 <div class="form-group">
                     <label>Email Address</label>
@@ -1449,10 +1474,7 @@
     ========================================================= -->
     <header class="navbar" id="navbar">
         <div class="container nav-container">
-            <a href="#home" class="logo">
-                Meet<span>.</span>
-            </a>
-
+            <a href="#home" class="logo">Meet<span>.</span></a>
             <nav class="nav-links" id="navLinks">
                 <a href="#home" class="active">Home</a>
                 <a href="#about">About</a>
@@ -1462,9 +1484,7 @@
                 <a href="#resume">Resume</a>
                 <a href="#contact">Contact</a>
             </nav>
-
             <div class="nav-right">
-                <!-- Auth button / User badge -->
                 <div id="authNav">
                     <button class="auth-nav-btn" id="openAuthBtn">Sign In</button>
                 </div>
@@ -1492,20 +1512,13 @@
                     <span class="status-dot"></span>
                     Open to Internship Opportunities
                 </div>
-
-                <h1>
-                    Meet<br>
-                    <span class="gradient-text">Patel.</span>
-                </h1>
-
+                <h1>Meet<br><span class="gradient-text">Patel.</span></h1>
                 <div class="hero-role">
                     I'm a <span id="typing"></span><span class="cursor">|</span>
                 </div>
-
                 <p class="hero-description">
                     Computer Science Engineering student interested in web development, application development, programming and cybersecurity.
                 </p>
-
                 <div class="hero-buttons">
                     <a href="#projects" class="btn btn-primary">
                         View Projects <i data-lucide="arrow-right"></i>
@@ -1514,7 +1527,6 @@
                         Sign In <i data-lucide="log-in"></i>
                     </a>
                 </div>
-
                 <div class="social-row">
                     <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub">
                         <i data-lucide="github"></i>
@@ -1527,16 +1539,13 @@
                     </a>
                 </div>
             </div>
-
             <div class="hero-profile reveal">
                 <div class="glass-card profile-card">
-                    <div class="profile-avatar">
-                        <img src="portfolio.png" alt="Meet Patel" onerror="this.style.display='none';this.parentElement.innerHTML='MP';this.parentElement.style.fontSize='40px';this.parentElement.style.fontWeight='800';">
-                    </div>
+                    <div class="profile-avatar" id="profileAvatar">MP</div>
                     <h3>Meet Patel</h3>
                     <p>CSE Student • Web Developer • Cybersecurity Enthusiast</p>
                     <div class="available">
-                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>
+                        <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i>
                         Available for Opportunities
                     </div>
                 </div>
@@ -1550,15 +1559,10 @@
     <section id="about">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="user" style="width: 16px; height: 16px;"></i> 01 — About Me
-                </div>
+                <div class="section-label"><i data-lucide="user" style="width:16px;height:16px;"></i> 01 — About Me</div>
                 <h2 class="section-heading">A developer who likes building things.</h2>
-                <p class="section-description">
-                    I focus on practical development, programming and cybersecurity while continuously improving my technical skills.
-                </p>
+                <p class="section-description">I focus on practical development, programming and cybersecurity while continuously improving my technical skills.</p>
             </div>
-
             <div class="about-grid">
                 <div class="about-text reveal">
                     <h3>Who am I?</h3>
@@ -1566,7 +1570,6 @@
                     <p>My technical interests include HTML, CSS, JavaScript, C++, Python, web development, application development and cybersecurity.</p>
                     <p>I'm particularly interested in ethical hacking and bug hunting, while also building strong software development fundamentals.</p>
                 </div>
-
                 <div class="stats-grid">
                     <div class="glass-card stat-card reveal">
                         <div class="stat-number" data-count="9">0</div>
@@ -1595,12 +1598,9 @@
     <section id="skills">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="code-2" style="width: 16px; height: 16px;"></i> 02 — Technical Skills
-                </div>
+                <div class="section-label"><i data-lucide="code-2" style="width:16px;height:16px;"></i> 02 — Technical Skills</div>
                 <h2 class="section-heading">What I work with.</h2>
             </div>
-
             <div class="skills-grid">
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
@@ -1610,7 +1610,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="90%"></div></div>
                     <p>Semantic HTML and responsive website structure.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="palette"></i> CSS</span>
@@ -1619,7 +1618,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
                     <p>Responsive layouts, animations and modern UI.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="terminal"></i> JavaScript</span>
@@ -1628,7 +1626,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
                     <p>DOM manipulation, events and interactive websites.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="cpu"></i> C++</span>
@@ -1637,7 +1634,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="80%"></div></div>
                     <p>DSA, algorithms and competitive programming.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="file-json"></i> Python</span>
@@ -1646,7 +1642,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="75%"></div></div>
                     <p>Programming, scripting and automation fundamentals.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="shield-check"></i> Ethical Hacking</span>
@@ -1655,7 +1650,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="65%"></div></div>
                     <p>Security fundamentals and authorized security testing.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="bug"></i> Bug Hunting</span>
@@ -1664,7 +1658,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="60%"></div></div>
                     <p>Learning web vulnerability research and reporting.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="layout"></i> Web Development</span>
@@ -1673,7 +1666,6 @@
                     <div class="skill-bar"><div class="skill-fill" data-width="85%"></div></div>
                     <p>Frontend development and responsive interfaces.</p>
                 </div>
-
                 <div class="glass-card skill-card reveal">
                     <div class="skill-header">
                         <span class="skill-name"><i data-lucide="smartphone"></i> App Development</span>
@@ -1692,61 +1684,44 @@
     <section id="projects">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="folder-git-2" style="width: 16px; height: 16px;"></i> 03 — Projects
-                </div>
+                <div class="section-label"><i data-lucide="folder-git-2" style="width:16px;height:16px;"></i> 03 — Projects</div>
                 <h2 class="section-heading">Things I'm building.</h2>
                 <p class="section-description">A selection of projects and concepts from my development journey.</p>
             </div>
-
             <div class="projects-grid">
                 <div class="glass-card project-card reveal">
-                    <div class="project-cover">
-                        <div class="project-icon">AI</div>
-                    </div>
+                    <div class="project-cover"><div class="project-icon">AI</div></div>
                     <div class="project-body">
                         <div class="project-index">PROJECT 01</div>
                         <h3>NeuraChat</h3>
                         <p>AI-powered chat application concept focused on interactive conversational experiences.</p>
-                        <div class="tags">
-                            <span>HTML</span><span>CSS</span><span>JavaScript</span><span>AI</span>
-                        </div>
+                        <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>AI</span></div>
                         <div class="project-footer">
                             <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
                             <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="external-link" style="width:14px;"></i></a>
                         </div>
                     </div>
                 </div>
-
                 <div class="glass-card project-card reveal">
-                    <div class="project-cover">
-                        <div class="project-icon">REEL</div>
-                    </div>
+                    <div class="project-cover"><div class="project-icon">REEL</div></div>
                     <div class="project-body">
                         <div class="project-index">PROJECT 02</div>
                         <h3>AI Reel Generator</h3>
                         <p>Application concept for helping content creators generate short-form video content using AI workflows.</p>
-                        <div class="tags">
-                            <span>JavaScript</span><span>AI</span><span>API</span>
-                        </div>
+                        <div class="tags"><span>JavaScript</span><span>AI</span><span>API</span></div>
                         <div class="project-footer">
                             <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
                             <a href="#" onclick="showProjectMessage(event)">Details <i data-lucide="external-link" style="width:14px;"></i></a>
                         </div>
                     </div>
                 </div>
-
                 <div class="glass-card project-card reveal">
-                    <div class="project-cover">
-                        <div class="project-icon">WEB</div>
-                    </div>
+                    <div class="project-cover"><div class="project-icon">WEB</div></div>
                     <div class="project-body">
                         <div class="project-index">PROJECT 03</div>
                         <h3>Developer Portfolio</h3>
                         <p>Responsive personal portfolio built using HTML, CSS and JavaScript with Firebase auth.</p>
-                        <div class="tags">
-                            <span>HTML</span><span>CSS</span><span>JavaScript</span><span>Firebase</span>
-                        </div>
+                        <div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Firebase</span></div>
                         <div class="project-footer">
                             <a href="#" onclick="showProjectMessage(event)">GitHub <i data-lucide="github" style="width:14px;"></i></a>
                             <a href="#contact">Contact <i data-lucide="arrow-right" style="width:14px;"></i></a>
@@ -1763,12 +1738,9 @@
     <section id="education">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="graduation-cap" style="width: 16px; height: 16px;"></i> 04 — Education
-                </div>
+                <div class="section-label"><i data-lucide="graduation-cap" style="width:16px;height:16px;"></i> 04 — Education</div>
                 <h2 class="section-heading">My education.</h2>
             </div>
-
             <div class="timeline">
                 <div class="timeline-item reveal">
                     <div class="timeline-dot"></div>
@@ -1779,7 +1751,6 @@
                         <p>Studying programming, data structures, computer systems, web technologies and software development.</p>
                     </div>
                 </div>
-
                 <div class="timeline-item reveal">
                     <div class="timeline-dot"></div>
                     <div class="timeline-date">Completed</div>
@@ -1798,25 +1769,20 @@
     <section id="certificates">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="award" style="width: 16px; height: 16px;"></i> 05 — Certificates
-                </div>
+                <div class="section-label"><i data-lucide="award" style="width:16px;height:16px;"></i> 05 — Certificates</div>
                 <h2 class="section-heading">Learning & achievements.</h2>
             </div>
-
             <div class="certificate-grid">
                 <div class="glass-card certificate-card reveal">
                     <div class="certificate-icon"><i data-lucide="check-circle-2"></i></div>
                     <h3>AWS Academy</h3>
                     <p>Add your exact AWS Academy course or certificate when you want to showcase the verified credential.</p>
                 </div>
-
                 <div class="glass-card certificate-card reveal">
                     <div class="certificate-icon"><i data-lucide="shield-check"></i></div>
                     <h3>Cybersecurity</h3>
                     <p>Add verified cybersecurity certifications and security achievements here.</p>
                 </div>
-
                 <div class="glass-card certificate-card reveal">
                     <div class="certificate-icon"><i data-lucide="code"></i></div>
                     <h3>Programming</h3>
@@ -1832,12 +1798,9 @@
     <section id="resume">
         <div class="container">
             <div class="section-header reveal">
-                <div class="section-label">
-                    <i data-lucide="file-text" style="width: 16px; height: 16px;"></i> 06 — Resume
-                </div>
+                <div class="section-label"><i data-lucide="file-text" style="width:16px;height:16px;"></i> 06 — Resume</div>
                 <h2 class="section-heading">My CV.</h2>
             </div>
-
             <div class="resume-wrapper">
                 <div class="resume-text reveal">
                     <h3>Ready to work.</h3>
@@ -1846,20 +1809,14 @@
                         Download CV <i data-lucide="download"></i>
                     </a>
                 </div>
-
                 <div class="glass-card resume-preview reveal">
                     <div class="resume-top">
-                        <div>
-                            <h3>Meet Patel</h3>
-                            <p>Computer Science Engineering Student</p>
-                        </div>
+                        <div><h3>Meet Patel</h3><p>Computer Science Engineering Student</p></div>
                         <div class="resume-avatar-mini">MP</div>
                     </div>
                     <div class="resume-line"></div>
                     <strong>Contact</strong>
-                    <p style="color:var(--text-muted); font-size:13px; margin-top:8px; line-height: 1.6;">
-                        7096660937<br>mitpatel24112007@gmail.com
-                    </p>
+                    <p style="color:var(--text-muted);font-size:13px;margin-top:8px;line-height:1.6;">7096660937<br>mitpatel24112007@gmail.com</p>
                     <div class="resume-line"></div>
                     <strong>Technical Skills</strong>
                     <div class="resume-skills">
@@ -1884,40 +1841,23 @@
     <section id="contact">
         <div class="container">
             <div class="contact-box">
-                <div class="section-label reveal">
-                    <i data-lucide="send" style="width: 16px; height: 16px;"></i> 07 — Contact
-                </div>
+                <div class="section-label reveal"><i data-lucide="send" style="width:16px;height:16px;"></i> 07 — Contact</div>
                 <h2 class="section-heading reveal">Let's build something.</h2>
-                <p class="section-description reveal" style="margin: 14px auto 0;">
-                    Interested in working together, discussing an internship, or talking about technology? Get in touch.
-                </p>
-
+                <p class="section-description reveal" style="margin:14px auto 0;">Interested in working together, discussing an internship, or talking about technology? Get in touch.</p>
                 <div class="contact-details reveal">
-                    <a href="tel:7096660937" class="contact-pill">
-                        <i data-lucide="phone" style="width: 16px;"></i> 7096660937
-                    </a>
-                    <a href="mailto:mitpatel24112007@gmail.com" class="contact-pill">
-                        <i data-lucide="mail" style="width: 16px;"></i> mitpatel24112007@gmail.com
-                    </a>
+                    <a href="tel:7096660937" class="contact-pill"><i data-lucide="phone" style="width:16px;"></i> 7096660937</a>
+                    <a href="mailto:mitpatel24112007@gmail.com" class="contact-pill"><i data-lucide="mail" style="width:16px;"></i> mitpatel24112007@gmail.com</a>
                 </div>
-
                 <form class="contact-form reveal" id="contactForm">
                     <input type="text" id="name" placeholder="Your Name" required>
                     <input type="email" id="email" placeholder="Your Email" required>
                     <textarea id="message" placeholder="Your Message" required></textarea>
-                    <button type="submit" class="btn btn-primary">
-                        Send Message <i data-lucide="send"></i>
-                    </button>
+                    <button type="submit" class="btn btn-primary">Send Message <i data-lucide="send"></i></button>
                     <div class="form-message" id="formMessage">Opening your email client...</div>
                 </form>
-
-                <div class="social-row" style="justify-content:center; margin-top: 40px;">
-                    <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub">
-                        <i data-lucide="github"></i>
-                    </a>
-                    <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn">
-                        <i data-lucide="linkedin"></i>
-                    </a>
+                <div class="social-row" style="justify-content:center;margin-top:40px;">
+                    <a href="https://github.com/" target="_blank" class="social-icon" aria-label="GitHub"><i data-lucide="github"></i></a>
+                    <a href="https://linkedin.com/" target="_blank" class="social-icon" aria-label="LinkedIn"><i data-lucide="linkedin"></i></a>
                 </div>
             </div>
         </div>
@@ -1940,563 +1880,617 @@
        JAVASCRIPT
     ========================================================= -->
     <script>
-        // =========================================================
-        // FIREBASE CONFIG
-        // =========================================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyBAxkov7Yazas1RMtHbH1D5KiytmTIePUE",
-            authDomain: "khodaambadairy.firebaseapp.com",
-            projectId: "khodaambadairy",
-            storageBucket: "khodaambadairy.firebasestorage.app",
-            messagingSenderId: "806677132863",
-            appId: "1:806677132863:web:17e6c30e2a1630102c2a8a",
-            measurementId: "G-RJ8J919VZ4"
-        };
+        // Wait for DOM to be ready
+        document.addEventListener('DOMContentLoaded', function() {
 
-        // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const auth = firebase.auth();
-        const db = firebase.firestore();
+            // =========================================================
+            // FIREBASE CONFIG
+            // =========================================================
+            const firebaseConfig = {
+                apiKey: "AIzaSyBAxkov7Yazas1RMtHbH1D5KiytmTIePUE",
+                authDomain: "khodaambadairy.firebaseapp.com",
+                projectId: "khodaambadairy",
+                storageBucket: "khodaambadairy.firebasestorage.app",
+                messagingSenderId: "806677132863",
+                appId: "1:806677132863:web:17e6c30e2a1630102c2a8a",
+                measurementId: "G-RJ8J919VZ4"
+            };
 
-        // =========================================================
-        // DOM REFS
-        // =========================================================
-        const authOverlay = document.getElementById('authOverlay');
-        const closeAuth = document.getElementById('closeAuth');
-        const openAuthBtn = document.getElementById('openAuthBtn');
-        const authNav = document.getElementById('authNav');
-        const userNav = document.getElementById('userNav');
-        const userName = document.getElementById('userName');
-        const userAvatar = document.getElementById('userAvatar');
-        const logoutBtn = document.getElementById('logoutBtn');
-        const footerAuthStatus = document.getElementById('footerAuthStatus');
-
-        const loginForm = document.getElementById('loginForm');
-        const registerForm = document.getElementById('registerForm');
-        const forgotForm = document.getElementById('forgotForm');
-        const authMessage = document.getElementById('authMessage');
-        const regMessage = document.getElementById('regMessage');
-        const resetMessage = document.getElementById('resetMessage');
-
-        const loginEmail = document.getElementById('loginEmail');
-        const loginPassword = document.getElementById('loginPassword');
-        const regName = document.getElementById('regName');
-        const regEmail = document.getElementById('regEmail');
-        const regPassword = document.getElementById('regPassword');
-        const resetEmail = document.getElementById('resetEmail');
-
-        const loginBtn = document.getElementById('loginBtn');
-        const registerBtn = document.getElementById('registerBtn');
-        const resetBtn = document.getElementById('resetBtn');
-        const googleBtn = document.getElementById('googleBtn');
-        const googleRegisterBtn = document.getElementById('googleRegisterBtn');
-        const forgotBtn = document.getElementById('forgotBtn');
-        const backToLoginBtn = document.getElementById('backToLoginBtn');
-
-        const tabs = document.querySelectorAll('.auth-tabs button');
-
-        // =========================================================
-        // UTILITY
-        // =========================================================
-        function showAuthMessage(el, msg, type = 'error') {
-            el.textContent = msg;
-            el.className = 'auth-message ' + type;
-        }
-
-        function clearAuthMessages() {
-            ['authMessage', 'regMessage', 'resetMessage'].forEach(id => {
-                const el = document.getElementById(id);
-                el.textContent = '';
-                el.className = 'auth-message';
-            });
-        }
-
-        function setLoading(btn, loading) {
-            btn.disabled = loading;
-            btn.textContent = loading ? 'Loading...' : btn.dataset.originalText || btn.textContent;
-            if (!loading) btn.textContent = btn.dataset.originalText || btn.textContent;
-        }
-
-        // Store original text
-        [loginBtn, registerBtn, resetBtn, googleBtn, googleRegisterBtn].forEach(btn => {
-            btn.dataset.originalText = btn.textContent;
-        });
-
-        // =========================================================
-        // AUTH UI
-        // =========================================================
-        function openAuth() {
-            authOverlay.classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-            clearAuthMessages();
-            switchTab('login');
-        }
-
-        function closeAuthOverlay() {
-            authOverlay.classList.add('hidden');
-            document.body.style.overflow = '';
-            clearAuthMessages();
-        }
-
-        openAuthBtn.addEventListener('click', openAuth);
-        closeAuth.addEventListener('click', closeAuthOverlay);
-        authOverlay.addEventListener('click', (e) => {
-            if (e.target === authOverlay) closeAuthOverlay();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeAuthOverlay();
-        });
-
-        function switchTab(tab) {
-            tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
-            loginForm.classList.toggle('hidden-form', tab !== 'login');
-            registerForm.classList.toggle('hidden-form', tab !== 'register');
-            forgotForm.classList.toggle('hidden-form', tab !== 'forgot');
-            clearAuthMessages();
-            if (tab === 'forgot') {
-                document.querySelector('.logo-mini h2').textContent = 'Reset Password';
-                document.querySelector('.logo-mini p').textContent = 'We\'ll send you a reset link';
-            } else {
-                document.querySelector('.logo-mini h2').textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
-                document.querySelector('.logo-mini p').textContent = tab === 'login' ? 'Sign in to access your portfolio' :
-                    'Join the community';
-            }
-        }
-
-        tabs.forEach(tab => {
-            tab.addEventListener('click', () => {
-                switchTab(tab.dataset.tab);
-            });
-        });
-
-        forgotBtn.addEventListener('click', () => switchTab('forgot'));
-        backToLoginBtn.addEventListener('click', () => switchTab('login'));
-
-        // =========================================================
-        // FIREBASE AUTH FUNCTIONS
-        // =========================================================
-        async function handleLogin(e) {
-            e.preventDefault();
-            clearAuthMessages();
-            const email = loginEmail.value.trim();
-            const password = loginPassword.value;
-            if (!email || !password) {
-                showAuthMessage(authMessage, 'Please fill in all fields.', 'error');
-                return;
-            }
-            setLoading(loginBtn, true);
+            // Initialize Firebase
+            let auth, db;
             try {
-                await auth.signInWithEmailAndPassword(email, password);
-                showAuthMessage(authMessage, '✅ Signed in successfully!', 'success');
-                setTimeout(closeAuthOverlay, 800);
-            } catch (error) {
-                showAuthMessage(authMessage, error.message, 'error');
+                firebase.initializeApp(firebaseConfig);
+                auth = firebase.auth();
+                db = firebase.firestore();
+                console.log('🔥 Firebase initialized successfully');
+            } catch (e) {
+                console.warn('Firebase init issue:', e);
+                // Continue without Firebase
             }
-            setLoading(loginBtn, false);
-        }
 
-        async function handleRegister(e) {
-            e.preventDefault();
-            clearAuthMessages();
-            const name = regName.value.trim();
-            const email = regEmail.value.trim();
-            const password = regPassword.value;
-            if (!name || !email || !password) {
-                showAuthMessage(regMessage, 'Please fill in all fields.', 'error');
-                return;
+            // =========================================================
+            // DOM REFS
+            // =========================================================
+            const authOverlay = document.getElementById('authOverlay');
+            const closeAuth = document.getElementById('closeAuth');
+            const openAuthBtn = document.getElementById('openAuthBtn');
+            const authNav = document.getElementById('authNav');
+            const userNav = document.getElementById('userNav');
+            const userName = document.getElementById('userName');
+            const userAvatar = document.getElementById('userAvatar');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const footerAuthStatus = document.getElementById('footerAuthStatus');
+            const pageLoader = document.getElementById('pageLoader');
+
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const forgotForm = document.getElementById('forgotForm');
+            const authMessage = document.getElementById('authMessage');
+            const regMessage = document.getElementById('regMessage');
+            const resetMessage = document.getElementById('resetMessage');
+
+            const loginEmail = document.getElementById('loginEmail');
+            const loginPassword = document.getElementById('loginPassword');
+            const regName = document.getElementById('regName');
+            const regEmail = document.getElementById('regEmail');
+            const regPassword = document.getElementById('regPassword');
+            const resetEmail = document.getElementById('resetEmail');
+
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const googleBtn = document.getElementById('googleBtn');
+            const googleRegisterBtn = document.getElementById('googleRegisterBtn');
+            const forgotBtn = document.getElementById('forgotBtn');
+            const backToLoginBtn = document.getElementById('backToLoginBtn');
+
+            const tabs = document.querySelectorAll('.auth-tabs button');
+
+            // =========================================================
+            // UTILITY
+            // =========================================================
+            function showAuthMessage(el, msg, type = 'error') {
+                el.textContent = msg;
+                el.className = 'auth-message ' + type;
             }
-            if (password.length < 6) {
-                showAuthMessage(regMessage, 'Password must be at least 6 characters.', 'error');
-                return;
-            }
-            setLoading(registerBtn, true);
-            try {
-                const cred = await auth.createUserWithEmailAndPassword(email, password);
-                await cred.user.updateProfile({ displayName: name });
-                await db.collection('users').doc(cred.user.uid).set({
-                    name,
-                    email,
-                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+
+            function clearAuthMessages() {
+                ['authMessage', 'regMessage', 'resetMessage'].forEach(id => {
+                    const el = document.getElementById(id);
+                    el.textContent = '';
+                    el.className = 'auth-message';
                 });
-                showAuthMessage(regMessage, '✅ Account created! Welcome!', 'success');
-                setTimeout(closeAuthOverlay, 800);
-            } catch (error) {
-                showAuthMessage(regMessage, error.message, 'error');
             }
-            setLoading(registerBtn, false);
-        }
 
-        async function handleReset(e) {
-            e.preventDefault();
-            clearAuthMessages();
-            const email = resetEmail.value.trim();
-            if (!email) {
-                showAuthMessage(resetMessage, 'Please enter your email.', 'error');
-                return;
+            function setLoading(btn, loading) {
+                btn.disabled = loading;
+                btn.textContent = loading ? 'Loading...' : btn.dataset.originalText || btn.textContent;
+                if (!loading) btn.textContent = btn.dataset.originalText || btn.textContent;
             }
-            setLoading(resetBtn, true);
-            try {
-                await auth.sendPasswordResetEmail(email);
-                showAuthMessage(resetMessage, '✅ Reset link sent to ' + email, 'success');
-                resetEmail.value = '';
-                setTimeout(() => switchTab('login'), 2000);
-            } catch (error) {
-                showAuthMessage(resetMessage, error.message, 'error');
+
+            // Store original text
+            [loginBtn, registerBtn, resetBtn, googleBtn, googleRegisterBtn].forEach(btn => {
+                if (btn) btn.dataset.originalText = btn.textContent;
+            });
+
+            function showToast(message) {
+                const existing = document.querySelector('.custom-toast');
+                if (existing) existing.remove();
+
+                const toast = document.createElement('div');
+                toast.className = 'custom-toast';
+                toast.textContent = message;
+                Object.assign(toast.style, {
+                    position: 'fixed',
+                    bottom: '30px',
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    background: 'rgba(15,23,42,0.95)',
+                    backdropFilter: 'blur(12px)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    color: '#f8fafc',
+                    padding: '14px 28px',
+                    borderRadius: '14px',
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    zIndex: '10000',
+                    boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
+                    transition: 'all 0.4s cubic-bezier(0.2,0.8,0.2,1)',
+                    opacity: '0',
+                    transform: 'translateX(-50%) translateY(20px)',
+                    maxWidth: '90%',
+                    textAlign: 'center',
+                    pointerEvents: 'none'
+                });
+                document.body.appendChild(toast);
+
+                requestAnimationFrame(() => {
+                    toast.style.opacity = '1';
+                    toast.style.transform = 'translateX(-50%) translateY(0)';
+                });
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateX(-50%) translateY(20px)';
+                    setTimeout(() => toast.remove(), 400);
+                }, 3200);
             }
-            setLoading(resetBtn, false);
-        }
 
-        async function handleGoogleSignIn() {
-            clearAuthMessages();
-            const provider = new firebase.auth.GoogleAuthProvider();
-            setLoading(googleBtn, true);
-            try {
-                await auth.signInWithPopup(provider);
-                showAuthMessage(authMessage, '✅ Signed in with Google!', 'success');
-                setTimeout(closeAuthOverlay, 800);
-            } catch (error) {
-                showAuthMessage(authMessage, error.message, 'error');
+            // =========================================================
+            // AUTH UI
+            // =========================================================
+            function openAuth() {
+                authOverlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                clearAuthMessages();
+                switchTab('login');
             }
-            setLoading(googleBtn, false);
-        }
 
-        async function handleGoogleRegister() {
-            clearAuthMessages();
-            const provider = new firebase.auth.GoogleAuthProvider();
-            setLoading(googleRegisterBtn, true);
-            try {
-                const result = await auth.signInWithPopup(provider);
-                const user = result.user;
-                const doc = await db.collection('users').doc(user.uid).get();
-                if (!doc.exists) {
-                    await db.collection('users').doc(user.uid).set({
-                        name: user.displayName || 'User',
-                        email: user.email,
-                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    });
-                }
-                showAuthMessage(regMessage, '✅ Signed up with Google!', 'success');
-                setTimeout(closeAuthOverlay, 800);
-            } catch (error) {
-                showAuthMessage(regMessage, error.message, 'error');
+            function closeAuthOverlay() {
+                authOverlay.classList.add('hidden');
+                document.body.style.overflow = '';
+                clearAuthMessages();
             }
-            setLoading(googleRegisterBtn, false);
-        }
 
-        async function handleLogout() {
-            try {
-                await auth.signOut();
-                showToast('👋 Signed out successfully.');
-            } catch (error) {
-                showToast('Error signing out: ' + error.message);
+            if (openAuthBtn) openAuthBtn.addEventListener('click', openAuth);
+            if (closeAuth) closeAuth.addEventListener('click', closeAuthOverlay);
+            if (authOverlay) {
+                authOverlay.addEventListener('click', (e) => {
+                    if (e.target === authOverlay) closeAuthOverlay();
+                });
             }
-        }
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeAuthOverlay();
+            });
 
-        // =========================================================
-        // AUTH STATE OBSERVER
-        // =========================================================
-        auth.onAuthStateChanged(async (user) => {
-            if (user) {
-                authNav.classList.add('hidden');
-                userNav.classList.remove('hidden');
-
-                let displayName = user.displayName || user.email?.split('@')[0] || 'User';
-                try {
-                    const doc = await db.collection('users').doc(user.uid).get();
-                    if (doc.exists && doc.data().name) {
-                        displayName = doc.data().name;
+            function switchTab(tab) {
+                tabs.forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+                loginForm.classList.toggle('hidden-form', tab !== 'login');
+                registerForm.classList.toggle('hidden-form', tab !== 'register');
+                forgotForm.classList.toggle('hidden-form', tab !== 'forgot');
+                clearAuthMessages();
+                const logoH2 = document.querySelector('.logo-mini h2');
+                const logoP = document.querySelector('.logo-mini p');
+                if (logoH2 && logoP) {
+                    if (tab === 'forgot') {
+                        logoH2.textContent = 'Reset Password';
+                        logoP.textContent = 'We\'ll send you a reset link';
+                    } else {
+                        logoH2.textContent = tab === 'login' ? 'Welcome Back' : 'Create Account';
+                        logoP.textContent = tab === 'login' ? 'Sign in to access your portfolio' : 'Join the community';
                     }
-                } catch (e) {
-                    console.warn('Could not fetch user data:', e);
                 }
-
-                userName.textContent = displayName;
-                userAvatar.textContent = displayName.charAt(0).toUpperCase();
-                footerAuthStatus.textContent = 'Signed in as ' + displayName;
-                footerAuthStatus.style.color = 'var(--success)';
-
-                closeAuthOverlay();
-                showToast('👋 Welcome back, ' + displayName + '!');
-            } else {
-                authNav.classList.remove('hidden');
-                userNav.classList.add('hidden');
-                footerAuthStatus.textContent = 'Signed out';
-                footerAuthStatus.style.color = 'var(--text-muted)';
-                closeAuthOverlay();
             }
-        });
 
-        // =========================================================
-        // EVENT LISTENERS
-        // =========================================================
-        loginForm.addEventListener('submit', handleLogin);
-        registerForm.addEventListener('submit', handleRegister);
-        forgotForm.addEventListener('submit', handleReset);
-        googleBtn.addEventListener('click', handleGoogleSignIn);
-        googleRegisterBtn.addEventListener('click', handleGoogleRegister);
-        logoutBtn.addEventListener('click', handleLogout);
-
-        // =========================================================
-        // TOAST SYSTEM
-        // =========================================================
-        function showToast(message) {
-            const existing = document.querySelector('.custom-toast');
-            if (existing) existing.remove();
-
-            const toast = document.createElement('div');
-            toast.className = 'custom-toast';
-            toast.textContent = message;
-            Object.assign(toast.style, {
-                position: 'fixed',
-                bottom: '30px',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                background: 'rgba(15,23,42,0.95)',
-                backdropFilter: 'blur(12px)',
-                border: '1px solid var(--border-color)',
-                color: '#f8fafc',
-                padding: '14px 28px',
-                borderRadius: '14px',
-                fontSize: '14px',
-                fontWeight: '500',
-                zIndex: '10000',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.5)',
-                transition: 'all 0.4s cubic-bezier(0.2,0.8,0.2,1)',
-                opacity: '0',
-                transform: 'translateX(-50%) translateY(20px)',
-                maxWidth: '90%',
-                textAlign: 'center',
-                pointerEvents: 'none'
-            });
-            document.body.appendChild(toast);
-
-            requestAnimationFrame(() => {
-                toast.style.opacity = '1';
-                toast.style.transform = 'translateX(-50%) translateY(0)';
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    switchTab(tab.dataset.tab);
+                });
             });
 
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateX(-50%) translateY(20px)';
-                setTimeout(() => toast.remove(), 400);
-            }, 3200);
-        }
+            if (forgotBtn) forgotBtn.addEventListener('click', () => switchTab('forgot'));
+            if (backToLoginBtn) backToLoginBtn.addEventListener('click', () => switchTab('login'));
 
-        // =========================================================
-        // LUCIDE ICONS
-        // =========================================================
-        lucide.createIcons();
-
-        // =========================================================
-        // MOBILE MENU
-        // =========================================================
-        const menuBtn = document.getElementById('menuBtn');
-        const navLinks = document.getElementById('navLinks');
-
-        menuBtn.addEventListener('click', () => {
-            navLinks.classList.toggle('open');
-        });
-
-        document.querySelectorAll('.nav-links a').forEach(link => {
-            link.addEventListener('click', () => {
-                navLinks.classList.remove('open');
-            });
-        });
-
-        // =========================================================
-        // TYPING ANIMATION
-        // =========================================================
-        const typing = document.getElementById('typing');
-        const words = [
-            'CSE Student',
-            'Web Developer',
-            'App Developer',
-            'Ethical Hacker',
-            'Bug Hunter',
-            'Problem Solver'
-        ];
-
-        let wordIndex = 0;
-        let charIndex = 0;
-        let deleting = false;
-
-        function typeText() {
-            const currentWord = words[wordIndex];
-
-            if (!deleting) {
-                typing.textContent = currentWord.substring(0, charIndex + 1);
-                charIndex++;
-                if (charIndex === currentWord.length) {
-                    deleting = true;
-                    setTimeout(typeText, 1300);
+            // =========================================================
+            // FIREBASE AUTH FUNCTIONS (with fallback)
+            // =========================================================
+            async function handleLogin(e) {
+                e.preventDefault();
+                if (!auth) { showAuthMessage(authMessage, 'Firebase not available. Please refresh.', 'error'); return; }
+                clearAuthMessages();
+                const email = loginEmail.value.trim();
+                const password = loginPassword.value;
+                if (!email || !password) {
+                    showAuthMessage(authMessage, 'Please fill in all fields.', 'error');
                     return;
                 }
-            } else {
-                typing.textContent = currentWord.substring(0, charIndex - 1);
-                charIndex--;
-                if (charIndex === 0) {
-                    deleting = false;
-                    wordIndex = (wordIndex + 1) % words.length;
+                setLoading(loginBtn, true);
+                try {
+                    await auth.signInWithEmailAndPassword(email, password);
+                    showAuthMessage(authMessage, '✅ Signed in successfully!', 'success');
+                    setTimeout(closeAuthOverlay, 800);
+                } catch (error) {
+                    showAuthMessage(authMessage, error.message, 'error');
+                }
+                setLoading(loginBtn, false);
+            }
+
+            async function handleRegister(e) {
+                e.preventDefault();
+                if (!auth) { showAuthMessage(regMessage, 'Firebase not available. Please refresh.', 'error'); return; }
+                clearAuthMessages();
+                const name = regName.value.trim();
+                const email = regEmail.value.trim();
+                const password = regPassword.value;
+                if (!name || !email || !password) {
+                    showAuthMessage(regMessage, 'Please fill in all fields.', 'error');
+                    return;
+                }
+                if (password.length < 6) {
+                    showAuthMessage(regMessage, 'Password must be at least 6 characters.', 'error');
+                    return;
+                }
+                setLoading(registerBtn, true);
+                try {
+                    const cred = await auth.createUserWithEmailAndPassword(email, password);
+                    await cred.user.updateProfile({ displayName: name });
+                    if (db) {
+                        await db.collection('users').doc(cred.user.uid).set({
+                            name,
+                            email,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                    showAuthMessage(regMessage, '✅ Account created! Welcome!', 'success');
+                    setTimeout(closeAuthOverlay, 800);
+                } catch (error) {
+                    showAuthMessage(regMessage, error.message, 'error');
+                }
+                setLoading(registerBtn, false);
+            }
+
+            async function handleReset(e) {
+                e.preventDefault();
+                if (!auth) { showAuthMessage(resetMessage, 'Firebase not available. Please refresh.', 'error'); return; }
+                clearAuthMessages();
+                const email = resetEmail.value.trim();
+                if (!email) {
+                    showAuthMessage(resetMessage, 'Please enter your email.', 'error');
+                    return;
+                }
+                setLoading(resetBtn, true);
+                try {
+                    await auth.sendPasswordResetEmail(email);
+                    showAuthMessage(resetMessage, '✅ Reset link sent to ' + email, 'success');
+                    resetEmail.value = '';
+                    setTimeout(() => switchTab('login'), 2000);
+                } catch (error) {
+                    showAuthMessage(resetMessage, error.message, 'error');
+                }
+                setLoading(resetBtn, false);
+            }
+
+            async function handleGoogleSignIn() {
+                if (!auth) { showAuthMessage(authMessage, 'Firebase not available. Please refresh.', 'error'); return; }
+                clearAuthMessages();
+                const provider = new firebase.auth.GoogleAuthProvider();
+                setLoading(googleBtn, true);
+                try {
+                    await auth.signInWithPopup(provider);
+                    showAuthMessage(authMessage, '✅ Signed in with Google!', 'success');
+                    setTimeout(closeAuthOverlay, 800);
+                } catch (error) {
+                    showAuthMessage(authMessage, error.message, 'error');
+                }
+                setLoading(googleBtn, false);
+            }
+
+            async function handleGoogleRegister() {
+                if (!auth) { showAuthMessage(regMessage, 'Firebase not available. Please refresh.', 'error'); return; }
+                clearAuthMessages();
+                const provider = new firebase.auth.GoogleAuthProvider();
+                setLoading(googleRegisterBtn, true);
+                try {
+                    const result = await auth.signInWithPopup(provider);
+                    const user = result.user;
+                    if (db) {
+                        const doc = await db.collection('users').doc(user.uid).get();
+                        if (!doc.exists) {
+                            await db.collection('users').doc(user.uid).set({
+                                name: user.displayName || 'User',
+                                email: user.email,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        }
+                    }
+                    showAuthMessage(regMessage, '✅ Signed up with Google!', 'success');
+                    setTimeout(closeAuthOverlay, 800);
+                } catch (error) {
+                    showAuthMessage(regMessage, error.message, 'error');
+                }
+                setLoading(googleRegisterBtn, false);
+            }
+
+            async function handleLogout() {
+                if (!auth) { showToast('Firebase not available.'); return; }
+                try {
+                    await auth.signOut();
+                    showToast('👋 Signed out successfully.');
+                } catch (error) {
+                    showToast('Error signing out: ' + error.message);
                 }
             }
-            setTimeout(typeText, deleting ? 45 : 90);
-        }
-        typeText();
 
-        // =========================================================
-        // SCROLL REVEAL
-        // =========================================================
-        const revealElements = document.querySelectorAll('.reveal');
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('show');
-                }
-            });
-        }, { threshold: 0.12 });
+            // =========================================================
+            // EVENT LISTENERS
+            // =========================================================
+            if (loginForm) loginForm.addEventListener('submit', handleLogin);
+            if (registerForm) registerForm.addEventListener('submit', handleRegister);
+            if (forgotForm) forgotForm.addEventListener('submit', handleReset);
+            if (googleBtn) googleBtn.addEventListener('click', handleGoogleSignIn);
+            if (googleRegisterBtn) googleRegisterBtn.addEventListener('click', handleGoogleRegister);
+            if (logoutBtn) logoutBtn.addEventListener('click', handleLogout);
 
-        revealElements.forEach(element => observer.observe(element));
+            // =========================================================
+            // AUTH STATE OBSERVER
+            // =========================================================
+            if (auth) {
+                auth.onAuthStateChanged(async (user) => {
+                    if (user) {
+                        if (authNav) authNav.classList.add('hidden');
+                        if (userNav) userNav.classList.remove('hidden');
 
-        // =========================================================
-        // SKILL BARS
-        // =========================================================
-        const skillObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const fill = entry.target;
-                    fill.style.width = fill.dataset.width;
-                    skillObserver.unobserve(fill);
-                }
-            });
-        }, { threshold: 0.5 });
+                        let displayName = user.displayName || user.email?.split('@')[0] || 'User';
+                        if (db) {
+                            try {
+                                const doc = await db.collection('users').doc(user.uid).get();
+                                if (doc.exists && doc.data().name) {
+                                    displayName = doc.data().name;
+                                }
+                            } catch (e) { console.warn('Could not fetch user data:', e); }
+                        }
 
-        document.querySelectorAll('.skill-fill').forEach(fill => skillObserver.observe(fill));
+                        if (userName) userName.textContent = displayName;
+                        if (userAvatar) userAvatar.textContent = displayName.charAt(0).toUpperCase();
+                        if (footerAuthStatus) {
+                            footerAuthStatus.textContent = 'Signed in as ' + displayName;
+                            footerAuthStatus.style.color = 'var(--success)';
+                        }
 
-        // =========================================================
-        // STAT COUNTERS
-        // =========================================================
-        const counters = document.querySelectorAll('.stat-number');
-        let countersStarted = false;
+                        closeAuthOverlay();
+                        showToast('👋 Welcome back, ' + displayName + '!');
 
-        function startCounters() {
-            if (countersStarted) return;
-            const section = document.getElementById('about');
-            const position = section.getBoundingClientRect().top;
+                        // Hide loader
+                        if (pageLoader) pageLoader.classList.add('hidden');
 
-            if (position < window.innerHeight - 100) {
-                countersStarted = true;
-                counters.forEach(counter => {
-                    const target = Number(counter.dataset.count);
-                    let current = 0;
-                    const speed = 40;
-                    const update = () => {
-                        current++;
-                        counter.textContent = current;
-                        if (current < target) setTimeout(update, speed);
-                    };
-                    update();
+                    } else {
+                        if (authNav) authNav.classList.remove('hidden');
+                        if (userNav) userNav.classList.add('hidden');
+                        if (footerAuthStatus) {
+                            footerAuthStatus.textContent = 'Signed out';
+                            footerAuthStatus.style.color = 'var(--text-muted)';
+                        }
+                        closeAuthOverlay();
+
+                        // Hide loader
+                        if (pageLoader) pageLoader.classList.add('hidden');
+                    }
+                });
+            } else {
+                // No Firebase, show content anyway
+                if (pageLoader) pageLoader.classList.add('hidden');
+                console.warn('Firebase not initialized, running in demo mode');
+            }
+
+            // =========================================================
+            // LUCIDE ICONS
+            // =========================================================
+            if (typeof lucide !== 'undefined') {
+                lucide.createIcons();
+            }
+
+            // =========================================================
+            // MOBILE MENU
+            // =========================================================
+            const menuBtn = document.getElementById('menuBtn');
+            const navLinks = document.getElementById('navLinks');
+
+            if (menuBtn) {
+                menuBtn.addEventListener('click', () => {
+                    navLinks.classList.toggle('open');
                 });
             }
-        }
-        window.addEventListener('scroll', startCounters);
-        startCounters();
 
-        // =========================================================
-        // NAVBAR SCROLL EFFECT
-        // =========================================================
-        const navbar = document.getElementById('navbar');
-        const backTop = document.getElementById('backTop');
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (navLinks) navLinks.classList.remove('open');
+                });
+            });
 
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 50) {
-                navbar.classList.add('scrolled');
-                backTop.classList.add('show');
-            } else {
-                navbar.classList.remove('scrolled');
-                backTop.classList.remove('show');
+            // =========================================================
+            // TYPING ANIMATION
+            // =========================================================
+            const typing = document.getElementById('typing');
+            if (typing) {
+                const words = ['CSE Student', 'Web Developer', 'App Developer', 'Ethical Hacker', 'Bug Hunter',
+                    'Problem Solver'
+                ];
+                let wordIndex = 0,
+                    charIndex = 0,
+                    deleting = false;
+
+                function typeText() {
+                    const currentWord = words[wordIndex];
+                    if (!deleting) {
+                        typing.textContent = currentWord.substring(0, charIndex + 1);
+                        charIndex++;
+                        if (charIndex === currentWord.length) {
+                            deleting = true;
+                            setTimeout(typeText, 1300);
+                            return;
+                        }
+                    } else {
+                        typing.textContent = currentWord.substring(0, charIndex - 1);
+                        charIndex--;
+                        if (charIndex === 0) {
+                            deleting = false;
+                            wordIndex = (wordIndex + 1) % words.length;
+                        }
+                    }
+                    setTimeout(typeText, deleting ? 45 : 90);
+                }
+                typeText();
             }
-        });
 
-        backTop.addEventListener('click', () => {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
+            // =========================================================
+            // SCROLL REVEAL
+            // =========================================================
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('show');
+                    }
+                });
+            }, { threshold: 0.12 });
 
-        // =========================================================
-        // ACTIVE NAV HIGHLIGHT
-        // =========================================================
-        const sections = document.querySelectorAll('section');
-        const navItems = document.querySelectorAll('.nav-links a');
+            revealElements.forEach(element => observer.observe(element));
 
-        window.addEventListener('scroll', () => {
-            let current = 'home';
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop - 180;
-                if (window.scrollY >= sectionTop) {
-                    current = section.id;
+            // =========================================================
+            // SKILL BARS
+            // =========================================================
+            const skillObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const fill = entry.target;
+                        fill.style.width = fill.dataset.width;
+                        skillObserver.unobserve(fill);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            document.querySelectorAll('.skill-fill').forEach(fill => skillObserver.observe(fill));
+
+            // =========================================================
+            // STAT COUNTERS
+            // =========================================================
+            const counters = document.querySelectorAll('.stat-number');
+            let countersStarted = false;
+
+            function startCounters() {
+                if (countersStarted) return;
+                const section = document.getElementById('about');
+                if (!section) return;
+                const position = section.getBoundingClientRect().top;
+                if (position < window.innerHeight - 100) {
+                    countersStarted = true;
+                    counters.forEach(counter => {
+                        const target = Number(counter.dataset.count);
+                        let current = 0;
+                        const speed = 40;
+                        const update = () => {
+                            current++;
+                            counter.textContent = current;
+                            if (current < target) setTimeout(update, speed);
+                        };
+                        update();
+                    });
                 }
-            });
+            }
+            window.addEventListener('scroll', startCounters);
+            startCounters();
 
-            navItems.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === '#' + current) {
-                    link.classList.add('active');
-                }
-            });
-        });
+            // =========================================================
+            // NAVBAR SCROLL EFFECT
+            // =========================================================
+            const navbar = document.getElementById('navbar');
+            const backTop = document.getElementById('backTop');
 
-        // =========================================================
-        // CONTACT FORM
-        // =========================================================
-        const contactForm = document.getElementById('contactForm');
-        const formMessage = document.getElementById('formMessage');
-
-        contactForm.addEventListener('submit', function(event) {
-            event.preventDefault();
-            const name = document.getElementById('name').value;
-            const email = document.getElementById('email').value;
-            const message = document.getElementById('message').value;
-
-            const subject = encodeURIComponent('Portfolio Contact - ' + name);
-            const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message);
-
-            formMessage.style.display = 'block';
-
-            setTimeout(() => {
-                window.location.href = 'mailto:mitpatel24112007@gmail.com?subject=' + subject + '&body=' +
-                    body;
-                formMessage.textContent = '✅ Email client opened!';
-                setTimeout(() => {
-                    formMessage.style.display = 'none';
-                    formMessage.textContent = 'Opening your email client...';
-                }, 5000);
-            }, 500);
-        });
-
-        // =========================================================
-        // PROJECT PLACEHOLDER
-        // =========================================================
-        function showProjectMessage(event) {
-            event.preventDefault();
-            showToast('📁 GitHub repository link will be added once the project is ready.');
-        }
-        window.showProjectMessage = showProjectMessage;
-
-        // =========================================================
-        // KEYBOARD SHORTCUT: Ctrl+Shift+A
-        // =========================================================
-        document.addEventListener('keydown', (e) => {
-            if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
-                e.preventDefault();
-                if (authOverlay.classList.contains('hidden')) {
-                    openAuth();
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    if (navbar) navbar.classList.add('scrolled');
+                    if (backTop) backTop.classList.add('show');
                 } else {
-                    closeAuthOverlay();
+                    if (navbar) navbar.classList.remove('scrolled');
+                    if (backTop) backTop.classList.remove('show');
                 }
-            }
-        });
+            });
 
-        console.log('🚀 Meet Patel Portfolio · Firebase Auth Enabled');
-        console.log('📌 Press Ctrl+Shift+A to open auth panel');
+            if (backTop) {
+                backTop.addEventListener('click', () => {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            }
+
+            // =========================================================
+            // ACTIVE NAV HIGHLIGHT
+            // =========================================================
+            const sections = document.querySelectorAll('section');
+            const navItems = document.querySelectorAll('.nav-links a');
+
+            window.addEventListener('scroll', () => {
+                let current = 'home';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop - 180;
+                    if (window.scrollY >= sectionTop) {
+                        current = section.id;
+                    }
+                });
+                navItems.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href') === '#' + current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+
+            // =========================================================
+            // CONTACT FORM
+            // =========================================================
+            const contactForm = document.getElementById('contactForm');
+            const formMessage = document.getElementById('formMessage');
+
+            if (contactForm) {
+                contactForm.addEventListener('submit', function(event) {
+                    event.preventDefault();
+                    const name = document.getElementById('name').value;
+                    const email = document.getElementById('email').value;
+                    const message = document.getElementById('message').value;
+
+                    const subject = encodeURIComponent('Portfolio Contact - ' + name);
+                    const body = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' +
+                    message);
+
+                    if (formMessage) {
+                        formMessage.style.display = 'block';
+                        formMessage.textContent = 'Opening your email client...';
+                    }
+
+                    setTimeout(() => {
+                        window.location.href = 'mailto:mitpatel24112007@gmail.com?subject=' + subject +
+                            '&body=' + body;
+                        if (formMessage) {
+                            formMessage.textContent = '✅ Email client opened!';
+                            setTimeout(() => {
+                                formMessage.style.display = 'none';
+                                formMessage.textContent = 'Opening your email client...';
+                            }, 5000);
+                        }
+                    }, 500);
+                });
+            }
+
+            // =========================================================
+            // PROJECT PLACEHOLDER
+            // =========================================================
+            window.showProjectMessage = function(event) {
+                event.preventDefault();
+                showToast('📁 GitHub repository link will be added once the project is ready.');
+            };
+
+            // =========================================================
+            // KEYBOARD SHORTCUT: Ctrl+Shift+A
+            // =========================================================
+            document.addEventListener('keydown', (e) => {
+                if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+                    e.preventDefault();
+                    if (authOverlay.classList.contains('hidden')) {
+                        openAuth();
+                    } else {
+                        closeAuthOverlay();
+                    }
+                }
+            });
+
+            console.log('🚀 Meet Patel Portfolio · Ready');
+            console.log('📌 Press Ctrl+Shift+A to open auth panel');
+
+            // Hide loader after everything is ready
+            setTimeout(() => {
+                if (pageLoader) pageLoader.classList.add('hidden');
+            }, 500);
+
+        }); // end DOMContentLoaded
     </script>
 
 </body>
