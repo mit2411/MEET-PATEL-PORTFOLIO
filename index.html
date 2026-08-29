@@ -1986,15 +1986,18 @@
     <!-- ============================================================ -->
     <script>
         // =============================================================
-        // CONFIG
+        // CONFIG — EMAILJS KEYS & GEMINI MODEL
         // =============================================================
         const EMAIL = "mitpatel24112007@gmail.com";
 
-        // EmailJS — replace these with your own keys (get from https://dashboard.emailjs.com)
-        const EMAILJS_PUBLIC_KEY = "YOUR_PUBLIC_KEY";
-        const EMAILJS_SERVICE_ID = "YOUR_SERVICE_ID";
-        const EMAILJS_CONTACT_TEMPLATE_ID = "YOUR_CONTACT_TEMPLATE_ID";
-        const EMAILJS_APPOINTMENT_TEMPLATE_ID = "YOUR_APPOINTMENT_TEMPLATE_ID";
+        // EmailJS configuration (provided by you)
+        const EMAILJS_PUBLIC_KEY = "YVdOC4hXXqQN2oYrg";
+        const EMAILJS_SERVICE_ID = "service_ylz12zv";
+        const EMAILJS_CONTACT_TEMPLATE_ID = "template_ft7m5p4";
+        const EMAILJS_APPOINTMENT_TEMPLATE_ID = "template_9jv8ybe";
+
+        // Gemini model (reserved for future use)
+        const GEMINI_MODEL = "gemini-3.7-flash";
 
         const emailConfigured = ![EMAILJS_PUBLIC_KEY, EMAILJS_SERVICE_ID, EMAILJS_CONTACT_TEMPLATE_ID, EMAILJS_APPOINTMENT_TEMPLATE_ID]
             .some(v => v.startsWith("YOUR_"));
@@ -2749,6 +2752,7 @@
         // The welcome message is already in the HTML, but we need to make
         // sure the typing element is present. It is.
         console.log("🤖 Meet AI Assistant ready — ask anything about the portfolio!");
+        console.log("🧠 Gemini model configured:", GEMINI_MODEL);
     </script>
 
 </body>
