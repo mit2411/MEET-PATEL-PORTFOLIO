@@ -6,16 +6,16 @@
     <meta name="description" content="Meet Patel — Developer Portfolio" />
     <title>Meet Patel | Portfolio</title>
 
-    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet" />
-    <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
-    <!-- External libraries -->
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js">
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js">
+    </script>
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript">
+    </script>
 
     <style>
         /* =========================================================
@@ -30,20 +30,21 @@
         }
 
         :root {
-            --bg: #0b0b14;
-            --bg-card: rgba(255, 255, 255, 0.04);
-            --bg-card-hover: rgba(255, 255, 255, 0.08);
+            --bg: #07070d;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.07);
             --text: #f0edf8;
-            --text-muted: #a09bb5;
+            --text-muted: #8a86a0;
             --text-light: #d4d0e8;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-light: rgba(255, 255, 255, 0.16);
-            --primary: #6c5ce7;
-            --primary-dark: #5a4bd1;
-            --secondary: #00cec9;
-            --accent: #fd79a8;
-            --gradient: linear-gradient(135deg, #6c5ce7, #00cec9);
-            --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+            --border: rgba(255, 255, 255, 0.06);
+            --border-light: rgba(255, 255, 255, 0.12);
+            --primary: #7c5cfc;
+            --primary-light: #a084ff;
+            --secondary: #00d4c0;
+            --accent: #ff6b9d;
+            --gradient: linear-gradient(135deg, #7c5cfc, #00d4c0);
+            --gradient-accent: linear-gradient(135deg, #ff6b9d, #7c5cfc);
+            --shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
             --radius: 24px;
             --radius-sm: 12px;
             --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -106,7 +107,7 @@
         .loader-ring {
             width: 56px;
             height: 56px;
-            border: 3px solid rgba(108, 92, 231, 0.15);
+            border: 3px solid rgba(124, 92, 252, 0.15);
             border-top-color: var(--primary);
             border-radius: 50%;
             animation: spin 0.9s linear infinite;
@@ -129,7 +130,7 @@
             z-index: 99998;
             width: 0%;
             transition: width 0.1s linear;
-            box-shadow: 0 0 24px rgba(108, 92, 231, 0.4);
+            box-shadow: 0 0 24px rgba(124, 92, 252, 0.4);
         }
 
         /* =========================================================
@@ -138,33 +139,33 @@
         .orb {
             position: fixed;
             border-radius: 50%;
-            filter: blur(130px);
+            filter: blur(140px);
             pointer-events: none;
             z-index: -1;
-            opacity: 0.25;
+            opacity: 0.3;
         }
         .orb-1 {
-            width: 500px;
-            height: 500px;
-            top: -200px;
-            right: -150px;
+            width: 600px;
+            height: 600px;
+            top: -300px;
+            right: -200px;
             background: var(--primary);
         }
         .orb-2 {
-            width: 400px;
-            height: 400px;
-            bottom: -150px;
-            left: -100px;
+            width: 500px;
+            height: 500px;
+            bottom: -250px;
+            left: -150px;
             background: var(--secondary);
         }
         .orb-3 {
-            width: 300px;
-            height: 300px;
+            width: 400px;
+            height: 400px;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             background: var(--accent);
-            opacity: 0.1;
+            opacity: 0.08;
         }
 
         /* =========================================================
@@ -178,7 +179,7 @@
             width: min(1200px, calc(100% - 32px));
             padding: 0 20px 0 28px;
             height: 64px;
-            background: rgba(11, 11, 20, 0.82);
+            background: rgba(7, 7, 13, 0.82);
             backdrop-filter: blur(24px) saturate(180%);
             border: 1px solid var(--border);
             border-radius: 18px;
@@ -284,6 +285,10 @@
             color: var(--secondary);
             margin-bottom: 6px;
             display: inline-block;
+            background: rgba(0, 212, 192, 0.08);
+            padding: 4px 14px;
+            border-radius: 99px;
+            border: 1px solid rgba(0, 212, 192, 0.1);
         }
 
         .section-title {
@@ -324,11 +329,31 @@
             border: 1px solid var(--border);
             border-radius: var(--radius);
             padding: 32px;
-            backdrop-filter: blur(8px);
+            backdrop-filter: blur(12px);
             transition: var(--transition);
         }
         .glass:hover {
             border-color: var(--border-light);
+        }
+        .glass-glow {
+            position: relative;
+        }
+        .glass-glow::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: var(--radius);
+            padding: 1px;
+            background: var(--gradient);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.3;
+            transition: var(--transition);
+        }
+        .glass-glow:hover::before {
+            opacity: 0.6;
         }
 
         /* =========================================================
@@ -357,10 +382,10 @@
             background: var(--gradient);
             border: none;
             color: #fff;
-            box-shadow: 0 8px 32px rgba(108, 92, 231, 0.3);
+            box-shadow: 0 8px 32px rgba(124, 92, 252, 0.3);
         }
         .btn-primary:hover {
-            box-shadow: 0 12px 44px rgba(108, 92, 231, 0.4);
+            box-shadow: 0 12px 44px rgba(124, 92, 252, 0.45);
             transform: translateY(-2px);
         }
         .btn-outline {
@@ -385,7 +410,7 @@
         }
 
         /* =========================================================
-                   HERO
+                   HERO — Enhanced Profile Photo Section
                 ========================================================= */
         .hero {
             min-height: 100vh;
@@ -456,6 +481,7 @@
             gap: 12px;
         }
 
+        /* ===== ENHANCED PROFILE PHOTO ===== */
         .hero-image {
             display: flex;
             justify-content: center;
@@ -463,45 +489,254 @@
             position: relative;
         }
 
+        /* Outer decorative rings */
+        .hero-image .deco-ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            pointer-events: none;
+            opacity: 0.15;
+            animation: spin-slow 20s linear infinite;
+        }
+        .hero-image .deco-ring-1 {
+            width: 480px;
+            height: 480px;
+            border-color: var(--primary);
+            opacity: 0.08;
+            animation-duration: 25s;
+        }
+        .hero-image .deco-ring-2 {
+            width: 420px;
+            height: 420px;
+            border-color: var(--secondary);
+            opacity: 0.06;
+            animation-duration: 18s;
+            animation-direction: reverse;
+        }
+        .hero-image .deco-ring-3 {
+            width: 540px;
+            height: 540px;
+            border-color: var(--accent);
+            opacity: 0.04;
+            animation-duration: 30s;
+        }
+        @keyframes spin-slow {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Floating particles around photo */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--primary);
+            opacity: 0.3;
+            animation: float-particle 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .particle:nth-child(1) {
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+            background: var(--primary);
+        }
+        .particle:nth-child(2) {
+            top: 15%;
+            right: 5%;
+            animation-delay: 0.8s;
+            background: var(--secondary);
+            width: 8px;
+            height: 8px;
+        }
+        .particle:nth-child(3) {
+            bottom: 20%;
+            left: 0%;
+            animation-delay: 1.6s;
+            background: var(--accent);
+            width: 5px;
+            height: 5px;
+        }
+        .particle:nth-child(4) {
+            bottom: 10%;
+            right: 0%;
+            animation-delay: 2.4s;
+            background: var(--primary-light);
+            width: 7px;
+            height: 7px;
+        }
+        .particle:nth-child(5) {
+            top: 45%;
+            left: -3%;
+            animation-delay: 0.4s;
+            background: var(--secondary);
+            width: 4px;
+            height: 4px;
+        }
+        .particle:nth-child(6) {
+            top: 40%;
+            right: -3%;
+            animation-delay: 1.2s;
+            background: var(--accent);
+            width: 6px;
+            height: 6px;
+        }
+        @keyframes float-particle {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-16px) scale(1.4);
+                opacity: 0.7;
+            }
+        }
+
+        /* Main profile frame */
         .profile-frame {
-            width: min(360px, 100%);
+            width: min(380px, 100%);
             aspect-ratio: 1/1.12;
             border-radius: 30px;
-            padding: 8px;
+            padding: 6px;
             background: var(--gradient);
-            box-shadow: 0 30px 80px rgba(108, 92, 231, 0.2);
+            box-shadow: 0 30px 80px rgba(124, 92, 252, 0.25);
             position: relative;
-            overflow: hidden;
+            z-index: 2;
+            animation: float-profile 6s ease-in-out infinite;
+            transition: var(--transition);
         }
+        .profile-frame:hover {
+            transform: scale(1.02);
+            box-shadow: 0 40px 100px rgba(124, 92, 252, 0.35);
+        }
+        @keyframes float-profile {
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Inner glow overlay */
+        .profile-frame::after {
+            content: '';
+            position: absolute;
+            inset: 6px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(124, 92, 252, 0.05), transparent 60%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
         .profile-frame img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             border-radius: 24px;
             background: var(--bg);
+            position: relative;
+            z-index: 1;
         }
 
+        /* Status ring around photo */
+        .profile-status {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            display: grid;
+            place-items: center;
+            z-index: 5;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+            transition: var(--transition);
+        }
+        .profile-status .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #4ade80;
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.6);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        .profile-status:hover {
+            transform: scale(1.15);
+        }
+
+        /* Floating info badge — enhanced */
         .profile-float {
             position: absolute;
-            bottom: 20px;
-            right: -8px;
-            padding: 14px 20px;
-            background: rgba(11, 11, 20, 0.85);
-            backdrop-filter: blur(16px);
+            bottom: 24px;
+            right: -12px;
+            padding: 16px 22px;
+            background: rgba(7, 7, 13, 0.88);
+            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            font-size: 12px;
+            border-radius: 18px;
             box-shadow: var(--shadow);
+            z-index: 6;
+            transition: var(--transition);
+            min-width: 140px;
+            text-align: left;
+        }
+        .profile-float:hover {
+            transform: translateY(-4px) scale(1.02);
+            border-color: var(--border-light);
         }
         .profile-float strong {
             display: block;
-            font-size: 20px;
-            font-weight: 700;
+            font-size: 22px;
+            font-weight: 800;
             letter-spacing: -0.5px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
-        .profile-float span {
-            color: var(--text-muted);
+        .profile-float .sub {
+            display: flex;
+            align-items: center;
+            gap: 6px;
             font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .profile-float .sub i {
+            color: var(--secondary);
+            font-size: 10px;
+        }
+        .profile-float .social-mini {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+        .profile-float .social-mini a {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: grid;
+            place-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .profile-float .social-mini a:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            transform: translateY(-2px);
         }
 
         /* =========================================================
@@ -571,7 +806,7 @@
             display: grid;
             place-items: center;
             border-radius: 10px;
-            background: rgba(108, 92, 231, 0.12);
+            background: rgba(124, 92, 252, 0.12);
             color: var(--primary);
             font-size: 14px;
         }
@@ -590,7 +825,7 @@
             flex-wrap: wrap;
         }
         .edu-card .meta span {
-            background: rgba(108, 92, 231, 0.12);
+            background: rgba(124, 92, 252, 0.12);
             padding: 2px 14px;
             border-radius: 99px;
             font-size: 11px;
@@ -605,7 +840,7 @@
         }
 
         /* =========================================================
-                   SKILLS (chip style)
+                   SKILLS
                 ========================================================= */
         .skills-grid {
             display: flex;
@@ -625,9 +860,10 @@
             font-weight: 500;
         }
         .skill-item:hover {
-            border-color: var(--border-light);
-            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            background: rgba(124, 92, 252, 0.05);
             transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(124, 92, 252, 0.08);
         }
         .skill-item i {
             font-size: 18px;
@@ -663,8 +899,13 @@
             height: 160px;
             border-radius: 50%;
             background: var(--primary);
-            opacity: 0.05;
+            opacity: 0.04;
             pointer-events: none;
+            transition: var(--transition);
+        }
+        .project-card:hover::before {
+            opacity: 0.1;
+            transform: scale(1.5);
         }
         .project-card:hover {
             border-color: var(--border-light);
@@ -677,7 +918,7 @@
             display: grid;
             place-items: center;
             border-radius: 14px;
-            background: rgba(108, 92, 231, 0.1);
+            background: rgba(124, 92, 252, 0.1);
             color: var(--primary);
             font-size: 20px;
             margin-bottom: 16px;
@@ -758,7 +999,7 @@
             height: 12px;
             border-radius: 50%;
             background: var(--gradient);
-            box-shadow: 0 0 20px rgba(108, 92, 231, 0.3);
+            box-shadow: 0 0 20px rgba(124, 92, 252, 0.3);
         }
         .timeline-item h4 {
             font-size: 17px;
@@ -779,7 +1020,7 @@
         }
 
         /* =========================================================
-                   GAMES SECTION
+                   GAMES
                 ========================================================= */
         .games-grid {
             display: grid;
@@ -794,6 +1035,19 @@
             transition: var(--transition);
             text-align: center;
             cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .game-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient);
+            opacity: 0;
+            transition: var(--transition);
+        }
+        .game-card:hover::before {
+            opacity: 0.05;
         }
         .game-card:hover {
             border-color: var(--border-light);
@@ -817,21 +1071,36 @@
         .game-play-area {
             display: none;
             margin-top: 30px;
-            padding: 20px;
+            padding: 24px;
             background: var(--bg-card);
             border-radius: var(--radius);
             border: 1px solid var(--border);
+            position: relative;
         }
         .game-play-area.active {
             display: block;
+            animation: fadeUp 0.4s ease;
+        }
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
         .game-close {
-            float: right;
+            position: absolute;
+            top: 12px;
+            right: 16px;
             background: none;
             border: none;
             color: var(--text-muted);
             font-size: 20px;
             transition: var(--transition);
+            z-index: 10;
         }
         .game-close:hover {
             color: var(--text);
@@ -862,8 +1131,12 @@
         .ttt-cell:hover {
             border-color: var(--primary);
         }
-        .ttt-cell.x { color: var(--primary); }
-        .ttt-cell.o { color: var(--secondary); }
+        .ttt-cell.x {
+            color: var(--primary);
+        }
+        .ttt-cell.o {
+            color: var(--secondary);
+        }
         .ttt-status {
             text-align: center;
             font-size: 16px;
@@ -893,10 +1166,12 @@
         }
         .snake-cell.snake {
             background: var(--primary);
+            box-shadow: 0 0 12px rgba(124, 92, 252, 0.3);
         }
         .snake-cell.food {
             background: var(--accent);
             border-radius: 50%;
+            box-shadow: 0 0 16px rgba(255, 107, 157, 0.4);
         }
         .snake-score {
             text-align: center;
@@ -925,11 +1200,13 @@
             cursor: pointer;
             transition: var(--transition);
             user-select: none;
+            box-shadow: 0 4px 16px rgba(124, 92, 252, 0.15);
         }
         .memory-card.flipped {
             background: var(--bg-card);
             color: var(--text);
             border: 2px solid var(--border);
+            box-shadow: none;
         }
         .memory-card.matched {
             background: var(--secondary);
@@ -954,6 +1231,170 @@
         .game-controls .btn {
             padding: 8px 20px;
             font-size: 12px;
+        }
+
+        /* =========================================================
+                   APPOINTMENT
+                ========================================================= */
+        .appointment-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 24px;
+        }
+        .appointment-copy {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .appointment-copy h3 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin: 4px 0 10px;
+        }
+        .appointment-copy p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.9;
+        }
+        .booking-points {
+            display: grid;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .booking-points .point {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+            font-size: 13px;
+        }
+        .booking-points .point i {
+            width: 32px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(0, 212, 192, 0.08);
+            color: var(--secondary);
+            font-size: 14px;
+        }
+        .booking-status {
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            background: rgba(124, 92, 252, 0.06);
+            border: 1px solid rgba(124, 92, 252, 0.12);
+            color: var(--text-light);
+            font-size: 12px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .booking-status i {
+            color: var(--secondary);
+            font-size: 16px;
+        }
+
+        .appointment-form-wrapper {
+            position: relative;
+        }
+        .appointment-form-wrapper .glass {
+            padding: 28px;
+        }
+        .appointment-form {
+            display: grid;
+            gap: 14px;
+        }
+        .appointment-form .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        .appointment-form .input-group {
+            position: relative;
+        }
+        .appointment-form .input-group i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+            pointer-events: none;
+        }
+        .appointment-form .input-group textarea~i {
+            top: 18px;
+            transform: none;
+        }
+        .appointment-form input,
+        .appointment-form textarea,
+        .appointment-form select {
+            width: 100%;
+            padding: 14px 16px 14px 44px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 13px;
+            transition: var(--transition);
+            outline: none;
+            font-family: inherit;
+        }
+        .appointment-form textarea {
+            padding: 14px 16px 14px 44px;
+            min-height: 100px;
+            resize: vertical;
+        }
+        .appointment-form input:focus,
+        .appointment-form textarea:focus,
+        .appointment-form select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.08);
+            background: rgba(255, 255, 255, 0.06);
+        }
+        .appointment-form select {
+            padding: 14px 16px 14px 44px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a86a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+        }
+        .appointment-form select option {
+            background: var(--bg);
+        }
+        .appointment-form .btn {
+            width: 100%;
+            justify-content: center;
+            padding: 16px;
+            font-size: 14px;
+        }
+        .form-note {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 6px;
+        }
+
+        .success-state {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        .success-state.show {
+            display: block;
+        }
+        .success-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 14px;
+            background: rgba(0, 212, 192, 0.1);
+            color: var(--secondary);
+            font-size: 28px;
+            border: 2px solid rgba(0, 212, 192, 0.15);
         }
 
         /* =========================================================
@@ -1003,7 +1444,7 @@
             display: grid;
             place-items: center;
             border-radius: 8px;
-            background: rgba(108, 92, 231, 0.1);
+            background: rgba(124, 92, 252, 0.1);
             color: var(--primary);
             font-size: 14px;
         }
@@ -1035,7 +1476,7 @@
         .contact-form textarea:focus,
         .contact-form select:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.12);
+            box-shadow: 0 0 0 3px rgba(124, 92, 252, 0.08);
         }
         .contact-form textarea {
             min-height: 130px;
@@ -1043,12 +1484,6 @@
         }
         .contact-form select option {
             background: var(--bg);
-        }
-
-        .form-note {
-            font-size: 11px;
-            color: var(--text-muted);
-            margin-top: 4px;
         }
 
         /* =========================================================
@@ -1104,7 +1539,7 @@
             width: 44px;
             height: 44px;
             border-radius: var(--radius-sm);
-            background: rgba(11, 11, 20, 0.85);
+            background: rgba(7, 7, 13, 0.85);
             backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             color: var(--text);
@@ -1136,7 +1571,7 @@
             transform: translateX(-50%) translateY(16px);
             padding: 12px 24px;
             border-radius: var(--radius-sm);
-            background: rgba(11, 11, 20, 0.92);
+            background: rgba(7, 7, 13, 0.92);
             backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             color: var(--text);
@@ -1229,7 +1664,7 @@
             background: var(--gradient);
             color: #fff;
             z-index: 8000;
-            box-shadow: 0 18px 55px rgba(108, 92, 231, 0.25);
+            box-shadow: 0 18px 55px rgba(124, 92, 252, 0.25);
             font-size: 22px;
             transition: var(--transition);
             display: grid;
@@ -1237,7 +1672,7 @@
         }
         #aiChatLauncher:hover {
             transform: translateY(-4px) rotate(-2deg);
-            box-shadow: 0 25px 70px rgba(108, 92, 231, 0.35);
+            box-shadow: 0 25px 70px rgba(124, 92, 252, 0.35);
         }
         #aiChatLauncher .ai-pulse {
             position: absolute;
@@ -1260,7 +1695,7 @@
             bottom: 148px;
             width: min(480px, calc(100vw - 24px));
             height: min(680px, calc(100vh - 180px));
-            background: rgba(11, 11, 20, 0.94);
+            background: rgba(7, 7, 13, 0.94);
             border: 1px solid var(--border);
             border-radius: 27px;
             z-index: 7999;
@@ -1486,199 +1921,7 @@
         }
 
         /* =========================================================
-                   RESPONSIVE
-                ========================================================= */
-        @media (max-width: 1024px) {
-            .projects-grid,
-            .games-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (max-width: 900px) {
-            .hero {
-                grid-template-columns: 1fr;
-                padding-top: 100px;
-                text-align: center;
-            }
-            .hero-text {
-                margin-left: auto;
-                margin-right: auto;
-            }
-            .hero-buttons {
-                justify-content: center;
-            }
-            .hero-image {
-                order: -1;
-            }
-            .profile-frame {
-                width: min(280px, 70%);
-            }
-            .profile-float {
-                right: 10px;
-                bottom: 12px;
-            }
-            .about-grid,
-            .contact-grid {
-                grid-template-columns: 1fr;
-            }
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-            .nav-links {
-                display: none;
-            }
-            .menu-btn {
-                display: grid;
-            }
-            .section-head {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-            .games-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .memory-grid {
-                grid-template-columns: repeat(4, 60px);
-            }
-            .memory-card {
-                width: 60px;
-                height: 60px;
-                font-size: 24px;
-            }
-        }
-
-        @media (max-width: 640px) {
-            nav {
-                padding: 0 14px 0 18px;
-                height: 56px;
-                top: 10px;
-                border-radius: 14px;
-            }
-            .brand {
-                font-size: 18px;
-            }
-            .nav-btn {
-                width: 34px;
-                height: 34px;
-                font-size: 13px;
-            }
-            .projects-grid,
-            .games-grid {
-                grid-template-columns: 1fr;
-            }
-            .contact-form .row {
-                grid-template-columns: 1fr;
-            }
-            .stat-item {
-                padding: 18px 12px;
-            }
-            .stat-item h3 {
-                font-size: 24px;
-            }
-            .hero h1 {
-                font-size: 38px;
-                letter-spacing: -2px;
-            }
-            .section-title {
-                font-size: 26px;
-            }
-            section {
-                padding: 60px 0 20px;
-            }
-            .glass {
-                padding: 20px;
-            }
-            .footer-inner {
-                flex-direction: column;
-                text-align: center;
-            }
-            .profile-float {
-                right: 4px;
-                bottom: 8px;
-                padding: 10px 14px;
-            }
-            .profile-float strong {
-                font-size: 16px;
-            }
-            #aiChat {
-                right: 10px;
-                bottom: 130px;
-                height: min(580px, calc(100vh - 150px));
-            }
-            #aiChatLauncher {
-                right: 14px;
-                bottom: 70px;
-                width: 50px;
-                height: 50px;
-                font-size: 18px;
-            }
-            .ttt-board {
-                grid-template-columns: repeat(3, 70px);
-            }
-            .ttt-cell {
-                width: 70px;
-                height: 70px;
-                font-size: 30px;
-            }
-            .snake-grid {
-                grid-template-columns: repeat(15, 18px);
-                grid-template-rows: repeat(15, 18px);
-            }
-            .snake-cell {
-                width: 18px;
-                height: 18px;
-            }
-            .memory-grid {
-                grid-template-columns: repeat(4, 50px);
-            }
-            .memory-card {
-                width: 50px;
-                height: 50px;
-                font-size: 20px;
-            }
-        }
-
-        /* =========================================================
-                   MOBILE OVERLAY
-                ========================================================= */
-        .mobile-overlay {
-            display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.7);
-            backdrop-filter: blur(12px);
-            z-index: 4999;
-            padding: 80px 24px 40px;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-        }
-        .mobile-overlay.open {
-            display: flex;
-        }
-        .mobile-overlay a {
-            font-size: 18px;
-            font-weight: 600;
-            padding: 14px 24px;
-            border-radius: var(--radius-sm);
-            width: 100%;
-            max-width: 300px;
-            text-align: center;
-            color: var(--text-muted);
-            transition: var(--transition);
-        }
-        .mobile-overlay a:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: var(--text);
-        }
-        .mobile-overlay a.active {
-            color: var(--text);
-            background: rgba(255, 255, 255, 0.06);
-        }
-
-        /* =========================================================
-                   QR & SCANNER (preserved)
+                   QR & SCANNER
                 ========================================================= */
         .qr-box {
             display: grid;
@@ -1718,11 +1961,7 @@
             font-size: 12px;
             word-break: break-all;
         }
-        .appointment-grid {
-            display: grid;
-            grid-template-columns: 0.8fr 1.2fr;
-            gap: 20px;
-        }
+
         .faq-list {
             display: grid;
             gap: 10px;
@@ -1784,45 +2023,240 @@
         .faq-search input:focus {
             border-color: var(--primary);
         }
-        .booking-status {
-            padding: 12px;
-            border-radius: var(--radius-sm);
-            background: rgba(108, 92, 231, 0.08);
-            border: 1px solid rgba(108, 92, 231, 0.15);
-            color: var(--secondary);
-            font-size: 11px;
-            margin-top: 16px;
+
+        /* =========================================================
+                   RESPONSIVE
+                ========================================================= */
+        @media (max-width: 1024px) {
+            .projects-grid,
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .appointment-grid {
+                grid-template-columns: 1fr;
+            }
         }
-        .success-state {
-            display: none;
-            text-align: center;
-            padding: 40px 20px;
-        }
-        .success-state.show {
-            display: block;
-        }
-        .success-icon {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            margin: 0 auto 14px;
-            background: rgba(108, 92, 231, 0.12);
-            color: var(--secondary);
-            font-size: 24px;
+
+        @media (max-width: 900px) {
+            .hero {
+                grid-template-columns: 1fr;
+                padding-top: 100px;
+                text-align: center;
+            }
+            .hero-text {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-buttons {
+                justify-content: center;
+            }
+            .hero-image {
+                order: -1;
+            }
+            .profile-frame {
+                width: min(280px, 70%);
+            }
+            .profile-float {
+                right: 10px;
+                bottom: 12px;
+            }
+            .profile-float .social-mini {
+                justify-content: center;
+            }
+            .about-grid,
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .nav-links {
+                display: none;
+            }
+            .menu-btn {
+                display: grid;
+            }
+            .section-head {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .games-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .memory-grid {
+                grid-template-columns: repeat(4, 60px);
+            }
+            .memory-card {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            .appointment-form .row {
+                grid-template-columns: 1fr;
+            }
+            .hero-image .deco-ring {
+                display: none;
+            }
+            .particle {
+                display: none;
+            }
         }
 
         @media (max-width: 640px) {
+            nav {
+                padding: 0 14px 0 18px;
+                height: 56px;
+                top: 10px;
+                border-radius: 14px;
+            }
+            .brand {
+                font-size: 18px;
+            }
+            .nav-btn {
+                width: 34px;
+                height: 34px;
+                font-size: 13px;
+            }
+            .projects-grid,
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            .contact-form .row {
+                grid-template-columns: 1fr;
+            }
+            .stat-item {
+                padding: 18px 12px;
+            }
+            .stat-item h3 {
+                font-size: 24px;
+            }
+            .hero h1 {
+                font-size: 38px;
+                letter-spacing: -2px;
+            }
+            .section-title {
+                font-size: 26px;
+            }
+            section {
+                padding: 60px 0 20px;
+            }
+            .glass {
+                padding: 20px;
+            }
+            .footer-inner {
+                flex-direction: column;
+                text-align: center;
+            }
+            .profile-float {
+                right: 4px;
+                bottom: 8px;
+                padding: 12px 16px;
+                min-width: 120px;
+            }
+            .profile-float strong {
+                font-size: 18px;
+            }
+            .profile-float .social-mini a {
+                width: 24px;
+                height: 24px;
+                font-size: 10px;
+            }
+            .profile-status {
+                width: 26px;
+                height: 26px;
+                bottom: 4px;
+                right: 4px;
+            }
+            .profile-status .dot {
+                width: 10px;
+                height: 10px;
+            }
+            #aiChat {
+                right: 10px;
+                bottom: 130px;
+                height: min(580px, calc(100vh - 150px));
+            }
+            #aiChatLauncher {
+                right: 14px;
+                bottom: 70px;
+                width: 50px;
+                height: 50px;
+                font-size: 18px;
+            }
+            .ttt-board {
+                grid-template-columns: repeat(3, 70px);
+            }
+            .ttt-cell {
+                width: 70px;
+                height: 70px;
+                font-size: 30px;
+            }
+            .snake-grid {
+                grid-template-columns: repeat(15, 18px);
+                grid-template-rows: repeat(15, 18px);
+            }
+            .snake-cell {
+                width: 18px;
+                height: 18px;
+            }
+            .memory-grid {
+                grid-template-columns: repeat(4, 50px);
+            }
+            .memory-card {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
             .qr-box {
                 grid-template-columns: 1fr;
             }
             .qr-canvas {
                 margin: 0 auto;
             }
-            .appointment-grid {
-                grid-template-columns: 1fr;
+            .hero-image .deco-ring {
+                display: none;
             }
+            .particle {
+                display: none;
+            }
+        }
+
+        /* =========================================================
+                   MOBILE OVERLAY
+                ========================================================= */
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
+            z-index: 4999;
+            padding: 80px 24px 40px;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .mobile-overlay.open {
+            display: flex;
+        }
+        .mobile-overlay a {
+            font-size: 18px;
+            font-weight: 600;
+            padding: 14px 24px;
+            border-radius: var(--radius-sm);
+            width: 100%;
+            max-width: 300px;
+            text-align: center;
+            color: var(--text-muted);
+            transition: var(--transition);
+        }
+        .mobile-overlay a:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text);
+        }
+        .mobile-overlay a.active {
+            color: var(--text);
+            background: rgba(255, 255, 255, 0.06);
         }
     </style>
 </head>
@@ -1870,7 +2304,7 @@
     <!-- ===== MAIN ===== -->
     <main>
 
-        <!-- ===== HERO ===== -->
+        <!-- ===== HERO with Enhanced Photo ===== -->
         <section class="hero" id="home">
             <div class="hero-content reveal">
                 <div class="hero-badge">
@@ -1888,13 +2322,44 @@
                     <button class="btn btn-outline" onclick="copyEmail()"><i class="fa-regular fa-copy"></i>Copy Email</button>
                 </div>
             </div>
+
+            <!-- ===== ENHANCED PROFILE PHOTO ===== -->
             <div class="hero-image reveal">
+                <!-- Decorative rings -->
+                <div class="deco-ring deco-ring-1"></div>
+                <div class="deco-ring deco-ring-2"></div>
+                <div class="deco-ring deco-ring-3"></div>
+
+                <!-- Floating particles -->
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+
+                <!-- Profile frame -->
                 <div class="profile-frame">
                     <img src="WhatsApp%20Image%202026-08-14%20at%204.38.23%20PM.jpeg" alt="Meet Patel" />
                 </div>
+
+                <!-- Status indicator -->
+                <div class="profile-status" title="Online">
+                    <span class="dot"></span>
+                </div>
+
+                <!-- Floating info badge -->
                 <div class="profile-float">
                     <strong>MP</strong>
-                    <span>Meet Patel</span>
+                    <div class="sub">
+                        <i class="fa-regular fa-circle-check"></i>
+                        <span>Meet Patel</span>
+                    </div>
+                    <div class="social-mini">
+                        <a href="https://github.com/mit2411" target="_blank" title="GitHub"><i class="fa-brands fa-github"></i></a>
+                        <a href="mailto:mitpatel24112007@gmail.com" title="Email"><i class="fa-regular fa-envelope"></i></a>
+                        <a href="#contact" title="Contact"><i class="fa-regular fa-message"></i></a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -2098,7 +2563,7 @@
             </div>
         </section>
 
-        <!-- ===== GAMES SECTION ===== -->
+        <!-- ===== GAMES ===== -->
         <section class="section" id="games">
             <div class="section-head reveal">
                 <div>
@@ -2124,11 +2589,97 @@
                     <p>Flip cards and find all pairs.</p>
                 </div>
             </div>
-
-            <!-- Game play area -->
             <div class="game-play-area" id="gamePlayArea">
                 <button class="game-close" id="gameClose"><i class="fa-regular fa-xmark"></i></button>
                 <div id="gameContent"></div>
+            </div>
+        </section>
+
+        <!-- ===== APPOINTMENT ===== -->
+        <section class="section reveal" id="appointment">
+            <div class="section-head">
+                <div>
+                    <span class="section-label">Appointment</span>
+                    <h2 class="section-title">Book a <span class="highlight">time</span>.</h2>
+                </div>
+                <p class="section-desc">Choose a date, share your details, and send a request — no Gmail required.</p>
+            </div>
+            <div class="appointment-grid">
+                <div class="glass glass-glow appointment-copy">
+                    <span class="section-label">Booking Flow</span>
+                    <h3>Simple.<br><span class="highlight">Direct.</span></h3>
+                    <p>Fill in the details, pick a time, and your request lands straight in Meet's inbox via EmailJS.</p>
+                    <div class="booking-points">
+                        <div class="point"><i class="fa-regular fa-calendar-check"></i> Date &amp; time selection</div>
+                        <div class="point"><i class="fa-regular fa-circle-check"></i> Purpose &amp; contact details</div>
+                        <div class="point"><i class="fa-regular fa-envelope"></i> Direct email delivery</div>
+                        <div class="point"><i class="fa-regular fa-window-maximize"></i> No Gmail window required</div>
+                    </div>
+                    <div class="booking-status">
+                        <i class="fa-regular fa-bolt"></i>
+                        <span>Email automation ready — add your EmailJS IDs below.</span>
+                    </div>
+                </div>
+                <div class="appointment-form-wrapper glass glass-glow">
+                    <form id="appointmentForm" class="appointment-form">
+                        <input type="hidden" name="to_email" value="mitpatel24112007@gmail.com">
+                        <input type="hidden" name="form_type" value="Appointment Request">
+                        <div class="row">
+                            <div class="input-group">
+                                <i class="fa-regular fa-user"></i>
+                                <input name="name" type="text" placeholder="Full name" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input name="email" type="email" placeholder="Email address" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-group">
+                                <i class="fa-regular fa-phone"></i>
+                                <input name="phone" type="tel" placeholder="Phone / WhatsApp">
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-regular fa-tag"></i>
+                                <select name="meeting_type" required>
+                                    <option value="">Meeting type</option>
+                                    <option>Project Discussion</option>
+                                    <option>Collaboration</option>
+                                    <option>Portfolio / Career</option>
+                                    <option>General Discussion</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="input-group">
+                                <i class="fa-regular fa-calendar"></i>
+                                <input id="appointmentDate" name="appointment_date" type="date" required>
+                            </div>
+                            <div class="input-group">
+                                <i class="fa-regular fa-clock"></i>
+                                <select name="appointment_time" required>
+                                    <option value="">Choose time</option>
+                                    <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
+                                    <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option>
+                                    <option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <i class="fa-regular fa-message"></i>
+                            <textarea name="message" placeholder="Short description / agenda" required></textarea>
+                        </div>
+                        <button class="btn btn-primary" id="appointmentSubmit" type="submit">
+                            Book Appointment <i class="fa-regular fa-calendar-check"></i>
+                        </button>
+                        <div class="form-note">Requests are sent for review — Meet will confirm availability.</div>
+                    </form>
+                    <div class="success-state" id="appointmentSuccess">
+                        <div class="success-icon"><i class="fa-regular fa-check"></i></div>
+                        <h3 style="font-weight:700;font-size:20px;">Request sent!</h3>
+                        <p style="color:var(--text-muted);font-size:13px;margin-top:4px;">Your appointment request was submitted successfully.</p>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -2192,68 +2743,6 @@
                     <div class="faq-item"><button class="faq-q" type="button">How can I contact Meet? <i class="fa-regular fa-plus"></i></button><div class="faq-a">Use the contact form on this website. With EmailJS configured, the message is sent directly to the connected inbox without opening Gmail.</div></div>
                     <div class="faq-item"><button class="faq-q" type="button">Can I book an appointment? <i class="fa-regular fa-plus"></i></button><div class="faq-a">Yes. Use the appointment form below. The selected date, time, purpose and contact details can be sent directly to the configured email service.</div></div>
                     <div class="faq-item"><button class="faq-q" type="button">Where is the resume? <i class="fa-regular fa-plus"></i></button><div class="faq-a">The portfolio opens resume.pdf from the same website folder, so keep the PDF beside index.html when deploying.</div></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ===== APPOINTMENT ===== -->
-        <section class="section reveal" id="appointment">
-            <div class="section-head">
-                <div>
-                    <span class="section-label">Appointment</span>
-                    <h2 class="section-title">Book a <span class="highlight">time</span>.</h2>
-                </div>
-                <p class="section-desc">Visitors can choose a date and time, provide their details and send the booking request without opening Gmail.</p>
-            </div>
-            <div class="appointment-grid">
-                <div class="glass appointment-copy">
-                    <span class="section-label">Booking Flow</span>
-                    <h3 style="font-size:32px;font-weight:800;letter-spacing:-1.5px;margin:4px 0 10px;">Simple.<br><span class="highlight">Direct.</span></h3>
-                    <p style="color:var(--text-muted);font-size:13px;line-height:1.8;">The form collects the appointment information and sends it through the connected email service to the configured Meet Patel inbox.</p>
-                    <div class="booking-points" style="display:grid;gap:8px;margin:16px 0;">
-                        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:12px;"><i class="fa-regular fa-circle-check" style="color:var(--secondary);"></i> Date &amp; time selection</div>
-                        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:12px;"><i class="fa-regular fa-circle-check" style="color:var(--secondary);"></i> Purpose and contact details</div>
-                        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:12px;"><i class="fa-regular fa-circle-check" style="color:var(--secondary);"></i> Direct email delivery</div>
-                        <div style="display:flex;align-items:center;gap:10px;color:var(--text-muted);font-size:12px;"><i class="fa-regular fa-circle-check" style="color:var(--secondary);"></i> No Gmail window required</div>
-                    </div>
-                    <div class="booking-status"><i class="fa-regular fa-bolt"></i> Email automation ready — add your EmailJS IDs below.</div>
-                </div>
-                <div class="glass">
-                    <form id="appointmentForm">
-                        <input type="hidden" name="to_email" value="mitpatel24112007@gmail.com">
-                        <input type="hidden" name="form_type" value="Appointment Request">
-                        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <input name="name" type="text" placeholder="Full name" required>
-                            <input name="email" type="email" placeholder="Email address" required>
-                        </div>
-                        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <input name="phone" type="tel" placeholder="Phone / WhatsApp">
-                            <select name="meeting_type" required>
-                                <option value="">Meeting type</option>
-                                <option>Project Discussion</option>
-                                <option>Collaboration</option>
-                                <option>Portfolio / Career</option>
-                                <option>General Discussion</option>
-                            </select>
-                        </div>
-                        <div class="row" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                            <input id="appointmentDate" name="appointment_date" type="date" required>
-                            <select name="appointment_time" required>
-                                <option value="">Choose time</option>
-                                <option>10:00 AM</option><option>11:00 AM</option><option>12:00 PM</option>
-                                <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option>
-                                <option>5:00 PM</option><option>6:00 PM</option><option>7:00 PM</option>
-                            </select>
-                        </div>
-                        <textarea name="message" placeholder="Short description / agenda" required style="min-height:80px;"></textarea>
-                        <button class="btn btn-primary" id="appointmentSubmit" type="submit">Book Appointment <i class="fa-regular fa-calendar-check"></i></button>
-                        <div class="form-note">Booking requests are not automatically confirmed as free time. They are sent as requests for you to review.</div>
-                    </form>
-                    <div class="success-state" id="appointmentSuccess">
-                        <div class="success-icon"><i class="fa-regular fa-check"></i></div>
-                        <h3 style="font-weight:700;font-size:20px;">Request sent.</h3>
-                        <p style="color:var(--text-muted);font-size:12px;margin-top:4px;">The appointment request was submitted successfully.</p>
-                    </div>
                 </div>
             </div>
         </section>
@@ -2487,15 +2976,15 @@
             dark = !dark;
             localStorage.setItem('mp-theme', dark ? 'dark' : 'light');
             if (dark) {
-                document.documentElement.style.setProperty('--bg', '#0b0b14');
-                document.documentElement.style.setProperty('--bg-card', 'rgba(255,255,255,0.04)');
-                document.documentElement.style.setProperty('--bg-card-hover', 'rgba(255,255,255,0.08)');
+                document.documentElement.style.setProperty('--bg', '#07070d');
+                document.documentElement.style.setProperty('--bg-card', 'rgba(255,255,255,0.03)');
+                document.documentElement.style.setProperty('--bg-card-hover', 'rgba(255,255,255,0.07)');
                 document.documentElement.style.setProperty('--text', '#f0edf8');
-                document.documentElement.style.setProperty('--text-muted', '#a09bb5');
+                document.documentElement.style.setProperty('--text-muted', '#8a86a0');
                 document.documentElement.style.setProperty('--text-light', '#d4d0e8');
-                document.documentElement.style.setProperty('--border', 'rgba(255,255,255,0.08)');
-                document.documentElement.style.setProperty('--border-light', 'rgba(255,255,255,0.16)');
-                document.documentElement.style.setProperty('--shadow', '0 20px 60px rgba(0,0,0,0.55)');
+                document.documentElement.style.setProperty('--border', 'rgba(255,255,255,0.06)');
+                document.documentElement.style.setProperty('--border-light', 'rgba(255,255,255,0.12)');
+                document.documentElement.style.setProperty('--shadow', '0 20px 60px rgba(0,0,0,0.6)');
                 themeBtn.innerHTML = '<i class="fa-regular fa-moon"></i>';
             } else {
                 document.documentElement.style.setProperty('--bg', '#f5f3f9');
@@ -2754,7 +3243,6 @@
         const gameClose = document.getElementById('gameClose');
         let currentGame = null;
 
-        // Game card click
         document.querySelectorAll('.game-card').forEach(card => {
             card.addEventListener('click', () => {
                 const game = card.dataset.game;
@@ -2772,7 +3260,7 @@
             currentGame = null;
         });
 
-        // ---- Tic-Tac-Toe ----
+        // Tic-Tac-Toe
         let tttBoard = Array(9).fill(null);
         let tttTurn = 'X';
         let tttOver = false;
@@ -2845,8 +3333,7 @@
             return null;
         }
 
-        // ---- Snake ----
-        let snakeGrid = [];
+        // Snake
         let snake = [];
         let food = { x: 5, y: 5 };
         let direction = 'right';
@@ -2888,7 +3375,6 @@
             });
             document.getElementById('snakeStop').addEventListener('click', stopSnake);
 
-            // keyboard controls
             document.removeEventListener('keydown', snakeKeyHandler);
             document.addEventListener('keydown', snakeKeyHandler);
         }
@@ -2932,13 +3418,11 @@
                 else if (direction === 'left') head.x--;
                 else if (direction === 'right') head.x++;
 
-                // Check wall collision
                 if (head.x < 0 || head.x >= 20 || head.y < 0 || head.y >= 20) {
                     stopSnake();
                     showToast('Game Over! Hit the wall.');
                     return;
                 }
-                // Check self collision
                 if (snake.some(seg => seg.x === head.x && seg.y === head.y)) {
                     stopSnake();
                     showToast('Game Over! Ate yourself.');
@@ -2985,7 +3469,7 @@
             }
         }
 
-        // ---- Memory Match ----
+        // Memory
         let memoryCards = [];
         let memoryFlipped = [];
         let memoryMatched = [];
@@ -2995,7 +3479,6 @@
         function renderMemory() {
             const emojis = ['🚀', '💻', '🎮', '🌈', '🔥', '⚡', '🎯', '🧠'];
             const deck = [...emojis, ...emojis];
-            // Shuffle
             for (let i = deck.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -3074,7 +3557,7 @@
         }
 
         // =============================================================
-        // ===== AI CHAT (same as before) =====
+        // ===== AI CHAT =====
         // =============================================================
         const aiLauncher = document.getElementById('aiChatLauncher');
         const aiChat = document.getElementById('aiChat');
@@ -3105,7 +3588,6 @@
         aiInput.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault();
                 sendAI(); } });
 
-        // Knowledge base (same as original)
         const KNOWLEDGE = [{
             id: "about_me",
             keywords: ["about", "meet", "patel", "who", "background", "bio", "introduction", "developer", "enthusiast",
