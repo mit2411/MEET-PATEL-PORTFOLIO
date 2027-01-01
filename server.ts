@@ -1,0 +1,795 @@
+import 'dotenv/config';
+import * as esbuild from 'esbuild';
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import {
+  cancelOwnBooking,
+  confirmBooking,
+  createBooking,
+  createContactMessage,
+  createInitialPortalPassword,
+  declineBooking,
+  getAllBookings,
+  getAllMessages,
+  getAllUsers,
+  getBookedSlotsByDate,
+  getOrCreateUser,
+  getPortalAccessRecord,
+  getUserBookings,
+  markConfirmationEmailSent,
+  markMessageStatus,
+  upsertPortalPassword,
+} from './src/db/queries.ts';
+import {
+  isAdminEmail,
+  optionalAuth,
+  requireAdmin,
+  requireAuth,
+  type AuthRequest,
+} from './src/middleware/auth.ts';
+import {
+  hashPortalPassword,
+  issuePortalToken,
+  requireDbPortalToken,
+  verifyEnvPortalPassword,
+  verifyPortalPassword,
+} from './src/lib/portal-auth.ts';
+import {
+  ai,
+  PORTFOLIO_SYSTEM_INSTRUCTION,
+  STANDARD_TIME_SLOTS,
+} from './src/lib/gemini.ts';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Ensure browser Firebase Auth client bundle is built cleanly for dev and prod
+try {
+  esbuild.buildSync({
+    entryPoints: [path.join(__dirname, 'src/client/firebase-client.ts')],
+    bundle: true,
+    outfile: path.join(__dirname, 'public/firebase-client.js'),
+    format: 'esm',
+    platform: 'browser',
+    minify: true,
+  });
+} catch (err) {
+  console.error('Failed to bundle client auth module:', err);
+}
+
+const app = express();
+const PORT = 3000;
+const HOST = '0.0.0.0';
+
+app.use(express.json({ limit: '128kb' }));
+
+// Health / auth profile sync
+app.get('/api/me', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? '';
+    const displayName = (req.user!.name as string | undefined) ?? '';
+    const photoUrl = (req.user!.picture as string | undefined) ?? '';
+    const dbUser = await getOrCreateUser(uid, email, displayName, photoUrl);
+    res.json({
+      user: {
+        ...dbUser,
+        isAdmin: isAdminEmail(email),
+      },
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Failed to load profile.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Public availability check (zero PII exposed)
+app.get('/api/bookings/availability', async (req, res) => {
+  try {
+    const date = typeof req.query.date === 'string' ? req.query.date.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      res.status(400).json({ error: 'Valid YYYY-MM-DD date parameter is required.' });
+      return;
+    }
+    const slots = await getBookedSlotsByDate(date);
+    res.json({
+      date,
+      confirmedTimes: slots.filter((s) => s.status === 'confirmed').map((s) => s.appointmentTime),
+      pendingTimes: slots.filter((s) => s.status === 'pending').map((s) => s.appointmentTime),
+    });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to check availability.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Authenticated bookings listing (Admin sees all; User sees own)
+app.get('/api/bookings', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const uid = req.user!.uid;
+    const email = req.user!.email ?? '';
+    const displayName = (req.user!.name as string | undefined) ?? '';
+    const photoUrl = (req.user!.picture as string | undefined) ?? '';
+    const dbUser = await getOrCreateUser(uid, email, displayName, photoUrl);
+
+    if (isAdminEmail(email)) {
+      const all = await getAllBookings();
+      res.json({ bookings: all, isAdmin: true });
+      return;
+    }
+
+    const mine = await getUserBookings(dbUser.id, email);
+    res.json({ bookings: mine, isAdmin: false });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to fetch bookings.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Submit a new booking request (always starts as 'pending'; email sent only when admin confirms)
+app.post('/api/bookings', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const {
+      name,
+      email,
+      phone = '',
+      meetingType,
+      appointmentDate,
+      appointmentTime,
+      agenda,
+    } = req.body ?? {};
+
+    const cleanName = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().slice(0, 160) : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim().slice(0, 40) : '';
+    const cleanType = typeof meetingType === 'string' ? meetingType.trim().slice(0, 80) : '';
+    const cleanDate = typeof appointmentDate === 'string' ? appointmentDate.trim() : '';
+    const cleanTime = typeof appointmentTime === 'string' ? appointmentTime.trim().slice(0, 30) : '';
+    const cleanAgenda = typeof agenda === 'string' ? agenda.trim().slice(0, 1500) : '';
+
+    if (
+      !cleanName ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+      !cleanType ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(cleanDate) ||
+      !cleanTime ||
+      !cleanAgenda
+    ) {
+      res.status(400).json({ error: 'Please complete all required booking fields accurately.' });
+      return;
+    }
+
+    let userId: number | null = null;
+    if (req.user) {
+      const dbUser = await getOrCreateUser(
+        req.user.uid,
+        req.user.email ?? cleanEmail,
+        (req.user.name as string | undefined) ?? cleanName,
+        (req.user.picture as string | undefined) ?? '',
+      );
+      userId = dbUser.id;
+    }
+
+    const result = await createBooking({
+      userId,
+      clientName: cleanName,
+      clientEmail: cleanEmail,
+      phone: cleanPhone,
+      meetingType: cleanType,
+      appointmentDate: cleanDate,
+      appointmentTime: cleanTime,
+      agenda: cleanAgenda,
+    });
+
+    if (result.conflict) {
+      res.status(409).json({
+        error: 'This time slot is already confirmed. Please pick another time.',
+      });
+      return;
+    }
+
+    res.status(201).json({ booking: result.booking });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to save booking.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Admin confirms booking -> client receives confirmation email
+app.patch('/api/bookings/:id/confirm', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 500) : '';
+    const updated = await confirmBooking(id, adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to confirm booking.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Record that confirmation email was dispatched via EmailJS
+app.patch(
+  '/api/bookings/:id/email-status',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: 'Invalid booking ID.' });
+        return;
+      }
+      const updated = await markConfirmationEmailSent(id);
+      if (!updated) {
+        res.status(404).json({ error: 'Booking not found.' });
+        return;
+      }
+      res.json({ booking: updated });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to update email status.';
+      res.status(500).json({ error: message });
+    }
+  },
+);
+
+// Admin declines booking
+app.patch('/api/bookings/:id/decline', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 500) : '';
+    const updated = await declineBooking(id, adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to decline booking.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Authenticated user cancels their own booking
+app.patch('/api/bookings/:id/cancel', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const email = req.user!.email ?? '';
+    const dbUser = await getOrCreateUser(
+      req.user!.uid,
+      email,
+      (req.user!.name as string | undefined) ?? '',
+      (req.user!.picture as string | undefined) ?? '',
+    );
+    const updated = await cancelOwnBooking(id, dbUser.id, email);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found or access denied.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unable to cancel booking.';
+    res.status(500).json({ error: message });
+  }
+});
+
+// Contact messages
+app.post('/api/messages', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const { name, email, subject, message } = req.body ?? {};
+    const cleanName = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+    const cleanEmail = typeof email === 'string' ? email.trim().slice(0, 160) : '';
+    const cleanSubject = typeof subject === 'string' ? subject.trim().slice(0, 200) : '';
+    const cleanBody = typeof message === 'string' ? message.trim().slice(0, 2500) : '';
+
+    if (
+      !cleanName ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+      !cleanSubject ||
+      !cleanBody
+    ) {
+      res.status(400).json({ error: 'Please fill out all message fields accurately.' });
+      return;
+    }
+
+    let userId: number | null = null;
+    if (req.user) {
+      const dbUser = await getOrCreateUser(
+        req.user.uid,
+        req.user.email ?? cleanEmail,
+        (req.user.name as string | undefined) ?? cleanName,
+        (req.user.picture as string | undefined) ?? '',
+      );
+      userId = dbUser.id;
+    }
+
+    const saved = await createContactMessage({
+      userId,
+      senderName: cleanName,
+      senderEmail: cleanEmail,
+      subject: cleanSubject,
+      body: cleanBody,
+    });
+
+    res.status(201).json({ message: saved });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to store message.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.get('/api/messages', requireAuth, requireAdmin, async (_req: AuthRequest, res) => {
+  try {
+    const list = await getAllMessages();
+    res.json({ messages: list });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to load messages.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch(
+  '/api/messages/:id/status',
+  requireAuth,
+  requireAdmin,
+  async (req: AuthRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id <= 0) {
+        res.status(400).json({ error: 'Invalid message ID.' });
+        return;
+      }
+      const nextStatus = req.body?.status === 'read' ? 'read' : 'unread';
+      const updated = await markMessageStatus(id, nextStatus);
+      if (!updated) {
+        res.status(404).json({ error: 'Message not found.' });
+        return;
+      }
+      res.json({ message: updated });
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Unable to update message status.';
+      res.status(500).json({ error: msg });
+    }
+  },
+);
+
+// =========================================================
+// DATABASE PORTAL ACCESS (PROTECTED BY DEDICATED DB PASSWORD ONLY)
+// =========================================================
+app.get('/api/admin/database/status', async (_req, res) => {
+  try {
+    const envConfigured = Boolean(process.env.DB_PORTAL_PASSWORD);
+    const record = await getPortalAccessRecord();
+    res.json({
+      envConfigured,
+      dbConfigured: Boolean(record?.passwordHash),
+      configured: envConfigured || Boolean(record?.passwordHash),
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to check portal status.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// First-time atomic password claim stored in meet_portfolio.mp_portfolio_portal_access
+app.post('/api/admin/database/setup', async (req, res) => {
+  try {
+    if (process.env.DB_PORTAL_PASSWORD) {
+      res.status(409).json({
+        error: 'Database portal password is already configured via environment settings.',
+      });
+      return;
+    }
+
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (password.length < 6 || password.length > 128) {
+      res.status(400).json({ error: 'Choose a database password between 6 and 128 characters.' });
+      return;
+    }
+
+    const hash = hashPortalPassword(password);
+    const claimed = await createInitialPortalPassword(hash);
+    if (!claimed) {
+      res.status(409).json({
+        error: 'Database password is already set in Cloud SQL. Please unlock with your password.',
+      });
+      return;
+    }
+
+    const token = issuePortalToken();
+    res.status(201).json({
+      token,
+      message: 'Database password saved to Cloud SQL and portal unlocked.',
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to initialize database password.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// Unlock Database Portal strictly using DB password (independent of any user login)
+app.post('/api/admin/database/unlock', async (req, res) => {
+  try {
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    if (!password) {
+      res.status(400).json({ error: 'Please enter the database password.' });
+      return;
+    }
+
+    const envPasscode = process.env.DB_PORTAL_PASSWORD;
+    if (envPasscode) {
+      if (!verifyEnvPortalPassword(password, envPasscode)) {
+        res.status(401).json({ error: 'Incorrect database password.' });
+        return;
+      }
+      res.json({ token: issuePortalToken() });
+      return;
+    }
+
+    const record = await getPortalAccessRecord();
+    if (!record || !record.passwordHash) {
+      res.status(428).json({
+        error: 'No database password has been set yet. Create your database password first.',
+      });
+      return;
+    }
+
+    const check = verifyPortalPassword(password, record.passwordHash);
+    if (!check.valid) {
+      res.status(401).json({ error: 'Incorrect database password.' });
+      return;
+    }
+
+    if (check.needsRehash) {
+      await upsertPortalPassword(hashPortalPassword(password));
+    }
+
+    res.json({ token: issuePortalToken() });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to verify database password.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// Rotate database password while unlocked
+app.post('/api/admin/database/password', requireDbPortalToken, async (req, res) => {
+  try {
+    if (process.env.DB_PORTAL_PASSWORD) {
+      res.status(400).json({
+        error: 'Password is managed via Settings > Secrets (DB_PORTAL_PASSWORD).',
+      });
+      return;
+    }
+
+    const currentPassword =
+      typeof req.body?.currentPassword === 'string' ? req.body.currentPassword : '';
+    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
+
+    if (newPassword.length < 6 || newPassword.length > 128) {
+      res.status(400).json({ error: 'New password must be between 6 and 128 characters.' });
+      return;
+    }
+
+    const record = await getPortalAccessRecord();
+    if (!record || !verifyPortalPassword(currentPassword, record.passwordHash).valid) {
+      res.status(401).json({ error: 'Current database password is incorrect.' });
+      return;
+    }
+
+    await upsertPortalPassword(hashPortalPassword(newPassword));
+    res.json({ message: 'Database portal password updated in Cloud SQL.' });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to update database password.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// Full Database Portal snapshot (Protected exclusively by DB Password Token)
+app.get('/api/admin/database', requireDbPortalToken, async (_req, res) => {
+  try {
+    const [allUsers, allBookings, allMessages] = await Promise.all([
+      getAllUsers(),
+      getAllBookings(),
+      getAllMessages(),
+    ]);
+
+    res.json({
+      schema: 'meet_portfolio',
+      envManagedPassword: Boolean(process.env.DB_PORTAL_PASSWORD),
+      tables: {
+        users: allUsers,
+        bookings: allBookings,
+        messages: allMessages,
+      },
+      stats: {
+        usersCount: allUsers.length,
+        bookingsCount: allBookings.length,
+        pendingCount: allBookings.filter((b) => b.status === 'pending').length,
+        confirmedCount: allBookings.filter((b) => b.status === 'confirmed').length,
+        declinedCount: allBookings.filter((b) => b.status === 'declined').length,
+        messagesCount: allMessages.length,
+        unreadMessagesCount: allMessages.filter((m) => m.status === 'unread').length,
+      },
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to inspect database.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/bookings/:id/confirm', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 500) : '';
+    const updated = await confirmBooking(id, adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to confirm booking.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/bookings/:id/decline', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 500) : '';
+    const updated = await declineBooking(id, adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to decline booking.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/bookings/:id/email-status', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid booking ID.' });
+      return;
+    }
+    const updated = await markConfirmationEmailSent(id);
+    if (!updated) {
+      res.status(404).json({ error: 'Booking not found.' });
+      return;
+    }
+    res.json({ booking: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to update email status.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/messages/:id/status', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid message ID.' });
+      return;
+    }
+    const nextStatus = req.body?.status === 'read' ? 'read' : 'unread';
+    const updated = await markMessageStatus(id, nextStatus);
+    if (!updated) {
+      res.status(404).json({ error: 'Message not found.' });
+      return;
+    }
+    res.json({ message: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to update message status.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// =========================================================
+// SERVER-SIDE GEMINI AI COPILOT (FAST STREAMING + LIVE DB CONTEXT)
+// =========================================================
+app.get('/api/ai/status', (_req, res) => {
+  res.json({
+    configured: Boolean(process.env.GEMINI_API_KEY),
+    model: 'gemini-3.5-flash-lite',
+  });
+});
+
+app.post('/api/ai/help', async (req, res) => {
+  const { prompt, focus = 'general', history = [], deep = false } = req.body ?? {};
+  const cleanPrompt = typeof prompt === 'string' ? prompt.trim().slice(0, 2000) : '';
+  const cleanFocus = typeof focus === 'string' ? focus.trim().slice(0, 40) : 'general';
+  const modelId = deep === true ? 'gemini-helium' : 'gemini-3.5-flash-lite';
+
+  if (!cleanPrompt) {
+    res.status(400).json({ error: 'Please enter a question or topic for the AI Help Desk.' });
+    return;
+  }
+
+  if (!process.env.GEMINI_API_KEY) {
+    res.status(503).json({
+      error: 'Gemini API key is not configured in Settings > Secrets yet.',
+    });
+    return;
+  }
+
+  const focusContextMap: Record<string, string> = {
+    general: 'General portfolio orientation, engineering background, and navigation help.',
+    security: 'Deep-dive into Cybersecurity (OWASP VAPT, Red Teaming, SOC/SIEM, Linux Forensics, Cloud/IAM Hardening, OSINT).',
+    projects: 'Technical architecture, deployment stacks, and features across KartX, Sonara AI, Nexus AI, Panchi Studio, and G&T Lab.',
+    scoping: 'Helping a client scope deliverables, timeline, and select the right Booking Topic or Scope Estimator preset.',
+    hiring: 'Recruiter & hiring brief summarizing education, technical stack, shipped projects, and cybersecurity strengths.',
+    scheduling: 'Checking live PostgreSQL booking availability and helping pick an open IST date & slot.',
+  };
+
+  // Pre-fetch live PostgreSQL availability for today + next 4 days (plus any explicit YYYY-MM-DD in prompt)
+  const targetDates: string[] = [];
+  const baseNow = new Date();
+  for (let offset = 0; offset < 5; offset++) {
+    const d = new Date(baseNow.getTime() + offset * 86400000);
+    targetDates.push(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(d));
+  }
+  const mentionedDates = cleanPrompt.match(/\b\d{4}-\d{2}-\d{2}\b/g) ?? [];
+  for (const md of mentionedDates.slice(0, 2)) {
+    if (!targetDates.includes(md)) targetDates.push(md);
+  }
+
+  const scheduleSnapshot = await Promise.all(
+    targetDates.map(async (d) => {
+      const slots = await getBookedSlotsByDate(d).catch(() => []);
+      const confirmed = slots.filter((s) => s.status === 'confirmed').map((s) => s.appointmentTime);
+      const pending = slots.filter((s) => s.status === 'pending').map((s) => s.appointmentTime);
+      const open = STANDARD_TIME_SLOTS.filter((t) => !confirmed.includes(t));
+      return `${d}: Open=[${open.join(', ') || 'None'}]${pending.length ? ` Pending=[${pending.join(', ')}]` : ''}${confirmed.length ? ` Booked=[${confirmed.join(', ')}]` : ''}`;
+    }),
+  );
+
+  const safeHistory = Array.isArray(history)
+    ? history
+        .slice(-6)
+        .filter(
+          (h): h is { role: string; text: string } =>
+            Boolean(h) &&
+            (h.role === 'user' || h.role === 'assistant') &&
+            typeof h.text === 'string' &&
+            h.text.trim().length > 0,
+        )
+        .map((h) => `${h.role === 'user' ? 'Visitor' : 'Copilot'}: ${h.text.trim().slice(0, 900)}`)
+        .join('\n\n')
+    : '';
+
+  const assembledInput = [
+    `Current Date (IST): ${targetDates[0]}`,
+    `Live PostgreSQL Booking Availability (IST):\n${scheduleSnapshot.join('\n')}`,
+    `Active Desk Focus: ${focusContextMap[cleanFocus] ?? focusContextMap.general}`,
+    safeHistory ? `Recent Conversation:\n${safeHistory}` : '',
+    `Visitor Question:\n${cleanPrompt}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  try {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+
+    const stream = await ai.interactions.create({
+      model: modelId,
+      input: assembledInput,
+      system_instruction: PORTFOLIO_SYSTEM_INSTRUCTION,
+      ...(modelId === 'gemini-helium' ? { generation_config: { thinking_level: 'low' as const } } : {}),
+      stream: true,
+      store: false,
+    });
+
+    // Stream text immediately while buffering only potential trailing [[ACTION:...]] lines
+    let pending = '';
+    const emitCleanChunk = (rawChunk: string, flushAll = false) => {
+      pending += rawChunk;
+
+      // Extract any complete [[ACTION:{...}]] tags cleanly
+      const actionRegex = /\[\[ACTION:(\{[^\n\]]*\})\]\]/g;
+      let match: RegExpExecArray | null;
+      while ((match = actionRegex.exec(pending)) !== null) {
+        try {
+          const parsedAction = JSON.parse(match[1]);
+          res.write(`data: ${JSON.stringify({ action: parsedAction })}\n\n`);
+        } catch {
+          // Ignore malformed action JSON
+        }
+      }
+      pending = pending.replace(/\[\[ACTION:\{[^\n\]]*\}\]\]\n?/g, '');
+
+      if (flushAll) {
+        const cleanTail = pending.replace(/\[\[ACTION:[\s\S]*$/, '').trimEnd();
+        if (cleanTail) res.write(`data: ${JSON.stringify({ text: cleanTail })}\n\n`);
+        pending = '';
+        return;
+      }
+
+      const tagStart = pending.indexOf('[[');
+      if (tagStart === -1) {
+        // Keep last 1 char in case '[' starts at boundary of next delta
+        if (pending.length > 1) {
+          const safe = pending.slice(0, -1);
+          pending = pending.slice(-1);
+          res.write(`data: ${JSON.stringify({ text: safe })}\n\n`);
+        }
+      } else if (tagStart > 0) {
+        const safe = pending.slice(0, tagStart);
+        pending = pending.slice(tagStart);
+        res.write(`data: ${JSON.stringify({ text: safe })}\n\n`);
+      }
+    };
+
+    for await (const event of stream) {
+      if (event.event_type === 'step.delta' && event.delta.type === 'text' && event.delta.text) {
+        emitCleanChunk(event.delta.text, false);
+      }
+    }
+    emitCleanChunk('', true);
+
+    res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+    res.end();
+  } catch (error) {
+    console.error('Gemini AI Help error:', error);
+    const rawMsg = error instanceof Error ? error.message : 'Unable to process AI request.';
+    let friendlyMsg = rawMsg;
+    if (/PERMISSION_DENIED|API_KEY_INVALID|401|403/i.test(rawMsg)) {
+      friendlyMsg = 'Please check the GEMINI_API_KEY in Settings > Secrets.';
+    } else if (/RESOURCE_EXHAUSTED|429/i.test(rawMsg)) {
+      friendlyMsg = 'AI rate limit reached. Please wait a moment and try again.';
+    }
+
+    if (!res.headersSent) {
+      res.status(502).json({ error: friendlyMsg });
+    } else {
+      res.write(`data: ${JSON.stringify({ error: friendlyMsg })}\n\n`);
+      res.end();
+    }
+  }
+});
+
+app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
+
+app.use((_req, res) => {
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.listen(PORT, HOST, () => {
+  console.log(`Server running at http://${HOST}:${PORT}`);
+});
