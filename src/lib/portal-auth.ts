@@ -1,8 +1,22 @@
 import crypto from 'crypto';
 import type { NextFunction, Request, Response } from 'express';
 
-const PORTAL_SIGNING_SECRET =
-  process.env.DB_PORTAL_SECRET || crypto.randomBytes(32).toString('hex');
+const derivePortalSecret = (): string => {
+  if (process.env.DB_PORTAL_SECRET) return process.env.DB_PORTAL_SECRET;
+  const seed = [
+    process.env.DB_PORTAL_PASSWORD,
+    process.env.SQL_PASSWORD,
+    process.env.GEMINI_API_KEY,
+  ]
+    .filter(Boolean)
+    .join('|');
+  if (seed) {
+    return crypto.createHmac('sha256', 'meet-portfolio-portal-secret').update(seed).digest('hex');
+  }
+  return crypto.randomBytes(32).toString('hex');
+};
+
+const PORTAL_SIGNING_SECRET = derivePortalSecret();
 
 const TOKEN_TTL_MS = 2 * 60 * 60 * 1000; // 2 hours
 

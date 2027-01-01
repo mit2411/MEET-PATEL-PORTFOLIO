@@ -1,5 +1,4 @@
 import 'dotenv/config';
-import * as esbuild from 'esbuild';
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -43,19 +42,23 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const ROOT_DIR = process.env.VERCEL ? process.cwd() : __dirname;
 
-// Ensure browser Firebase Auth client bundle is built cleanly for dev and prod
-try {
-  esbuild.buildSync({
-    entryPoints: [path.join(__dirname, 'src/client/firebase-client.ts')],
-    bundle: true,
-    outfile: path.join(__dirname, 'public/firebase-client.js'),
-    format: 'esm',
-    platform: 'browser',
-    minify: true,
-  });
-} catch (err) {
-  console.error('Failed to bundle client auth module:', err);
+// Build browser Firebase Auth module dynamically in local/AI Studio dev only (Vercel uses build output)
+if (!process.env.VERCEL) {
+  try {
+    const esbuild = await import('esbuild');
+    esbuild.buildSync({
+      entryPoints: [path.join(ROOT_DIR, 'src/client/firebase-client.ts')],
+      bundle: true,
+      outfile: path.join(ROOT_DIR, 'public/firebase-client.js'),
+      format: 'esm',
+      platform: 'browser',
+      minify: true,
+    });
+  } catch (err) {
+    console.error('Failed to bundle client auth module:', err);
+  }
 }
 
 const app = express();
@@ -783,13 +786,21 @@ app.post('/api/ai/help', async (req, res) => {
   }
 });
 
-app.use(express.static(path.join(__dirname, 'public')));
-app.use(express.static(__dirname));
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
+});
+
+app.use(express.static(path.join(ROOT_DIR, 'public')));
+app.use(express.static(ROOT_DIR));
 
 app.use((_req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+  res.sendFile(path.join(ROOT_DIR, 'index.html'));
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Server running at http://${HOST}:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running at http://${HOST}:${PORT}`);
+  });
+}
+
+export default app;

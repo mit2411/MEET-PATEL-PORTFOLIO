@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "tsx server.ts",
-    "build": "esbuild src/client/firebase-client.ts --bundle --outfile=public/firebase-client.js --format=esm --platform=browser && tsc --noEmit",
+    "build": "node scripts/build.mjs && tsc --noEmit",
     "lint": "tsc --noEmit"
   },
   "dependencies": {
