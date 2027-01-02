@@ -228,10 +228,211 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
   });
   const isConfirmed = payment.status === 'confirmed';
   const isDeclined = payment.status === 'declined';
-  const statusBadge = isConfirmed ? 'PAID & CONFIRMED' : isDeclined ? 'DECLINED' : 'PENDING VERIFICATION';
-  const statusColor = isConfirmed ? '#15803d' : isDeclined ? '#b91c1c' : '#a16207';
-  const statusBg = isConfirmed ? '#dcfce7' : isDeclined ? '#fee2e2' : '#fef9c3';
-  const statusBorder = isConfirmed ? '#86efac' : isDeclined ? '#fca5a5' : '#fde047';
+
+  if (!isConfirmed) {
+    const gateColor = isDeclined ? '#b91c1c' : '#a16207';
+    const gateBg = isDeclined ? '#fef2f2' : '#fefce8';
+    const gateBorder = isDeclined ? '#fecaca' : '#fde047';
+    const gateBadge = isDeclined ? 'PAYMENT DECLINED' : 'PENDING CONFIRMATION';
+    const gateTitle = isDeclined
+      ? 'Payment Could Not Be Verified'
+      : 'Invoice Locked · Awaiting Confirmation';
+    const gateText = isDeclined
+      ? 'Meet could not match this payment reference. Please check your UTR / Transaction ID or contact Meet on WhatsApp for assistance.'
+      : 'Your payment submission has been logged successfully. Your official printable invoice will unlock automatically the moment Meet confirms your payment.';
+
+    return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${isDeclined ? 'Payment Declined' : 'Pending Confirmation'} — ${escHtml(payment.invoiceNumber)} | Meet Patel Studio</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #efede8;
+      color: #0f1115;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      width: min(560px, 100%);
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(15, 17, 21, 0.1);
+    }
+    .head {
+      background: #0b0c10;
+      color: #ffffff;
+      padding: 26px 28px;
+      border-bottom: 4px solid #f2b705;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .mono-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f2b705, #d49700);
+      color: #0b0c10;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11.5px; color: #a1a1aa; margin-top: 2px; }
+    .inv-id { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 13px; color: #f2b705; font-weight: 700; }
+    .body { padding: 28px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: ${gateBg};
+      border: 1px solid ${gateBorder};
+      color: ${gateColor};
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: ${gateColor};
+    }
+    h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin-top: 16px; color: #0f1115; }
+    .desc { font-size: 14px; color: #52525b; line-height: 1.6; margin-top: 10px; }
+    .summary {
+      margin-top: 20px;
+      border: 1px solid #e4e4e7;
+      border-radius: 12px;
+      background: #fafafa;
+      padding: 16px 18px;
+      display: grid;
+      gap: 10px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 13px;
+    }
+    .row span:first-child { color: #71717a; }
+    .row strong { color: #0f1115; text-align: right; word-break: break-word; }
+    .row a { color: #1d4ed8; text-decoration: none; font-weight: 600; word-break: break-all; }
+    .note {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: ${gateBg};
+      border: 1px solid ${gateBorder};
+      color: ${gateColor};
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-dark { background: #0b0c10; color: #f8fafc; }
+    .btn-light { background: #ffffff; color: #0f1115; border-color: #d4d4d8; }
+    .hint {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #71717a;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <div class="brand">
+        <div class="mono-mark">MP</div>
+        <div>
+          <div class="brand-name">Meet Patel Studio</div>
+          <div class="brand-sub">Payment Verification Status</div>
+        </div>
+      </div>
+      <div class="inv-id">${escHtml(payment.invoiceNumber)}</div>
+    </header>
+    <div class="body">
+      <div class="badge"><span class="dot"></span>${gateBadge}</div>
+      <h1>${gateTitle}</h1>
+      <p class="desc">${gateText}</p>
+
+      <div class="summary">
+        <div class="row"><span>Client</span><strong>${escHtml(payment.clientName)}</strong></div>
+        <div class="row"><span>Project</span><strong>${escHtml(payment.projectTitle)}</strong></div>
+        ${safeSiteUrl ? `<div class="row"><span>Website</span><a href="${escHtml(safeSiteUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(safeSiteUrl)} ↗</a></div>` : ''}
+        <div class="row"><span>Amount</span><strong style="font-family:ui-monospace,monospace;">${escHtml(formattedAmt)}</strong></div>
+        <div class="row"><span>Method / Ref</span><strong style="font-family:ui-monospace,monospace;">${escHtml(payment.paymentMethod)} · ${escHtml(payment.transactionRef)}</strong></div>
+        <div class="row"><span>Logged At</span><strong>${escHtml(createdTime)} IST</strong></div>
+        <div class="row"><span>Invoice Status</span><strong style="color:${gateColor};">${isDeclined ? 'Declined' : 'Pending'}</strong></div>
+      </div>
+
+      ${payment.adminNote ? `<div class="note"><strong>Note from Meet:</strong> ${escHtml(payment.adminNote)}</div>` : ''}
+
+      <div class="actions">
+        ${!isDeclined ? `<button type="button" class="btn btn-dark" onclick="location.reload()">Refresh Status</button>` : ''}
+        <a href="/" class="btn btn-light">← Back to Portfolio</a>
+      </div>
+
+      ${!isDeclined ? `<p class="hint">This page checks automatically every few seconds. As soon as Meet confirms your payment, your full invoice will open right here.</p>` : ''}
+    </div>
+  </main>
+  ${
+    !isDeclined
+      ? `<script>
+        setInterval(function() {
+          fetch('/api/payments/status/' + encodeURIComponent(${JSON.stringify(payment.invoiceNumber)}) + '?t=' + encodeURIComponent(${JSON.stringify(payment.receiptToken)}))
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+              if (d && d.status && d.status !== 'pending') location.reload();
+            }).catch(function() {});
+        }, 4000);
+      </script>`
+      : ''
+  }
+</body>
+</html>`;
+  }
+
+  const statusBadge = 'PAID & CONFIRMED';
+  const statusColor = '#15803d';
+  const statusBg = '#dcfce7';
+  const statusBorder = '#86efac';
   const displayAmt = formattedAmt;
 
   return `<!DOCTYPE html>

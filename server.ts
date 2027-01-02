@@ -841,7 +841,11 @@ app.get('/api/payments/my', requireAuth, async (req: AuthRequest, res) => {
       (req.user!.picture as string | undefined) ?? '',
     );
     const list = await getUserPayments(dbUser.id, email);
-    res.json({ payments: list });
+    const sanitized = list.map((p) => ({
+      ...p,
+      receiptToken: p.status === 'confirmed' ? p.receiptToken : null,
+    }));
+    res.json({ payments: sanitized });
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unable to fetch your payment invoices.';
     res.status(500).json({ error: msg });
@@ -1033,8 +1037,11 @@ app.post('/api/payments/lookup', async (req, res) => {
       return;
     }
 
+    const isConfirmed = payment.status === 'confirmed';
     const baseUrl = getRequestBaseUrl(req);
-    const invoiceUrl = `${baseUrl}/invoice/${payment.invoiceNumber}?t=${payment.receiptToken}`;
+    const invoiceUrl = isConfirmed
+      ? `${baseUrl}/invoice/${payment.invoiceNumber}?t=${payment.receiptToken}`
+      : null;
     res.json({
       invoiceNumber: payment.invoiceNumber,
       projectTitle: payment.projectTitle,
@@ -1042,8 +1049,11 @@ app.post('/api/payments/lookup', async (req, res) => {
       packageName: payment.packageName,
       currency: payment.currency,
       amount: payment.amount,
+      paymentMethod: payment.paymentMethod,
+      transactionRef: payment.transactionRef,
       status: payment.status,
-      receiptToken: payment.receiptToken,
+      adminNote: payment.adminNote,
+      receiptToken: isConfirmed ? payment.receiptToken : null,
       invoiceUrl,
     });
   } catch (error) {

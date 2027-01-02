@@ -3916,9 +3916,9 @@
                         </form>
 
                         <div class="status-banner" id="paymentSuccessPanel">
-                            <h4 id="paySuccessHeading">Payment Logged · Ready for Meet's WhatsApp Confirmation</h4>
+                            <h4 id="paySuccessHeading">Payment Submitted · Pending Meet's Confirmation</h4>
                             <p id="paySuccessSubtext">
-                                Send the pre-filled verification message to Meet's WhatsApp now. Your official invoice updates automatically the moment Meet taps Confirm.
+                                Send the pre-filled verification message to Meet on WhatsApp now. Your official invoice is locked as <strong>Pending</strong> and will unlock automatically the moment Meet confirms your payment.
                             </p>
 
                             <div class="pay-tracker-box">
@@ -3936,8 +3936,8 @@
 
                             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
                                 <a id="paySendWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Send to Meet on WhatsApp ↗</a>
-                                <button type="button" class="btn btn-secondary btn-sm" id="payViewInvoiceHereBtn">View Invoice Here</button>
-                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>
+                                <button type="button" class="btn btn-primary btn-sm" id="payViewInvoiceHereBtn" style="display:none;">View Official Invoice</button>
+                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:none;">Open Full Page ↗</a>
                                 <button type="button" class="btn btn-secondary btn-sm" id="payCopyWaBtn">Copy WhatsApp Message</button>
                                 <button type="button" class="btn btn-ghost btn-sm" id="payResetBtn">New Payment</button>
                             </div>
@@ -3966,6 +3966,7 @@
                         <button type="submit" class="btn btn-primary" id="lookupInvBtn" style="min-height:46px;white-space:nowrap;">Find My Invoice</button>
                     </form>
                     <div id="invoiceLookupError" role="alert" style="display:none;margin-top:10px;font-size:13px;color:var(--error);"></div>
+                    <div id="invoiceLookupStatus" style="display:none;margin-top:14px;padding:14px 16px;border-radius:10px;border:1px solid var(--border);background:var(--bg);font-size:13px;line-height:1.5;"></div>
                 </div>
             </div>
         </section>
@@ -6181,9 +6182,10 @@
                 listEl.innerHTML = items.map(p => {
                     const sym = p.currency === 'USD' ? '$' : '₹';
                     const amt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
+                    const isConfirmed = p.status === 'confirmed' && Boolean(p.receiptToken);
                     const statusClass = p.status === 'confirmed' ? 'status-confirmed' : p.status === 'pending' ? 'status-pending' : 'status-declined';
-                    const statusLabel = p.status === 'confirmed' ? 'Confirmed · Official Invoice Paid' : p.status === 'pending' ? 'Pending Meet WhatsApp Confirmation' : 'Declined';
-                    const invUrl = `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+                    const statusLabel = p.status === 'confirmed' ? 'Confirmed · Official Invoice Ready' : p.status === 'pending' ? 'Pending Meet Confirmation' : 'Declined';
+                    const invUrl = isConfirmed ? `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}` : '';
                     return `
                         <div class="booking-record">
                             <div class="booking-record-top">
@@ -6200,8 +6202,13 @@
                                 </div>
                             </div>
                             <div class="booking-record-actions">
-                                <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('${escapeHtml(invUrl)}', '${escapeHtml(p.invoiceNumber)}')">View Invoice Here</button>
-                                <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>
+                                ${isConfirmed
+                                    ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('${escapeHtml(invUrl)}', '${escapeHtml(p.invoiceNumber)}')">View Invoice Here</button>
+                                       <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>`
+                                    : p.status === 'pending'
+                                        ? `<span style="font-size:12.5px;color:var(--text-muted);">Invoice locked (Pending) — unlocks once Meet confirms your payment.</span>`
+                                        : `<span style="font-size:12.5px;color:var(--error);">Payment declined — please contact Meet on WhatsApp.</span>`
+                                }
                             </div>
                         </div>
                     `;
@@ -7824,10 +7831,15 @@
                                         </td>
                                         <td><span class="db-badge ${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></td>
                                         <td>
-                                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                                <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}', '${escapeHtml(p.invoiceNumber)}')">View Here</button>
-                                                <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗</a>
-                                            </div>
+                                            ${p.status === 'confirmed'
+                                                ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                       <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}', '${escapeHtml(p.invoiceNumber)}')">View Here</button>
+                                                       <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗</a>
+                                                   </div>`
+                                                : p.status === 'pending'
+                                                    ? `<span style="font-size:12px;color:var(--text-muted);">Pending — unlocks on Confirm</span>`
+                                                    : `<span style="font-size:12px;color:var(--text-muted);">Declined · Locked</span>`
+                                            }
                                         </td>
                                         <td>
                                             <div style="display:flex;gap:6px;flex-wrap:wrap;" data-db-pay-id="${p.id}"></div>
@@ -8390,6 +8402,8 @@
 
             function startStatusPolling(invoiceNumber, receiptToken) {
                 if (pollTimer) clearInterval(pollTimer);
+                const localInvoicePath = `/invoice/${encodeURIComponent(invoiceNumber)}?t=${encodeURIComponent(receiptToken)}`;
+                const viewHereBtn = document.getElementById('payViewInvoiceHereBtn');
                 pollTimer = setInterval(async () => {
                     try {
                         const res = await fetch(`/api/payments/status/${encodeURIComponent(invoiceNumber)}?t=${encodeURIComponent(receiptToken)}`);
@@ -8401,23 +8415,37 @@
                         if (data.status === 'confirmed') {
                             clearInterval(pollTimer);
                             pollTimer = null;
+                            lastInvoiceConfirmed = true;
+                            lastInvoiceUrl = localInvoicePath;
+                            lastInvoiceNumber = invoiceNumber;
                             if (badge) {
                                 badge.className = 'db-badge confirmed';
-                                badge.textContent = 'PAID & CONFIRMED · INVOICE ISSUED';
+                                badge.textContent = 'PAID & CONFIRMED · INVOICE UNLOCKED';
                             }
                             if (heading) heading.textContent = `Official Invoice Issued (${invoiceNumber})`;
-                            if (sub) sub.textContent = 'Meet has verified your payment! Your official printable tax/service invoice is now live.';
-                            showToast(`Payment confirmed! Invoice ${invoiceNumber} is ready.`);
+                            if (sub) sub.textContent = 'Meet has verified and confirmed your payment! Your official printable invoice is now unlocked and ready.';
+                            if (viewHereBtn) viewHereBtn.style.display = 'inline-flex';
+                            if (invoiceLinkEl) {
+                                invoiceLinkEl.href = localInvoicePath;
+                                invoiceLinkEl.style.display = 'inline-flex';
+                            }
+                            showToast(`Payment confirmed! Invoice ${invoiceNumber} is now unlocked.`);
+                            window.openInvoiceViewer(localInvoicePath, invoiceNumber);
                             if (currentProfile) loadUserPaymentsPortal();
+                            window.refreshDbPortalIfOpen?.();
                         } else if (data.status === 'declined') {
                             clearInterval(pollTimer);
                             pollTimer = null;
+                            lastInvoiceConfirmed = false;
+                            if (viewHereBtn) viewHereBtn.style.display = 'none';
+                            if (invoiceLinkEl) invoiceLinkEl.style.display = 'none';
                             if (badge) {
                                 badge.className = 'db-badge declined';
                                 badge.textContent = 'DECLINED · CONTACT MEET';
                             }
                             if (heading) heading.textContent = `Verification Declined (${invoiceNumber})`;
                             if (sub) sub.textContent = 'Meet could not match this reference ID. Please reply on WhatsApp or resubmit with the correct UTR.';
+                            if (currentProfile) loadUserPaymentsPortal();
                         }
                     } catch {}
                 }, 4000);
@@ -8463,8 +8491,9 @@
                     const sym = p.currency === 'USD' ? '$' : '₹';
                     const formattedAmt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
                     lastWhatsappText = data.whatsappMessage || '';
+                    lastInvoiceConfirmed = p.status === 'confirmed';
                     const localInvoicePath = `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
-                    lastInvoiceUrl = data.invoiceUrl || localInvoicePath;
+                    lastInvoiceUrl = localInvoicePath;
                     lastInvoiceNumber = p.invoiceNumber;
 
                     document.getElementById('payResultInv').textContent = p.invoiceNumber;
@@ -8472,10 +8501,19 @@
                     document.getElementById('payResultUtr').textContent = `${p.paymentMethod} Ref: ${p.transactionRef}${p.websiteUrl ? ' · ' + p.websiteUrl : ''}`;
 
                     const badge = document.getElementById('payResultStatusBadge');
+                    const heading = document.getElementById('paySuccessHeading');
+                    const sub = document.getElementById('paySuccessSubtext');
+                    const viewHereBtn = document.getElementById('payViewInvoiceHereBtn');
                     badge.className = 'db-badge pending';
                     badge.textContent = 'Pending Meet Confirmation';
+                    if (heading) heading.textContent = "Payment Submitted · Pending Meet's Confirmation";
+                    if (sub) sub.innerHTML = 'Send the pre-filled verification message to Meet on WhatsApp now. Your official invoice is locked as <strong>Pending</strong> and will unlock automatically the moment Meet confirms your payment.';
 
-                    if (invoiceLinkEl) invoiceLinkEl.href = lastInvoiceUrl;
+                    if (viewHereBtn) viewHereBtn.style.display = 'none';
+                    if (invoiceLinkEl) {
+                        invoiceLinkEl.href = '#';
+                        invoiceLinkEl.style.display = 'none';
+                    }
 
                     if (data.whatsappUrl) {
                         waLinkEl.href = data.whatsappUrl;
@@ -8488,8 +8526,7 @@
 
                     form.style.display = 'none';
                     successPanel.classList.add('show');
-                    showToast(`Invoice ${p.invoiceNumber} created! Opening bill on website...`);
-                    window.openInvoiceViewer(localInvoicePath, p.invoiceNumber);
+                    showToast(`Payment submitted (${p.invoiceNumber}) — Pending Meet's confirmation.`);
                     startStatusPolling(p.invoiceNumber, p.receiptToken);
                     if (currentProfile) loadUserPaymentsPortal();
                     window.refreshDbPortalIfOpen?.();
@@ -8516,6 +8553,7 @@
             const invCloseBtn = document.getElementById('invViewerClose');
             let lastInvoiceUrl = '';
             let lastInvoiceNumber = '';
+            let lastInvoiceConfirmed = false;
 
             window.openInvoiceViewer = (url, invNum) => {
                 if (!invModal || !invFrame || !url) return;
@@ -8528,7 +8566,7 @@
             };
 
             document.getElementById('payViewInvoiceHereBtn')?.addEventListener('click', () => {
-                if (lastInvoiceUrl) {
+                if (lastInvoiceConfirmed && lastInvoiceUrl) {
                     window.openInvoiceViewer(lastInvoiceUrl, lastInvoiceNumber);
                 }
             });
@@ -8561,14 +8599,16 @@
             // Self-Service Invoice Lookup Form
             const lookupForm = document.getElementById('invoiceLookupForm');
             const lookupErr = document.getElementById('invoiceLookupError');
+            const lookupStatus = document.getElementById('invoiceLookupStatus');
             const lookupBtn = document.getElementById('lookupInvBtn');
             lookupForm?.addEventListener('submit', async e => {
                 e.preventDefault();
                 if (lookupErr) { lookupErr.style.display = 'none'; lookupErr.textContent = ''; }
+                if (lookupStatus) { lookupStatus.style.display = 'none'; lookupStatus.innerHTML = ''; }
                 const invoiceNumber = String(document.getElementById('lookupInvNum')?.value || '').trim().toUpperCase();
                 const email = String(document.getElementById('lookupInvEmail')?.value || '').trim();
                 lookupBtn.disabled = true;
-                lookupBtn.textContent = 'Finding...';
+                lookupBtn.textContent = 'Checking...';
                 try {
                     const res = await fetch('/api/payments/lookup', {
                         method: 'POST',
@@ -8577,9 +8617,43 @@
                     });
                     const data = await safeReadJson(res);
                     if (!res.ok) throw new Error(data.error || `Invoice lookup failed (HTTP ${res.status})`);
-                    const localPath = `/invoice/${encodeURIComponent(data.invoiceNumber)}?t=${encodeURIComponent(data.receiptToken)}`;
-                    window.openInvoiceViewer(localPath, data.invoiceNumber);
-                    showToast(`Opened Invoice ${data.invoiceNumber}`);
+                    if (data.status === 'confirmed' && data.receiptToken) {
+                        const localPath = `/invoice/${encodeURIComponent(data.invoiceNumber)}?t=${encodeURIComponent(data.receiptToken)}`;
+                        window.openInvoiceViewer(localPath, data.invoiceNumber);
+                        showToast(`Opened Official Invoice ${data.invoiceNumber}`);
+                    } else if (data.status === 'pending') {
+                        const sym = data.currency === 'USD' ? '$' : '₹';
+                        const amt = `${sym}${Number(data.amount).toLocaleString('en-IN')}`;
+                        if (lookupStatus) {
+                            lookupStatus.style.borderColor = 'rgba(242,183,5,0.45)';
+                            lookupStatus.style.background = 'rgba(242,183,5,0.08)';
+                            lookupStatus.innerHTML = `
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                                    <strong style="font-family:var(--font-mono);font-size:13px;">${escapeHtml(data.invoiceNumber)}</strong>
+                                    <span class="db-badge pending">Pending Meet Confirmation</span>
+                                </div>
+                                <div style="color:var(--text);"><strong>${escapeHtml(data.projectTitle)}</strong> · ${escapeHtml(amt)} (${escapeHtml(data.paymentMethod || '')}${data.transactionRef ? ' · Ref: ' + escapeHtml(data.transactionRef) : ''})</div>
+                                ${data.websiteUrl && /^https?:\/\//i.test(data.websiteUrl) ? `<div style="font-size:12px;margin-top:3px;"><a href="${escapeHtml(data.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;word-break:break-all;">${escapeHtml(data.websiteUrl)} ↗</a></div>` : ''}
+                                <p style="color:var(--text-secondary);margin-top:6px;">Your payment is currently <strong>Pending</strong>. The official invoice will open right here once Meet confirms your payment.</p>
+                            `;
+                            lookupStatus.style.display = 'block';
+                        }
+                        showToast(`Invoice ${data.invoiceNumber} is Pending Meet confirmation.`);
+                    } else {
+                        if (lookupStatus) {
+                            lookupStatus.style.borderColor = 'rgba(239,68,68,0.45)';
+                            lookupStatus.style.background = 'rgba(239,68,68,0.08)';
+                            lookupStatus.innerHTML = `
+                                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                                    <strong style="font-family:var(--font-mono);font-size:13px;">${escapeHtml(data.invoiceNumber)}</strong>
+                                    <span class="db-badge declined">Declined</span>
+                                </div>
+                                <p style="color:var(--text-secondary);">This payment could not be verified.${data.adminNote ? ' Note: ' + escapeHtml(data.adminNote) : ' Please contact Meet on WhatsApp for assistance.'}</p>
+                            `;
+                            lookupStatus.style.display = 'block';
+                        }
+                        showToast(`Payment ${data.invoiceNumber} was declined.`);
+                    }
                 } catch (err) {
                     const msg = err?.message || 'Unable to find that invoice.';
                     if (lookupErr) { lookupErr.textContent = msg; lookupErr.style.display = 'block'; }
@@ -8598,6 +8672,12 @@
 
             resetBtn?.addEventListener('click', () => {
                 if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+                lastInvoiceUrl = '';
+                lastInvoiceNumber = '';
+                lastInvoiceConfirmed = false;
+                const viewHereBtn = document.getElementById('payViewInvoiceHereBtn');
+                if (viewHereBtn) viewHereBtn.style.display = 'none';
+                if (invoiceLinkEl) { invoiceLinkEl.href = '#'; invoiceLinkEl.style.display = 'none'; }
                 successPanel.classList.remove('show');
                 form.reset();
                 form.style.display = 'grid';
