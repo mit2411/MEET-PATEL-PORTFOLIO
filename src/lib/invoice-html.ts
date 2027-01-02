@@ -246,7 +246,7 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${isDeclined ? 'Payment Declined' : 'Pending Confirmation'} — ${escHtml(payment.invoiceNumber)} | Meet Patel Studio</title>
+  <title>${isDeclined ? 'Payment Declined' : 'Pending Confirmation'} — ${escHtml(payment.invoiceNumber)} | Meet Patel</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -381,7 +381,7 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
       <div class="brand">
         <div class="mono-mark">MP</div>
         <div>
-          <div class="brand-name">Meet Patel Studio</div>
+          <div class="brand-name">Meet Patel</div>
           <div class="brand-sub">Payment Verification Status</div>
         </div>
       </div>
@@ -440,7 +440,7 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Invoice ${escHtml(payment.invoiceNumber)} | Meet Patel Studio</title>
+  <title>Invoice ${escHtml(payment.invoiceNumber)} | Meet Patel</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -708,7 +708,7 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
       <div class="brand-row">
         <div class="monogram">MP</div>
         <div>
-          <div class="brand-name">Meet Patel Studio</div>
+          <div class="brand-name">Meet Patel</div>
           <div class="brand-sub">Full-Stack Web Engineering · Applied AI · Cybersecurity</div>
           <div class="brand-sub">Ahmedabad, Gujarat, India · mitpatel24112007@gmail.com</div>
         </div>
@@ -794,7 +794,7 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
         </div>
         <div class="sig-block">
           <div class="sig-name">Meet Patel</div>
-          <div class="sig-title">FOUNDER · MEET PATEL STUDIO</div>
+          <div class="sig-title">MEET PATEL</div>
         </div>
       </footer>
     </div>
