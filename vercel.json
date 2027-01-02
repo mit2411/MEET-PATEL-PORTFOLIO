@@ -8,11 +8,15 @@
       "destination": "/api/index"
     },
     {
+      "source": "/api",
+      "destination": "/api/index"
+    },
+    {
       "source": "/invoice/(.*)",
       "destination": "/api/index"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!api(?:/|$)|invoice(?:/|$)).*)",
       "destination": "/index.html"
     }
   ]

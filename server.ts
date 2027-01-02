@@ -87,6 +87,16 @@ const HOST = '0.0.0.0';
 app.use(express.json({ limit: '128kb' }));
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
 
+app.use('/api', (req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization,X-DB-Portal-Token');
+    res.sendStatus(204);
+    return;
+  }
+  next();
+});
+
 // Health diagnostics endpoint (non-sensitive configuration check for AI Studio & Vercel)
 app.get('/api/health', async (_req, res) => {
   const dbConfigured = isDatabaseConfigured();

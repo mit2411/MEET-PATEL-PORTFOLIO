@@ -5957,11 +5957,20 @@
         async function safeReadJson(res) {
             const rawText = await res.text();
             if (!rawText) {
-                return res.ok ? {} : { error: `Server returned HTTP ${res.status}. Please check server and database setup.` };
+                if (!res.ok) {
+                    if (res.status === 405) {
+                        return { error: 'Server returned HTTP 405 (Method Not Allowed). Please push the latest code (including vercel.json) to GitHub and redeploy on Vercel so /api requests reach the backend.' };
+                    }
+                    return { error: `Server returned HTTP ${res.status}. Please check server and database setup.` };
+                }
+                return {};
             }
             try {
                 return JSON.parse(rawText);
             } catch {
+                if (res.status === 405) {
+                    return { error: 'Server returned HTTP 405 (Method Not Allowed). Please push the latest code (including vercel.json) to GitHub and redeploy on Vercel so /api requests reach the backend.' };
+                }
                 return { error: `Server returned HTTP ${res.status}. Please check database connection or try again.` };
             }
         }
