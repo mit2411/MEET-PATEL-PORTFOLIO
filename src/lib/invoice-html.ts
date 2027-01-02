@@ -5,6 +5,7 @@ export interface PaymentInvoiceView {
   clientEmail: string;
   clientPhone: string;
   projectTitle: string;
+  websiteUrl?: string;
   packageName: string;
   currency: string;
   amount: number;
@@ -17,6 +18,20 @@ export interface PaymentInvoiceView {
   adminNote: string;
   confirmedAt: Date | string | null;
   createdAt: Date | string;
+}
+
+export function sanitizeHttpUrl(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return '';
+    return parsed.href.slice(0, 300);
+  } catch {
+    return '';
+  }
 }
 
 export function escHtml(str: unknown): string {
@@ -163,6 +178,7 @@ const safeJson = (val: unknown): string =>
       <div class="row"><span>Client Email</span><strong>${escHtml(payment.clientEmail)}</strong></div>
       ${payment.clientPhone ? `<div class="row"><span>Client WhatsApp</span><strong>${escHtml(payment.clientPhone)}</strong></div>` : ''}
       <div class="row"><span>Website / Project</span><strong>${escHtml(payment.projectTitle)}</strong></div>
+      ${sanitizeHttpUrl(payment.websiteUrl) ? `<div class="row"><span>Website Link</span><strong><a href="${escHtml(sanitizeHttpUrl(payment.websiteUrl))}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;word-break:break-all;">${escHtml(sanitizeHttpUrl(payment.websiteUrl))} ↗</a></strong></div>` : ''}
       <div class="row"><span>Package</span><strong>${escHtml(payment.packageName)}</strong></div>
       <div class="row"><span>Submitted (IST)</span><strong>${escHtml(createdStr)}</strong></div>
       ${confirmedStr ? `<div class="row"><span>Confirmed At</span><strong>${escHtml(confirmedStr)}</strong></div>` : ''}
@@ -195,17 +211,28 @@ const safeJson = (val: unknown): string =>
 
 export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
   const formattedAmt = formatCurrencyAmount(payment.amount, payment.currency);
+  const safeSiteUrl = sanitizeHttpUrl(payment.websiteUrl);
   const issueDate = new Date(payment.confirmedAt || payment.createdAt).toLocaleDateString('en-IN', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
     timeZone: 'Asia/Kolkata',
   });
+  const createdTime = new Date(payment.createdAt).toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Kolkata',
+  });
   const isConfirmed = payment.status === 'confirmed';
   const isDeclined = payment.status === 'declined';
   const statusBadge = isConfirmed ? 'PAID & CONFIRMED' : isDeclined ? 'DECLINED' : 'PENDING VERIFICATION';
-  const statusColor = isConfirmed ? '#15803d' : isDeclined ? '#dc2626' : '#b45309';
-  const statusBg = isConfirmed ? '#dcfce7' : isDeclined ? '#fee2e2' : '#fef3c7';
+  const statusColor = isConfirmed ? '#15803d' : isDeclined ? '#b91c1c' : '#a16207';
+  const statusBg = isConfirmed ? '#dcfce7' : isDeclined ? '#fee2e2' : '#fef9c3';
+  const statusBorder = isConfirmed ? '#86efac' : isDeclined ? '#fca5a5' : '#fde047';
+  const displayAmt = formattedAmt;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -215,118 +242,379 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
   <title>Invoice ${escHtml(payment.invoiceNumber)} | Meet Patel Studio</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f3f2ee; color: #111114; padding: 24px 14px 48px; }
-    .toolbar { width: min(820px, 100%); margin: 0 auto 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; text-decoration: none; }
-    .btn-dark { background: #111114; color: #ffffff; }
-    .btn-light { background: #ffffff; color: #111114; border: 1px solid #d4d4d8; }
-    .sheet { width: min(820px, 100%); margin: 0 auto; background: #ffffff; border: 1px solid #e4e4e7; border-radius: 14px; padding: 40px; box-shadow: 0 18px 45px rgba(17,17,20,0.08); }
-    .head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; padding-bottom: 24px; border-bottom: 2px solid #f2b705; }
-    .brand { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
-    .brand-sub { font-size: 13px; color: #52525b; margin-top: 4px; }
-    .inv-meta { text-align: right; }
-    .inv-num { font-family: ui-monospace, monospace; font-size: 20px; font-weight: 700; }
-    .status-tag { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: ${statusColor}; background: ${statusBg}; }
-    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 28px 0; }
-    .label { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #71717a; margin-bottom: 6px; }
-    .val { font-size: 14px; line-height: 1.6; color: #27272a; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-    th { text-align: left; font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #71717a; padding: 12px; border-bottom: 1px solid #e4e4e7; background: #fafafa; }
-    td { padding: 16px 12px; border-bottom: 1px solid #e4e4e7; font-size: 14px; vertical-align: top; }
-    .num { text-align: right; font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; font-weight: 600; }
-    .total-box { margin-top: 20px; display: flex; justify-content: flex-end; }
-    .total-inner { width: min(320px, 100%); border: 1px solid #e4e4e7; border-radius: 10px; padding: 16px; background: #fafafa; }
-    .total-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #52525b; }
-    .total-row.grand { margin-top: 10px; padding-top: 10px; border-top: 1px solid #d4d4d8; font-size: 18px; font-weight: 800; color: #111114; margin-bottom: 0; }
-    .foot { margin-top: 36px; padding-top: 20px; border-top: 1px solid #e4e4e7; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; color: #71717a; }
-    @media (max-width: 640px) {
-      .sheet { padding: 22px 18px; }
-      .cols { grid-template-columns: 1fr; gap: 16px; }
-      .inv-meta { text-align: left; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #efede8;
+      color: #0f1115;
+      padding: 20px 12px 44px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .toolbar {
+      width: min(840px, 100%);
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 140ms ease, background 140ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-dark { background: #0f1115; color: #f8fafc; }
+    .btn-dark:hover { background: #232730; }
+    .btn-gold { background: #f2b705; color: #0f1115; font-weight: 700; }
+    .btn-light { background: #ffffff; color: #0f1115; border-color: #d4d4d8; }
+    .sheet {
+      width: min(840px, 100%);
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 22px 54px rgba(15, 17, 21, 0.1);
+    }
+    .masthead {
+      background: #0b0c10;
+      color: #f4f4f5;
+      padding: 30px 38px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 20px;
+      border-bottom: 4px solid #f2b705;
+    }
+    .brand-row { display: flex; align-items: center; gap: 14px; }
+    .monogram {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f2b705, #d49700);
+      color: #0b0c10;
+      font-weight: 900;
+      font-size: 19px;
+      letter-spacing: -0.04em;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; color: #ffffff; }
+    .brand-sub { font-size: 12.5px; color: #a1a1aa; margin-top: 3px; line-height: 1.45; }
+    .inv-head-right { text-align: right; }
+    .inv-kicker { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #f2b705; }
+    .inv-num { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 22px; font-weight: 800; color: #ffffff; margin-top: 4px; }
+    .inv-date { font-size: 12px; color: #a1a1aa; margin-top: 4px; }
+    .body { padding: 32px 38px 36px; }
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: ${statusBg};
+      border: 1px solid ${statusBorder};
+      margin-bottom: 26px;
+    }
+    .status-pill {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: ${statusColor};
+    }
+    .status-meta { font-size: 12.5px; color: #3f3f46; }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    .meta-card {
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+    }
+    .meta-label {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #71717a;
+      margin-bottom: 8px;
+    }
+    .meta-primary { font-size: 15px; font-weight: 700; color: #0f1115; margin-bottom: 4px; }
+    .meta-line { font-size: 13px; color: #3f3f46; line-height: 1.55; word-break: break-word; }
+    .site-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      margin-bottom: 22px;
+      font-size: 13px;
+    }
+    .site-banner a {
+      color: #1d4ed8;
+      font-weight: 600;
+      text-decoration: none;
+      word-break: break-all;
+    }
+    .site-banner a:hover { text-decoration: underline; }
+    table { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    thead th {
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #52525b;
+      padding: 12px 14px;
+      background: #f4f4f5;
+      border-top: 1px solid #e4e4e7;
+      border-bottom: 1px solid #d4d4d8;
+    }
+    tbody td {
+      padding: 18px 14px;
+      border-bottom: 1px solid #e4e4e7;
+      font-size: 14px;
+      vertical-align: top;
+      color: #18181b;
+    }
+    .num {
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .summary-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    .terms-box {
+      font-size: 12px;
+      color: #52525b;
+      line-height: 1.6;
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: #fafafa;
+      border: 1px solid #e4e4e7;
+    }
+    .terms-box strong { color: #18181b; display: block; margin-bottom: 4px; font-size: 12px; }
+    .totals-card {
+      border: 1px solid #d4d4d8;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .t-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 16px;
+      font-size: 13px;
+      color: #52525b;
+      border-bottom: 1px solid #f4f4f5;
+    }
+    .t-grand {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 16px;
+      background: #0b0c10;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .t-grand .amt {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      color: #f2b705;
+      font-size: 19px;
+    }
+    .signature-foot {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e4e4e7;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: #71717a;
+    }
+    .sig-block { text-align: right; }
+    .sig-name {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-size: 20px;
+      color: #0f1115;
+      margin-bottom: 2px;
+    }
+    .sig-title { font-size: 11px; color: #71717a; font-family: ui-monospace, SFMono-Regular, monospace; }
+    @media (max-width: 680px) {
+      .masthead, .body { padding: 22px 18px; }
+      .inv-head-right, .sig-block { text-align: left; }
+      .meta-grid, .summary-row { grid-template-columns: 1fr; }
     }
     @media print {
       body { background: #ffffff; padding: 0; }
       .toolbar { display: none; }
-      .sheet { border: none; box-shadow: none; padding: 12px; width: 100%; }
+      .sheet { border: none; box-shadow: none; border-radius: 0; width: 100%; }
+      .masthead { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .status-strip, thead th, .t-grand { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
   </style>
 </head>
 <body>
   <div class="toolbar">
     <a href="/" class="btn btn-light">← Back to Portfolio</a>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
       ${!isConfirmed && !isDeclined ? `<button type="button" class="btn btn-light" onclick="location.reload()">Refresh Status</button>` : ''}
-      <button type="button" class="btn btn-dark" onclick="window.print()">Download / Print PDF Invoice</button>
+      <button type="button" class="btn btn-light" id="copyInvUrlBtn">Copy Link</button>
+      <button type="button" class="btn btn-gold" onclick="window.print()">Download / Print PDF</button>
     </div>
   </div>
 
   <article class="sheet">
-    <header class="head">
-      <div>
-        <div class="brand">Meet Patel</div>
-        <div class="brand-sub">Full-Stack Web Development, AI &amp; Cybersecurity Studio</div>
-        <div class="brand-sub">Ahmedabad, Gujarat, India · mitpatel24112007@gmail.com</div>
+    <header class="masthead">
+      <div class="brand-row">
+        <div class="monogram">MP</div>
+        <div>
+          <div class="brand-name">Meet Patel Studio</div>
+          <div class="brand-sub">Full-Stack Web Engineering · Applied AI · Cybersecurity</div>
+          <div class="brand-sub">Ahmedabad, Gujarat, India · mitpatel24112007@gmail.com</div>
+        </div>
       </div>
-      <div class="inv-meta">
+      <div class="inv-head-right">
+        <div class="inv-kicker">${isConfirmed ? 'Official Tax / Service Receipt' : 'Proforma Payment Bill'}</div>
         <div class="inv-num">${escHtml(payment.invoiceNumber)}</div>
-        <div class="brand-sub">Date: ${escHtml(issueDate)} (IST)</div>
-        <div class="status-tag" id="invStatusTag">${statusBadge}</div>
+        <div class="inv-date">Issued: ${escHtml(issueDate)} (IST)</div>
       </div>
     </header>
 
-    <section class="cols">
-      <div>
-        <div class="label">Billed To</div>
-        <div class="val">
-          <strong>${escHtml(payment.clientName)}</strong><br />
-          ${escHtml(payment.clientEmail)}<br />
-          ${payment.clientPhone ? escHtml(payment.clientPhone) : ''}
+    <div class="body">
+      <div class="status-strip">
+        <div class="status-pill" id="invStatusTag">● ${statusBadge}</div>
+        <div class="status-meta">Logged: ${escHtml(createdTime)} IST · Ref: <strong>${escHtml(payment.transactionRef)}</strong></div>
+      </div>
+
+      <section class="meta-grid">
+        <div class="meta-card">
+          <div class="meta-label">Billed To</div>
+          <div class="meta-primary">${escHtml(payment.clientName)}</div>
+          <div class="meta-line">${escHtml(payment.clientEmail)}</div>
+          ${payment.clientPhone ? `<div class="meta-line">WhatsApp: ${escHtml(payment.clientPhone)}</div>` : ''}
+        </div>
+        <div class="meta-card">
+          <div class="meta-label">Payment Details</div>
+          <div class="meta-primary">${escHtml(payment.paymentMethod)} (${escHtml(payment.currency)})</div>
+          <div class="meta-line">UTR / Txn ID: <strong style="font-family:ui-monospace,monospace;">${escHtml(payment.transactionRef)}</strong></div>
+          ${payment.adminNote ? `<div class="meta-line">Remark: ${escHtml(payment.adminNote)}</div>` : `<div class="meta-line">Payee: ${payment.paymentMethod === 'PayPal' ? 'MEETKUMAR PRAMODKUMAR PATEL' : 'Patel Meet (mitpatel24112007@okhdfcbank)'}</div>`}
+        </div>
+      </section>
+
+      ${
+        safeSiteUrl
+          ? `<div class="site-banner">
+              <div><span style="color:#64748b;font-weight:600;margin-right:6px;">Billed Website / Domain:</span><a href="${escHtml(safeSiteUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(safeSiteUrl)} ↗</a></div>
+              <span style="font-family:ui-monospace,monospace;font-size:11px;color:#475569;">LINKED TO INVOICE</span>
+            </div>`
+          : ''
+      }
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:52%;">Project / Deliverable</th>
+            <th style="width:26%;">Service Track</th>
+            <th class="num" style="width:22%;">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>${escHtml(payment.projectTitle)}</strong>
+              ${safeSiteUrl ? `<div style="font-size:12px;color:#1d4ed8;margin-top:4px;">${escHtml(safeSiteUrl)}</div>` : ''}
+              ${payment.notes ? `<div style="font-size:12.5px;color:#52525b;margin-top:6px;line-height:1.45;">${escHtml(payment.notes)}</div>` : ''}
+            </td>
+            <td>${escHtml(payment.packageName)}</td>
+            <td class="num">${escHtml(displayAmt)}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="summary-row">
+        <div class="terms-box">
+          <strong>Verification &amp; Terms</strong>
+          This electronically issued invoice records the website development payment linked above. Once confirmed by Meet Patel, the status updates immediately to <em>PAID &amp; CONFIRMED</em> and stays accessible online at any time using your invoice number and email.
+        </div>
+        <div class="totals-card">
+          <div class="t-line"><span>Subtotal</span><span class="num">${escHtml(displayAmt)}</span></div>
+          <div class="t-line"><span>Additional Fees</span><span class="num">${payment.currency === 'USD' ? '$0' : '₹0'}</span></div>
+          <div class="t-line"><span>Verification</span><span>${isConfirmed ? 'Verified' : isDeclined ? 'Declined' : 'Pending'}</span></div>
+          <div class="t-grand">
+            <span>Total ${isConfirmed ? 'Paid' : 'Amount'}</span>
+            <span class="amt">${escHtml(displayAmt)}</span>
+          </div>
         </div>
       </div>
-      <div>
-        <div class="label">Payment Verification</div>
-        <div class="val">
-          Method: <strong>${escHtml(payment.paymentMethod)}</strong><br />
-          Ref / UTR ID: <strong style="font-family:ui-monospace,monospace;">${escHtml(payment.transactionRef)}</strong><br />
-          ${payment.adminNote ? `Note: ${escHtml(payment.adminNote)}` : ''}
+
+      <footer class="signature-foot">
+        <div>
+          <div style="font-weight:600;color:#18181b;">Electronically Verified Receipt</div>
+          <div style="margin-top:2px;">Invoice ID: ${escHtml(payment.invoiceNumber)} · Valid without physical signature</div>
         </div>
-      </div>
-    </section>
-
-    <table>
-      <thead>
-        <tr>
-          <th>Description</th>
-          <th>Package Track</th>
-          <th class="num">Amount</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>
-            <strong>${escHtml(payment.projectTitle)}</strong>
-            ${payment.notes ? `<div style="font-size:12px;color:#52525b;margin-top:4px;">${escHtml(payment.notes)}</div>` : ''}
-          </td>
-          <td>${escHtml(payment.packageName)}</td>
-          <td class="num">${escHtml(formatCurrencyAmount(payment.amount, payment.currency))}</td>
-        </tr>
-      </tbody>
-    </table>
-
-    <div class="total-box">
-      <div class="total-inner">
-        <div class="total-row"><span>Subtotal</span><span class="num">${escHtml(formatCurrencyAmount(payment.amount, payment.currency))}</span></div>
-        <div class="total-row"><span>Payment Status</span><span>${isConfirmed ? 'Cleared' : isDeclined ? 'Declined' : 'Awaiting Confirmation'}</span></div>
-        <div class="total-row grand"><span>Total ${isConfirmed ? 'Paid' : 'Due'}</span><span class="num">${escHtml(formatCurrencyAmount(payment.amount, payment.currency))}</span></div>
-      </div>
+        <div class="sig-block">
+          <div class="sig-name">Meet Patel</div>
+          <div class="sig-title">FOUNDER · MEET PATEL STUDIO</div>
+        </div>
+      </footer>
     </div>
-
-    <footer class="foot">
-      <div>Issued electronically by Meet Patel · No physical signature required.</div>
-      <div>Verification Code: ${escHtml(payment.invoiceNumber)}</div>
-    </footer>
   </article>
 
+  <script>
+    (function() {
+      var btn = document.getElementById('copyInvUrlBtn');
+      if (btn) {
+        btn.addEventListener('click', function() {
+          var url = window.location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function() {
+              btn.textContent = 'Link Copied!';
+              setTimeout(function() { btn.textContent = 'Copy Link'; }, 1800);
+            }).catch(function() {});
+          }
+        });
+      }
+    })();
+  </script>
   ${
     !isConfirmed && !isDeclined
       ? `<script>

@@ -2798,6 +2798,9 @@
             body {
                 padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
             }
+            #invoiceLookupForm {
+                grid-template-columns: 1fr !important;
+            }
             .bottom-ai-fab {
                 display: none;
             }
@@ -3859,6 +3862,11 @@
                                 </div>
                             </div>
 
+                            <div>
+                                <label class="field-label" for="payWebsiteUrl">Website URL / Live Domain Link (Appears on Bill)</label>
+                                <input class="field-input" id="payWebsiteUrl" name="websiteUrl" type="text" inputmode="url" placeholder="https://yourwebsite.com (Optional — e.g. client site or Vercel link)" maxlength="280" />
+                            </div>
+
                             <div class="form-row-2">
                                 <div>
                                     <label class="field-label" for="payPackage">Selected Website Service</label>
@@ -3928,12 +3936,36 @@
 
                             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
                                 <a id="paySendWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Send to Meet on WhatsApp ↗</a>
-                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Official Invoice ↗</a>
+                                <button type="button" class="btn btn-secondary btn-sm" id="payViewInvoiceHereBtn">View Invoice Here</button>
+                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>
                                 <button type="button" class="btn btn-secondary btn-sm" id="payCopyWaBtn">Copy WhatsApp Message</button>
                                 <button type="button" class="btn btn-ghost btn-sm" id="payResetBtn">New Payment</button>
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <!-- Self-Service On-Website Invoice Lookup -->
+                <div style="margin-top:28px;padding:22px 24px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);">
+                    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+                        <div>
+                            <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">Instant Client Invoice Lookup</div>
+                            <h3 style="font-size:18px;font-weight:700;margin-top:4px;">Already paid? View &amp; download your bill right here.</h3>
+                            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px;">Enter your Invoice Number and billing email to open your professional invoice directly on this website.</p>
+                        </div>
+                    </div>
+                    <form id="invoiceLookupForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-top:16px;align-items:end;">
+                        <div>
+                            <label class="field-label" for="lookupInvNum">Invoice Number</label>
+                            <input class="field-input tabular" id="lookupInvNum" type="text" placeholder="INV-2027-123456" autocomplete="off" required />
+                        </div>
+                        <div>
+                            <label class="field-label" for="lookupInvEmail">Billing Email</label>
+                            <input class="field-input" id="lookupInvEmail" type="email" placeholder="you@example.com" required />
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="lookupInvBtn" style="min-height:46px;white-space:nowrap;">Find My Invoice</button>
+                    </form>
+                    <div id="invoiceLookupError" role="alert" style="display:none;margin-top:10px;font-size:13px;color:var(--error);"></div>
                 </div>
             </div>
         </section>
@@ -4307,6 +4339,28 @@
                         </form>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ON-WEBSITE OFFICIAL INVOICE VIEWER MODAL ===== -->
+    <div class="modal-backdrop" id="invoiceViewerModal" role="dialog" aria-modal="true" aria-labelledby="invViewerTitle">
+        <div class="modal-dialog modal-wide" style="max-width:940px;">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
+            <div class="modal-head">
+                <div>
+                    <div class="tabular" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);" id="invViewerKicker">Official Electronic Invoice</div>
+                    <h3 id="invViewerTitle" style="font-size:19px;font-weight:800;margin-top:2px;">Invoice Preview</h3>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" id="invViewerCopyBtn">Copy Link</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="invViewerPrintBtn">Download / Print PDF</button>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="invViewerFullLink">Full Page ↗</a>
+                    <button type="button" class="modal-close" id="invViewerClose" aria-label="Close Invoice">✕</button>
+                </div>
+            </div>
+            <div class="modal-content" style="padding:12px;">
+                <iframe id="invViewerFrame" title="Official Invoice" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:12px;background:#efede8;"></iframe>
             </div>
         </div>
     </div>
@@ -6135,6 +6189,7 @@
                             <div class="booking-record-top">
                                 <div>
                                     <strong style="font-size:16px;">${escapeHtml(p.projectTitle)} · ${escapeHtml(p.packageName)}</strong>
+                                    ${p.websiteUrl && /^https?:\/\//i.test(p.websiteUrl) ? `<div style="font-size:12px;margin-top:2px;"><a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;word-break:break-all;">${escapeHtml(p.websiteUrl)} ↗</a></div>` : ''}
                                     <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
                                         ${escapeHtml(p.invoiceNumber)} · ${escapeHtml(p.paymentMethod)} · Ref: ${escapeHtml(p.transactionRef)}
                                     </div>
@@ -6145,7 +6200,8 @@
                                 </div>
                             </div>
                             <div class="booking-record-actions">
-                                <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Official Invoice ↗</a>
+                                <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('${escapeHtml(invUrl)}', '${escapeHtml(p.invoiceNumber)}')">View Invoice Here</button>
+                                <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>
                             </div>
                         </div>
                     `;
@@ -7759,6 +7815,7 @@
                                             <strong style="color:var(--text);">${escapeHtml(p.clientName)}</strong>
                                             <div style="font-size:12px;">${escapeHtml(p.clientEmail)}${p.clientPhone ? ' · ' + escapeHtml(p.clientPhone) : ''}</div>
                                             <div style="font-size:12px;color:var(--text);margin-top:2px;">${escapeHtml(p.projectTitle)} · ${escapeHtml(p.packageName)}</div>
+                                            ${p.websiteUrl && /^https?:\/\//i.test(p.websiteUrl) ? `<div style="font-size:11px;margin-top:2px;"><a href="${escapeHtml(p.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:none;word-break:break-all;">${escapeHtml(p.websiteUrl)} ↗</a></div>` : ''}
                                             ${p.notes ? `<div style="font-size:11px;color:var(--text-muted);margin-top:3px;">Notes: ${escapeHtml(p.notes)}</div>` : ''}
                                         </td>
                                         <td class="tabular">
@@ -7767,7 +7824,10 @@
                                         </td>
                                         <td><span class="db-badge ${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></td>
                                         <td>
-                                            <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Invoice ↗</a>
+                                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}', '${escapeHtml(p.invoiceNumber)}')">View Here</button>
+                                                <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗</a>
+                                            </div>
                                         </td>
                                         <td>
                                             <div style="display:flex;gap:6px;flex-wrap:wrap;" data-db-pay-id="${p.id}"></div>
@@ -8378,6 +8438,7 @@
                     clientEmail: String(fd.get('clientEmail') || '').trim(),
                     clientPhone: String(fd.get('clientPhone') || '').trim(),
                     projectTitle: String(fd.get('projectTitle') || '').trim(),
+                    websiteUrl: String(fd.get('websiteUrl') || '').trim(),
                     packageName: String(fd.get('packageName') || '').trim(),
                     currency: String(fd.get('currency') || 'INR'),
                     amount: Number(String(fd.get('amount') || '0').replace(/[,₹$\s]/g, '')),
@@ -8402,16 +8463,19 @@
                     const sym = p.currency === 'USD' ? '$' : '₹';
                     const formattedAmt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
                     lastWhatsappText = data.whatsappMessage || '';
+                    const localInvoicePath = `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+                    lastInvoiceUrl = data.invoiceUrl || localInvoicePath;
+                    lastInvoiceNumber = p.invoiceNumber;
 
                     document.getElementById('payResultInv').textContent = p.invoiceNumber;
                     document.getElementById('payResultDetails').textContent = `${p.clientName} · ${p.projectTitle} (${p.packageName}) · ${formattedAmt}`;
-                    document.getElementById('payResultUtr').textContent = `${p.paymentMethod} Ref: ${p.transactionRef}`;
+                    document.getElementById('payResultUtr').textContent = `${p.paymentMethod} Ref: ${p.transactionRef}${p.websiteUrl ? ' · ' + p.websiteUrl : ''}`;
 
                     const badge = document.getElementById('payResultStatusBadge');
                     badge.className = 'db-badge pending';
                     badge.textContent = 'Pending Meet Confirmation';
 
-                    if (invoiceLinkEl) invoiceLinkEl.href = data.invoiceUrl || `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+                    if (invoiceLinkEl) invoiceLinkEl.href = lastInvoiceUrl;
 
                     if (data.whatsappUrl) {
                         waLinkEl.href = data.whatsappUrl;
@@ -8424,7 +8488,8 @@
 
                     form.style.display = 'none';
                     successPanel.classList.add('show');
-                    showToast(`Payment saved in Data Portal (${p.invoiceNumber}). Tap Send on WhatsApp!`);
+                    showToast(`Invoice ${p.invoiceNumber} created! Opening bill on website...`);
+                    window.openInvoiceViewer(localInvoicePath, p.invoiceNumber);
                     startStatusPolling(p.invoiceNumber, p.receiptToken);
                     if (currentProfile) loadUserPaymentsPortal();
                     window.refreshDbPortalIfOpen?.();
@@ -8438,6 +8503,90 @@
                 } finally {
                     btn.disabled = false;
                     btn.textContent = 'Submit Payment & Notify Meet on WhatsApp';
+                }
+            });
+
+            // On-website Invoice Viewer Modal controller
+            const invModal = document.getElementById('invoiceViewerModal');
+            const invFrame = document.getElementById('invViewerFrame');
+            const invTitle = document.getElementById('invViewerTitle');
+            const invFullLink = document.getElementById('invViewerFullLink');
+            const invCopyBtn = document.getElementById('invViewerCopyBtn');
+            const invPrintBtn = document.getElementById('invViewerPrintBtn');
+            const invCloseBtn = document.getElementById('invViewerClose');
+            let lastInvoiceUrl = '';
+            let lastInvoiceNumber = '';
+
+            window.openInvoiceViewer = (url, invNum) => {
+                if (!invModal || !invFrame || !url) return;
+                const absoluteUrl = /^https?:\/\//i.test(url) ? url : `${window.location.origin}${url}`;
+                invTitle.textContent = invNum ? `Invoice ${invNum}` : 'Official Invoice';
+                invFullLink.href = absoluteUrl;
+                invFrame.src = url;
+                invModal.dataset.invUrl = absoluteUrl;
+                invModal.classList.add('open');
+            };
+
+            document.getElementById('payViewInvoiceHereBtn')?.addEventListener('click', () => {
+                if (lastInvoiceUrl) {
+                    window.openInvoiceViewer(lastInvoiceUrl, lastInvoiceNumber);
+                }
+            });
+
+            invCloseBtn?.addEventListener('click', () => {
+                invModal?.classList.remove('open');
+            });
+
+            invModal?.addEventListener('click', e => {
+                if (e.target === invModal) invModal.classList.remove('open');
+            });
+
+            invCopyBtn?.addEventListener('click', () => {
+                const u = invModal?.dataset?.invUrl || '';
+                if (u) copyText(u, 'Invoice link copied!');
+            });
+
+            invPrintBtn?.addEventListener('click', () => {
+                try {
+                    if (invFrame?.contentWindow) {
+                        invFrame.contentWindow.focus();
+                        invFrame.contentWindow.print();
+                        return;
+                    }
+                } catch {}
+                const u = invModal?.dataset?.invUrl;
+                if (u) window.location.href = u;
+            });
+
+            // Self-Service Invoice Lookup Form
+            const lookupForm = document.getElementById('invoiceLookupForm');
+            const lookupErr = document.getElementById('invoiceLookupError');
+            const lookupBtn = document.getElementById('lookupInvBtn');
+            lookupForm?.addEventListener('submit', async e => {
+                e.preventDefault();
+                if (lookupErr) { lookupErr.style.display = 'none'; lookupErr.textContent = ''; }
+                const invoiceNumber = String(document.getElementById('lookupInvNum')?.value || '').trim().toUpperCase();
+                const email = String(document.getElementById('lookupInvEmail')?.value || '').trim();
+                lookupBtn.disabled = true;
+                lookupBtn.textContent = 'Finding...';
+                try {
+                    const res = await fetch('/api/payments/lookup', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ invoiceNumber, email }),
+                    });
+                    const data = await safeReadJson(res);
+                    if (!res.ok) throw new Error(data.error || `Invoice lookup failed (HTTP ${res.status})`);
+                    const localPath = `/invoice/${encodeURIComponent(data.invoiceNumber)}?t=${encodeURIComponent(data.receiptToken)}`;
+                    window.openInvoiceViewer(localPath, data.invoiceNumber);
+                    showToast(`Opened Invoice ${data.invoiceNumber}`);
+                } catch (err) {
+                    const msg = err?.message || 'Unable to find that invoice.';
+                    if (lookupErr) { lookupErr.textContent = msg; lookupErr.style.display = 'block'; }
+                    showToast(msg);
+                } finally {
+                    lookupBtn.disabled = false;
+                    lookupBtn.textContent = 'Find My Invoice';
                 }
             });
 

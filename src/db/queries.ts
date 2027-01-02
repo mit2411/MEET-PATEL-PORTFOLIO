@@ -353,6 +353,7 @@ export interface CreatePaymentInput {
   clientEmail: string;
   clientPhone: string;
   projectTitle: string;
+  websiteUrl: string;
   packageName: string;
   currency: 'INR' | 'USD';
   amount: number;
@@ -389,6 +390,7 @@ export async function createPaymentRecord(input: CreatePaymentInput) {
         clientEmail: input.clientEmail.toLowerCase(),
         clientPhone: input.clientPhone,
         projectTitle: input.projectTitle,
+        websiteUrl: input.websiteUrl,
         packageName: input.packageName,
         currency: input.currency,
         amount: input.amount,
@@ -441,6 +443,25 @@ export async function getPaymentByInvoiceAndToken(invoiceNumber: string, receipt
   }
 }
 
+export async function getPaymentByInvoiceAndEmail(invoiceNumber: string, clientEmail: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.invoiceNumber, invoiceNumber.toUpperCase()),
+          eq(payments.clientEmail, clientEmail.trim().toLowerCase()),
+        ),
+      )
+      .limit(1);
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('Lookup invoice failed:', error);
+    throw new Error('Unable to look up invoice.', { cause: error });
+  }
+}
+
 export async function getUserPayments(userId: number, email: string) {
   try {
     const condition = email
@@ -454,6 +475,7 @@ export async function getUserPayments(userId: number, email: string) {
         clientName: payments.clientName,
         clientEmail: payments.clientEmail,
         projectTitle: payments.projectTitle,
+        websiteUrl: payments.websiteUrl,
         packageName: payments.packageName,
         currency: payments.currency,
         amount: payments.amount,
@@ -485,6 +507,7 @@ export async function getAllPayments() {
         clientEmail: payments.clientEmail,
         clientPhone: payments.clientPhone,
         projectTitle: payments.projectTitle,
+        websiteUrl: payments.websiteUrl,
         packageName: payments.packageName,
         currency: payments.currency,
         amount: payments.amount,

@@ -20,6 +20,7 @@ import {
   getBookedSlotsByDate,
   getOrCreateUser,
   getPaymentByConfirmToken,
+  getPaymentByInvoiceAndEmail,
   getPaymentByInvoiceAndToken,
   getPortalAccessRecord,
   getSiteSetting,
@@ -36,6 +37,7 @@ import {
   formatCurrencyAmount,
   renderOfficialInvoicePage,
   renderWhatsappConfirmPage,
+  sanitizeHttpUrl,
   sanitizeWhatsappDigits,
 } from './src/lib/invoice-html.ts';
 import {
@@ -853,6 +855,7 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
       clientEmail,
       clientPhone = '',
       projectTitle,
+      websiteUrl = '',
       packageName,
       currency = 'INR',
       amount,
@@ -865,6 +868,7 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
     const cleanEmail = typeof clientEmail === 'string' ? clientEmail.trim().slice(0, 160) : '';
     const cleanPhone = typeof clientPhone === 'string' ? clientPhone.trim().slice(0, 30) : '';
     const cleanProject = typeof projectTitle === 'string' ? projectTitle.trim().slice(0, 160) : '';
+    const cleanWebsiteUrl = sanitizeHttpUrl(websiteUrl);
     const cleanPackage =
       typeof packageName === 'string' && packageName.trim()
         ? packageName.trim().slice(0, 100)
@@ -876,6 +880,11 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
     const cleanRef =
       typeof transactionRef === 'string' ? transactionRef.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     const cleanNotes = typeof notes === 'string' ? notes.trim().slice(0, 600) : '';
+
+    if (typeof websiteUrl === 'string' && websiteUrl.trim() && !cleanWebsiteUrl) {
+      res.status(400).json({ error: 'Please enter a valid website link (e.g., https://example.com).' });
+      return;
+    }
 
     if (!cleanName) {
       res.status(400).json({ error: 'Please enter your full or business name.' });
@@ -928,6 +937,7 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
       clientEmail: cleanEmail,
       clientPhone: cleanPhone,
       projectTitle: cleanProject,
+      websiteUrl: cleanWebsiteUrl,
       packageName: cleanPackage,
       currency: cleanCurrency,
       amount: numericAmount,
@@ -957,6 +967,7 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
       `Email: ${cleanEmail}`,
       cleanPhone ? `Phone: ${cleanPhone}` : '',
       `Website / Project: ${cleanProject}`,
+      cleanWebsiteUrl ? `Website Link: ${cleanWebsiteUrl}` : '',
       `Package: ${cleanPackage}`,
       `Amount Paid: ${formattedAmount} (${cleanMethod})`,
       `UTR / Txn ID: ${cleanRef}`,
@@ -983,6 +994,7 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
         clientName: result.payment.clientName,
         clientEmail: result.payment.clientEmail,
         projectTitle: result.payment.projectTitle,
+        websiteUrl: result.payment.websiteUrl,
         packageName: result.payment.packageName,
         currency: result.payment.currency,
         amount: result.payment.amount,
@@ -999,6 +1011,43 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
     });
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unable to process payment record.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// Client self-service invoice lookup (returns embedded invoice URL when invoice # + email match)
+app.post('/api/payments/lookup', async (req, res) => {
+  try {
+    const invoiceNumber =
+      typeof req.body?.invoiceNumber === 'string' ? req.body.invoiceNumber.trim().toUpperCase() : '';
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+
+    if (!/^INV-\d{4}-\d{4,8}$/.test(invoiceNumber) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Please enter a valid Invoice Number (e.g. INV-2027-123456) and billing email.' });
+      return;
+    }
+
+    const payment = await getPaymentByInvoiceAndEmail(invoiceNumber, email);
+    if (!payment) {
+      res.status(404).json({ error: 'No matching invoice found for that Invoice Number and Email.' });
+      return;
+    }
+
+    const baseUrl = getRequestBaseUrl(req);
+    const invoiceUrl = `${baseUrl}/invoice/${payment.invoiceNumber}?t=${payment.receiptToken}`;
+    res.json({
+      invoiceNumber: payment.invoiceNumber,
+      projectTitle: payment.projectTitle,
+      websiteUrl: payment.websiteUrl,
+      packageName: payment.packageName,
+      currency: payment.currency,
+      amount: payment.amount,
+      status: payment.status,
+      receiptToken: payment.receiptToken,
+      invoiceUrl,
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to look up invoice.';
     res.status(500).json({ error: msg });
   }
 });
@@ -1021,6 +1070,7 @@ app.get('/api/payments/status/:invoiceNumber', async (req, res) => {
       clientName: payment.clientName,
       clientEmail: payment.clientEmail,
       projectTitle: payment.projectTitle,
+      websiteUrl: payment.websiteUrl,
       packageName: payment.packageName,
       currency: payment.currency,
       amount: payment.amount,

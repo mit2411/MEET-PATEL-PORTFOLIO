@@ -97,6 +97,24 @@ export async function ensurePortfolioSchema(): Promise<void> {
         row.settings_tbl &&
         row.payments_tbl
       ) {
+        // Ensure newer optional columns exist on upgraded databases without touching other schemas
+        try {
+          const colCheck = await pool.query<{ exists: boolean }>(`
+            SELECT EXISTS(
+              SELECT 1 FROM information_schema.columns
+              WHERE table_schema = 'meet_portfolio'
+                AND table_name = 'mp_portfolio_payments'
+                AND column_name = 'website_url'
+            ) AS exists
+          `);
+          if (!colCheck.rows[0]?.exists) {
+            await pool.query(
+              `ALTER TABLE meet_portfolio.mp_portfolio_payments ADD COLUMN IF NOT EXISTS website_url TEXT NOT NULL DEFAULT '';`,
+            );
+          }
+        } catch (colErr) {
+          console.error('Optional website_url column migration skipped:', colErr);
+        }
         return;
       }
 
@@ -162,6 +180,7 @@ export async function ensurePortfolioSchema(): Promise<void> {
           client_email TEXT NOT NULL,
           client_phone TEXT NOT NULL DEFAULT '',
           project_title TEXT NOT NULL,
+          website_url TEXT NOT NULL DEFAULT '',
           package_name TEXT NOT NULL,
           currency TEXT NOT NULL DEFAULT 'INR',
           amount INTEGER NOT NULL,

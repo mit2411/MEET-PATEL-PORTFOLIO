@@ -64,6 +64,7 @@ export const payments = portfolioSchema.table('mp_portfolio_payments', {
   clientEmail: text('client_email').notNull(),
   clientPhone: text('client_phone').notNull().default(''),
   projectTitle: text('project_title').notNull(),
+  websiteUrl: text('website_url').notNull().default(''),
   packageName: text('package_name').notNull(),
   currency: text('currency').notNull().default('INR'),
   amount: integer('amount').notNull(),
