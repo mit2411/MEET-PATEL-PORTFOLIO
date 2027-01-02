@@ -3245,6 +3245,484 @@
             }
         }
 
+        /* ===== HEADER CMD+K TRIGGER ===== */
+        .header-cmd-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 0 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background 160ms var(--ease-out);
+        }
+        .header-cmd-btn:hover {
+            border-color: var(--accent);
+            color: var(--text);
+            background: var(--surface-alt);
+        }
+        .header-cmd-kbd {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 2px 5px;
+            border-radius: 5px;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            background: var(--surface-alt);
+        }
+        .command-item.active {
+            border-color: var(--accent);
+            background: rgba(242, 183, 5, 0.1);
+            color: var(--text);
+        }
+        .command-item.active small {
+            color: var(--accent);
+        }
+
+        /* ===== LIVE SITE SECURITY & SEO AUDITOR ===== */
+        .audit-form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+        .audit-form-row .field-input {
+            flex: 1;
+            min-width: 220px;
+        }
+        .audit-error-box {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            background: rgba(239, 68, 68, 0.08);
+            color: var(--error);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .audit-results {
+            display: none;
+            margin-top: 20px;
+            gap: 16px;
+        }
+        .audit-results.show {
+            display: grid;
+        }
+        .audit-hero-card {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 18px;
+            align-items: center;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            background: var(--surface-alt);
+        }
+        .audit-grade-badge {
+            width: 72px;
+            height: 72px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 800;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+        .audit-grade-badge.grade-a {
+            border-color: rgba(16, 185, 129, 0.6);
+            color: #10b981;
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .audit-grade-badge.grade-b {
+            border-color: rgba(242, 183, 5, 0.6);
+            color: var(--accent);
+            background: rgba(242, 183, 5, 0.09);
+        }
+        .audit-grade-badge.grade-c {
+            border-color: rgba(245, 158, 11, 0.55);
+            color: #f59e0b;
+            background: rgba(245, 158, 11, 0.08);
+        }
+        .audit-grade-badge.grade-d {
+            border-color: rgba(239, 68, 68, 0.55);
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.08);
+        }
+        .audit-meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .audit-meta-chip {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            padding: 4px 9px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+        }
+        .audit-meta-chip.ok {
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.4);
+        }
+        .audit-meta-chip.warn {
+            color: #ef4444;
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+        .audit-grid-two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+        .audit-subcard {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            padding: 16px;
+            background: var(--surface-alt);
+        }
+        .audit-subcard h4 {
+            font-family: var(--font-display);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+        .audit-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 12.5px;
+        }
+        .audit-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .audit-status-tag {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 5px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+        .audit-status-tag.pass {
+            background: rgba(16, 185, 129, 0.12);
+            color: #10b981;
+        }
+        .audit-status-tag.miss {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+        }
+        .audit-rec-list {
+            margin: 0;
+            padding-left: 18px;
+            display: grid;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* ===== DB PORTAL PAYMENT STATUS CHIPS ===== */
+        .db-pay-filters {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .db-pay-filters.show {
+            display: flex;
+        }
+        .db-stat-box.accent-inr .db-stat-val {
+            color: #10b981;
+        }
+        .db-stat-box.accent-usd .db-stat-val {
+            color: var(--accent);
+        }
+
+        /* ===== BACK TO TOP BUTTON ===== */
+        .back-to-top-btn {
+            position: fixed;
+            right: 20px;
+            bottom: 74px;
+            z-index: 1580;
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+            transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), border-color 160ms var(--ease-out);
+        }
+        .back-to-top-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .back-to-top-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        @media (max-width: 768px) {
+            .header-cmd-label,
+            .header-cmd-kbd {
+                display: none;
+            }
+            .header-cmd-btn {
+                width: 40px;
+                height: 40px;
+                padding: 0;
+                justify-content: center;
+            }
+            .audit-hero-card {
+                grid-template-columns: auto 1fr;
+            }
+            .audit-hero-actions {
+                grid-column: 1 / -1;
+                display: flex;
+                gap: 8px;
+                flex-wrap: wrap;
+            }
+            .audit-grid-two {
+                grid-template-columns: 1fr;
+            }
+            .back-to-top-btn {
+                right: 14px;
+                bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+            }
+        }
+
+        /* ===== MAIN SITE INTERACTIVE UPGRADES ===== */
+        .hero-live-clock {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-secondary);
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+        }
+        .hero-live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+            flex-shrink: 0;
+        }
+        .work-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .work-search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+            max-width: 420px;
+        }
+        .work-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+        .work-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 160ms var(--ease-out);
+        }
+        .work-search-input:focus {
+            border-color: var(--accent);
+        }
+        .work-count-label {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .work-empty-state {
+            grid-column: 1 / -1;
+            padding: 36px 20px;
+            text-align: center;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-outer);
+            color: var(--text-secondary);
+        }
+        .project-audit-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 5px 9px;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: border-color 150ms var(--ease-out), color 150ms var(--ease-out);
+        }
+        .project-audit-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+        .pm-nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+        .sec-readiness-box {
+            margin-top: 24px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-outer);
+            background: var(--surface);
+            padding: 20px;
+        }
+        .sec-readiness-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .sec-readiness-score {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--accent);
+            line-height: 1;
+        }
+        .sec-readiness-bar {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--surface-alt);
+            overflow: hidden;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+        }
+        .sec-readiness-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent), #10b981);
+            transition: width 220ms var(--ease-out);
+        }
+        .sec-readiness-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .sec-check-tile {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            background: var(--surface-alt);
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+        }
+        .sec-check-tile:hover {
+            border-color: rgba(242, 183, 5, 0.45);
+        }
+        .sec-check-tile input {
+            margin-top: 2px;
+            accent-color: #10b981;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .sec-check-tile strong {
+            display: block;
+            font-size: 13px;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+        .sec-check-tile span {
+            display: block;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        .sec-check-tile.checked {
+            border-color: rgba(16, 185, 129, 0.45);
+            background: rgba(16, 185, 129, 0.06);
+        }
+        .contact-topic-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+        .contact-draft-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-family: var(--font-mono);
+        }
+
+        @media (max-width: 900px) {
+            .sec-readiness-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 640px) {
+            .sec-readiness-grid {
+                grid-template-columns: 1fr;
+            }
+            .work-search-wrap {
+                max-width: none;
+            }
+            .pm-nav-bar {
+                flex-wrap: wrap;
+            }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .marquee-track { animation: none; }
@@ -3272,6 +3750,11 @@
             </nav>
 
             <div class="header-action">
+                <button type="button" class="header-cmd-btn" id="headerCmdBtn" aria-label="Open quick search and commands">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span class="header-cmd-label">Search</span>
+                    <span class="header-cmd-kbd">⌘K</span>
+                </button>
                 <button type="button" class="nav-cta" id="headerAuthBtn">Sign In</button>
                 <button type="button" class="mobile-menu-toggle" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
@@ -3320,6 +3803,13 @@
                         </div>
 
                         <div class="hero-utilities hero-stagger-3">
+                            <span class="hero-live-clock" title="Local time in Ahmedabad, India">
+                                <span class="hero-live-dot" aria-hidden="true"></span>
+                                <span id="heroIstClock">IST --:--</span>
+                            </span>
+                            <button type="button" class="utility-btn" id="heroAuditShortcutBtn">
+                                <span>Audit Any Website</span>
+                            </button>
                             <button type="button" class="utility-btn" id="themeToggleBtn">
                                 <span id="themeToggleLabel">Switch to Light Mode</span>
                             </button>
@@ -3362,7 +3852,7 @@
                         <div class="metric-label">Advanced Cybersecurity Domains</div>
                     </div>
                     <div class="metric-cell">
-                        <div class="metric-value">2025</div>
+                        <div class="metric-value">2029</div>
                         <div class="metric-label">B.Tech CSE · GLS University</div>
                     </div>
                     <div class="metric-cell">
@@ -3439,6 +3929,14 @@
                     </div>
                 </div>
 
+                <div class="work-toolbar">
+                    <div class="work-search-wrap">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                        <input type="search" id="projectSearchInput" class="work-search-input" placeholder="Search projects by name or stack (e.g. React, AI, Android)..." aria-label="Search projects" />
+                    </div>
+                    <div class="work-count-label tabular" id="projectCountLabel">Showing 6 of 6 live builds</div>
+                </div>
+
                 <div class="projects-bento" id="projectsGrid"></div>
             </div>
         </section>
@@ -3481,7 +3979,7 @@
                         <div class="edu-meta-line">
                             <span>B.Tech Computer Science &amp; Engineering</span>
                             <span aria-hidden="true">·</span>
-                            <span class="tabular">2025 Cohort</span>
+                            <span class="tabular">2029 Cohort</span>
                             <span aria-hidden="true">·</span>
                             <span>Ahmedabad, India</span>
                         </div>
@@ -3566,6 +4064,38 @@
                 </div>
 
                 <div class="security-grid" id="securityGrid"></div>
+
+                <div class="sec-readiness-box" id="secReadinessBox">
+                    <div class="sec-readiness-head">
+                        <div>
+                            <span class="section-kicker" style="margin-bottom:4px;">Interactive Self-Check</span>
+                            <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:4px;">Quick Website Security Readiness Check</h3>
+                            <p style="font-size:13px;color:var(--text-secondary);margin:0;">Tick the controls currently active on your site or app to gauge readiness and request hardening for the gaps.</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <div class="sec-readiness-score tabular" id="secReadinessPct">0%</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);" id="secReadinessVerdict">0 of 6 controls active</div>
+                        </div>
+                    </div>
+                    <div class="sec-readiness-bar" aria-hidden="true">
+                        <div class="sec-readiness-fill" id="secReadinessFill"></div>
+                    </div>
+                    <div class="sec-readiness-grid" id="secReadinessGrid">
+                        <label class="sec-check-tile"><input type="checkbox" value="HTTPS & HSTS Enforcement" /><div><strong>HTTPS &amp; HSTS</strong><span>SSL active with forced HTTPS redirect</span></div></label>
+                        <label class="sec-check-tile"><input type="checkbox" value="CSP & Security Headers" /><div><strong>CSP &amp; Headers</strong><span>XSS, clickjacking &amp; MIME protections set</span></div></label>
+                        <label class="sec-check-tile"><input type="checkbox" value="Auth, Hashing & Rate Limits" /><div><strong>Auth &amp; Rate Limits</strong><span>Strong sessions, hashing &amp; brute-force guards</span></div></label>
+                        <label class="sec-check-tile"><input type="checkbox" value="Input Validation & Parameterized SQL" /><div><strong>Input &amp; SQL Safety</strong><span>Strict validation &amp; zero raw query concat</span></div></label>
+                        <label class="sec-check-tile"><input type="checkbox" value="Server-Side Secrets & IAM" /><div><strong>Secrets &amp; Least Privilege</strong><span>API keys kept server-side, scoped roles</span></div></label>
+                        <label class="sec-check-tile"><input type="checkbox" value="Automated Backups & Audit Logs" /><div><strong>Backups &amp; Logging</strong><span>Tested recovery backups &amp; error visibility</span></div></label>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center;justify-content:space-between;">
+                        <span style="font-size:12px;color:var(--text-muted);">Prefer an automated check on a live URL? Try the Live Site Audit tool.</span>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" id="secReadinessAuditBtn">Run Live URL Audit</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="secReadinessBookBtn">Request Hardening Quote →</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -3622,6 +4152,7 @@
                     </div>
                     <div class="tools-tabs" role="tablist" aria-label="Workspace tool sections">
                         <button type="button" class="tool-tab-btn active" data-tool="estimator">Scope Estimator</button>
+                        <button type="button" class="tool-tab-btn" data-tool="site-audit">Live Site Audit</button>
                         <button type="button" class="tool-tab-btn" data-tool="security-lab">Security Analyzer</button>
                         <button type="button" class="tool-tab-btn" data-tool="qr-studio">QR Link Handoff</button>
                         <button type="button" class="tool-tab-btn" data-tool="resume-viewer">Resume &amp; CV</button>
@@ -3858,7 +4389,7 @@
 
                             <div class="cv-item" style="margin-bottom:0;">
                                 <strong>Summary</strong>
-                                Computer Science undergraduate at GLS University (2025 Cohort) building production web storefronts, healthcare portals, applied AI tools, and native Android APK releases—combined with hands-on offensive and defensive cybersecurity across OWASP VAPT, Red Teaming, SOC triage, and Cloud/IAM hardening.
+                                Computer Science undergraduate at GLS University (2029 Cohort) building production web storefronts, healthcare portals, applied AI tools, and native Android APK releases—combined with hands-on offensive and defensive cybersecurity across OWASP VAPT, Red Teaming, SOC triage, and Cloud/IAM hardening.
                             </div>
 
                             <div class="cv-grid">
@@ -3877,7 +4408,7 @@
                                     <div class="cv-item"><strong>Network &amp; Red Teaming</strong>Nmap service fingerprinting, Wireshark traffic analysis, Metasploit, Active Directory &amp; pivoting labs.</div>
                                     <div class="cv-item"><strong>SOC, Linux &amp; Cloud Hardening</strong>SIEM log correlation (MITRE ATT&amp;CK), Linux PrivEsc &amp; Auditd, UFW/nftables, least-privilege IAM, strict CSP/HSTS, OSINT recon.</div>
                                     <div class="cv-item"><strong>Engineering Stack</strong>TypeScript, JavaScript, React / Next.js, Node.js, Express, PostgreSQL, Drizzle ORM, Firebase Auth, Gemini API, Python, C++.</div>
-                                    <div class="cv-item"><strong>Education</strong>B.Tech Computer Science &amp; Engineering — GLS University, Ahmedabad (2025 Cohort).</div>
+                                    <div class="cv-item"><strong>Education</strong>B.Tech Computer Science &amp; Engineering — GLS University, Ahmedabad (2029 Cohort).</div>
                                 </div>
                             </div>
                         </div>
@@ -3903,6 +4434,62 @@
                         </button>
                     </div>
                     <div class="arcade-stage" id="gameContent"></div>
+                </div>
+
+                <!-- Tool Panel 6: Real SSRF-Hardened Live Website Security & SEO Auditor -->
+                <div class="tool-panel" id="panel-site-audit">
+                    <div class="tool-card">
+                        <span class="section-kicker" style="margin-bottom:4px;">Live Backend Check · SSRF-Hardened</span>
+                        <h3>Live Website Security &amp; SEO Auditor</h3>
+                        <p class="lead">Enter any public website URL to inspect live HTTPS status, 6 core HTTP security headers, response latency, and essential SEO/OpenGraph meta tags in real time.</p>
+
+                        <div class="qr-presets" id="auditPresets">
+                            <button type="button" class="preset-btn" data-audit-url="https://vercel.com">vercel.com</button>
+                            <button type="button" class="preset-btn" data-audit-url="https://github.com">github.com</button>
+                            <button type="button" class="preset-btn" data-audit-url="https://kartx.vercel.app">kartx.vercel.app</button>
+                            <button type="button" class="preset-btn" data-audit-url="https://example.com">example.com</button>
+                        </div>
+
+                        <form id="siteAuditForm" class="audit-form-row" novalidate>
+                            <input id="siteAuditUrlInput" type="text" inputmode="url" class="field-input" placeholder="https://yourwebsite.com" maxlength="280" required />
+                            <button type="submit" class="btn btn-primary" id="siteAuditSubmitBtn">Run Live Audit</button>
+                        </form>
+
+                        <div class="audit-error-box" id="siteAuditError" role="alert"></div>
+
+                        <div class="audit-results" id="siteAuditResults">
+                            <div class="audit-hero-card">
+                                <div class="audit-grade-badge" id="auditGradeBadge">—</div>
+                                <div style="min-width:0;">
+                                    <div class="tabular" style="font-size:12px;color:var(--text-muted);" id="auditCheckedUrl">—</div>
+                                    <div style="font-family:var(--font-display);font-size:20px;font-weight:700;margin-top:2px;">
+                                        Score: <span class="tabular" id="auditScoreNum">0</span>/100
+                                    </div>
+                                    <div class="audit-meta-pills" id="auditMetaPills"></div>
+                                </div>
+                                <div class="audit-hero-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="auditCopyReportBtn">Copy Report</button>
+                                    <button type="button" class="btn btn-primary btn-sm" id="auditRequestFixBtn">Request Fix / Quote →</button>
+                                </div>
+                            </div>
+
+                            <div class="audit-grid-two">
+                                <div class="audit-subcard">
+                                    <h4>HTTP Security Headers (6 checks)</h4>
+                                    <div id="auditHeadersList"></div>
+                                </div>
+                                <div class="audit-subcard">
+                                    <h4>SEO &amp; Social Metadata</h4>
+                                    <div id="auditSeoList"></div>
+                                </div>
+                            </div>
+
+                            <div class="audit-subcard">
+                                <h4>Actionable Recommendations</h4>
+                                <ul class="audit-rec-list" id="auditRecsList"></ul>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -4424,6 +5011,10 @@
                                 <span>Quick Copy</span>
                                 <button type="button" id="copyEmailDirBtn">Copy Email Address</button>
                             </div>
+                            <div class="contact-dir-item">
+                                <span>Save Card</span>
+                                <button type="button" id="downloadVcardBtn">Download Contact (.vcf)</button>
+                            </div>
                         </div>
                     </div>
 
@@ -4431,6 +5022,16 @@
                         <form id="contactForm" class="form-stack">
                             <input type="hidden" name="to_email" value="mitpatel24112007@gmail.com" />
                             <input type="hidden" name="form_type" value="Portfolio Contact" />
+                            <div>
+                                <div class="field-label" style="margin-bottom:6px;">Quick Inquiry Topic</div>
+                                <div class="contact-topic-chips" id="contactTopicChips">
+                                    <button type="button" class="preset-btn" data-topic="New Website Build Inquiry">Website Build</button>
+                                    <button type="button" class="preset-btn" data-topic="Security Audit / VAPT Request">Security Audit</button>
+                                    <button type="button" class="preset-btn" data-topic="AI Web Application Project">AI Web App</button>
+                                    <button type="button" class="preset-btn" data-topic="Android APK Development">Android App</button>
+                                    <button type="button" class="preset-btn" data-topic="Technical Collaboration / Hiring">Collaboration</button>
+                                </div>
+                            </div>
                             <div class="form-row-2">
                                 <div>
                                     <label class="field-label" for="cfName">Your Name</label>
@@ -4447,7 +5048,11 @@
                             </div>
                             <div>
                                 <label class="field-label" for="cfMessage">Message</label>
-                                <textarea class="field-textarea" id="cfMessage" name="message" placeholder="Tell me about your project or question..." required></textarea>
+                                <textarea class="field-textarea" id="cfMessage" name="message" maxlength="1500" placeholder="Tell me about your project or question..." required></textarea>
+                                <div class="contact-draft-row">
+                                    <span id="cfDraftStatus">Draft auto-saves locally</span>
+                                    <span class="tabular" id="cfCharCount">0 / 1500</span>
+                                </div>
                             </div>
                             <button type="submit" class="btn btn-primary" id="contactSubmit">Send Message</button>
                         </form>
@@ -4503,6 +5108,11 @@
             <span>AI Help</span>
         </button>
     </nav>
+
+    <!-- Floating Back-to-Top Control (mobile-safe above thumb bar) -->
+    <button type="button" class="back-to-top-btn" id="backToTopBtn" aria-label="Scroll back to top" title="Back to top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
 
     <!-- ===== AI HELP CONCIERGE MODAL ===== -->
     <div class="modal-backdrop" id="aiHelpModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
@@ -4672,6 +5282,14 @@
                             <div class="db-stat-val" id="dbStatUsers">0</div>
                             <div class="db-stat-lbl">Registered Accounts</div>
                         </div>
+                        <div class="db-stat-box accent-inr">
+                            <div class="db-stat-val tabular" id="dbStatInr">₹0</div>
+                            <div class="db-stat-lbl">Confirmed INR Revenue</div>
+                        </div>
+                        <div class="db-stat-box accent-usd">
+                            <div class="db-stat-val tabular" id="dbStatUsd">$0</div>
+                            <div class="db-stat-lbl">Confirmed USD Revenue</div>
+                        </div>
                     </div>
 
                     <div class="db-wa-bar" id="dbWaConfigBar">
@@ -4692,13 +5310,22 @@
                             <button type="button" class="filter-btn" data-dbtab="messages">Messages Table</button>
                             <button type="button" class="filter-btn" data-dbtab="users">Users Table</button>
                         </div>
-                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;max-width:520px;">
-                            <input type="search" id="dbSearchInput" class="field-input" style="min-height:38px;flex:1;min-width:160px;" placeholder="Filter rows..." />
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;max-width:620px;">
+                            <input type="search" id="dbSearchInput" class="field-input" style="min-height:38px;flex:1;min-width:150px;" placeholder="Filter rows..." />
                             <button type="button" class="btn btn-secondary btn-sm" id="dbRefreshBtn">Refresh</button>
                             <button type="button" class="btn btn-secondary btn-sm" id="dbTogglePwdBtn">Change Password</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="dbExportCsvBtn">Export CSV ↓</button>
                             <button type="button" class="btn btn-primary btn-sm" id="dbExportJsonBtn">Export JSON</button>
                             <button type="button" class="btn btn-danger btn-sm" id="dbLockBtn">Lock Portal</button>
                         </div>
+                    </div>
+
+                    <div class="db-pay-filters" id="dbPayStatusFilters" role="group" aria-label="Filter payments by status">
+                        <span style="font-size:11px;font-family:var(--font-mono);color:var(--text-muted);text-transform:uppercase;">Status:</span>
+                        <button type="button" class="preset-btn active" data-payfilter="all">All</button>
+                        <button type="button" class="preset-btn" data-payfilter="pending">Pending</button>
+                        <button type="button" class="preset-btn" data-payfilter="confirmed">Confirmed</button>
+                        <button type="button" class="preset-btn" data-payfilter="declined">Declined</button>
                     </div>
 
                     <form id="dbChangePwdForm" class="db-pwd-form">
@@ -4758,7 +5385,14 @@
                         </div>
                         <div style="margin-top:24px;display:flex;gap:10px;flex-wrap:wrap;">
                             <a id="pmLaunchBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Launch Live Project ↗</a>
-                            <button type="button" id="pmCopyBtn" class="btn btn-secondary">Copy Link</button>
+                            <button type="button" id="pmAuditBtn" class="btn btn-secondary">Audit Live Site</button>
+                            <button type="button" id="pmSimilarBtn" class="btn btn-secondary">Request Similar Build</button>
+                            <button type="button" id="pmCopyBtn" class="btn btn-ghost">Copy Link</button>
+                        </div>
+                        <div class="pm-nav-bar">
+                            <button type="button" id="pmPrevBtn" class="btn btn-secondary btn-sm">← Previous</button>
+                            <span id="pmCounter" class="tabular" style="font-size:12px;color:var(--text-muted);font-family:var(--font-mono);">1 / 6</span>
+                            <button type="button" id="pmNextBtn" class="btn btn-secondary btn-sm">Next →</button>
                         </div>
                     </div>
                 </div>
@@ -5220,35 +5854,85 @@
            PROJECTS RENDERING & CATEGORY FILTERING
         ========================================================= */
         const projectsGrid = document.getElementById('projectsGrid');
+        const projectSearchInput = document.getElementById('projectSearchInput');
+        const projectCountLabel = document.getElementById('projectCountLabel');
+        let currentProjectFilter = 'all';
+        let currentProjectQuery = '';
 
-        function renderProjects(filter) {
-            const list = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+        function canAuditProjectUrl(url) {
+            return typeof url === 'string' && /^https?:\/\//i.test(url) && !/\.apk($|\?)/i.test(url);
+        }
+
+        function jumpAndAuditUrl(url) {
+            if (!canAuditProjectUrl(url)) return;
+            activateToolTab('site-audit');
+            const input = document.getElementById('siteAuditUrlInput');
+            const form = document.getElementById('siteAuditForm');
+            document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' });
+            if (input && form) {
+                input.value = url;
+                setTimeout(() => form.requestSubmit(), 280);
+            }
+        }
+
+        function renderProjects(filter, query = currentProjectQuery) {
+            currentProjectFilter = filter;
+            currentProjectQuery = String(query || '').trim().toLowerCase();
+            const byCat = filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.category === filter);
+            const list = !currentProjectQuery
+                ? byCat
+                : byCat.filter(p =>
+                    `${p.title} ${p.categoryLabel} ${p.summary} ${p.stack} ${p.year}`.toLowerCase().includes(currentProjectQuery)
+                );
+
+            if (projectCountLabel) {
+                projectCountLabel.textContent = `Showing ${list.length} of ${PROJECTS.length} live builds`;
+            }
+
             projectsGrid.innerHTML = '';
+
+            if (!list.length) {
+                projectsGrid.innerHTML = `
+                    <div class="work-empty-state">
+                        <div style="font-weight:600;color:var(--text);margin-bottom:6px;">No projects matched "${escapeHtml(currentProjectQuery)}"</div>
+                        <div style="font-size:13px;margin-bottom:14px;">Try searching for React, AI, Vercel, Netlify, or Android.</div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="resetProjectSearchBtn">Show All Projects</button>
+                    </div>
+                `;
+                document.getElementById('resetProjectSearchBtn')?.addEventListener('click', () => {
+                    if (projectSearchInput) projectSearchInput.value = '';
+                    document.querySelectorAll('#work .filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+                    renderProjects('all', '');
+                });
+                return;
+            }
 
             list.forEach((p, index) => {
                 const card = document.createElement('article');
-                card.className = 'project-card' + (filter === 'all' && p.featured ? ' featured' : '');
+                card.className = 'project-card' + (filter === 'all' && !currentProjectQuery && p.featured ? ' featured' : '');
+                const auditable = canAuditProjectUrl(p.url);
 
                 card.innerHTML = `
-                    <div class="project-media" data-inspect="${p.id}" role="button" tabindex="0" aria-label="Inspect ${p.title} case study">
-                        <img src="${p.image}" alt="${p.title} preview" referrerpolicy="no-referrer" loading="${index < 2 ? 'eager' : 'lazy'}" />
+                    <div class="project-media" data-inspect="${escapeHtml(p.id)}" role="button" tabindex="0" aria-label="Inspect ${escapeHtml(p.title)} case study">
+                        <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.title)} preview" referrerpolicy="no-referrer" loading="${index < 2 ? 'eager' : 'lazy'}" />
                         <div class="media-fallback">
-                            <strong style="font-family:var(--font-display);font-size:18px;color:var(--text);">${p.title}</strong>
-                            <span style="font-size:12px;">${p.categoryLabel}</span>
+                            <strong style="font-family:var(--font-display);font-size:18px;color:var(--text);">${escapeHtml(p.title)}</strong>
+                            <span style="font-size:12px;">${escapeHtml(p.categoryLabel)}</span>
                         </div>
                     </div>
                     <div class="project-body">
                         <div class="project-meta">
-                            <span>${p.categoryLabel}</span>
+                            <span>${escapeHtml(p.categoryLabel)}</span>
                             <span aria-hidden="true">·</span>
-                            <span class="tabular">${p.year}</span>
+                            <span class="tabular">${escapeHtml(String(p.year))}</span>
                         </div>
-                        <h3 class="project-title">${p.title}</h3>
-                        <p class="project-summary">${p.summary}</p>
-                        <div class="project-stack">${p.stack}</div>
+                        <h3 class="project-title">${escapeHtml(p.title)}</h3>
+                        <p class="project-summary">${escapeHtml(p.summary)}</p>
+                        <div class="project-stack">${escapeHtml(p.stack)}</div>
                         <div class="project-actions">
-                            <button type="button" class="project-inspect-btn" data-inspect="${p.id}">Case Study</button>
-                            <a href="${p.url}" target="_blank" rel="noopener noreferrer" class="project-link">${p.actionLabel}</a>
+                            <button type="button" class="project-inspect-btn" data-inspect="${escapeHtml(p.id)}">Case Study</button>
+                            ${auditable ? `<button type="button" class="project-audit-btn" data-audit="${escapeHtml(p.url)}">Audit Live</button>` : ''}
+                            <a href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="project-link">${escapeHtml(p.actionLabel)}</a>
                         </div>
                     </div>
                 `;
@@ -5273,17 +5957,25 @@
                     }
                 });
             });
+
+            projectsGrid.querySelectorAll('[data-audit]').forEach(el => {
+                el.addEventListener('click', () => jumpAndAuditUrl(el.dataset.audit));
+            });
         }
 
         document.querySelectorAll('#work .filter-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('#work .filter-btn').forEach(b => b.classList.remove('active'));
                 btn.classList.add('active');
-                renderProjects(btn.dataset.filter);
+                renderProjects(btn.dataset.filter, currentProjectQuery);
             });
         });
 
-        renderProjects('all');
+        projectSearchInput?.addEventListener('input', () => {
+            renderProjects(currentProjectFilter, projectSearchInput.value);
+        });
+
+        renderProjects('all', '');
 
         /* =========================================================
            PROJECT CASE STUDY LIGHTBOX MODAL
@@ -5291,11 +5983,14 @@
         const projectModal = document.getElementById('projectModal');
         const pmClose = document.getElementById('pmClose');
         let activeModalUrl = '';
+        let activeProjectId = '';
 
         function openProjectModal(projectId) {
-            const p = PROJECTS.find(item => item.id === projectId);
-            if (!p) return;
+            const idx = PROJECTS.findIndex(item => item.id === projectId);
+            if (idx === -1) return;
+            const p = PROJECTS[idx];
 
+            activeProjectId = p.id;
             activeModalUrl = p.url;
             document.getElementById('pmMeta').textContent = `${p.categoryLabel} · ${p.year}`;
             document.getElementById('pmTitle').textContent = p.title;
@@ -5310,8 +6005,16 @@
             launchBtn.href = p.url;
             launchBtn.textContent = p.actionLabel;
 
+            const pmAuditBtn = document.getElementById('pmAuditBtn');
+            if (pmAuditBtn) {
+                pmAuditBtn.style.display = canAuditProjectUrl(p.url) ? 'inline-flex' : 'none';
+            }
+
+            const pmCounter = document.getElementById('pmCounter');
+            if (pmCounter) pmCounter.textContent = `${idx + 1} / ${PROJECTS.length}`;
+
             const hlList = document.getElementById('pmHighlights');
-            hlList.innerHTML = p.highlights.map(h => `<li>${h}</li>`).join('');
+            hlList.innerHTML = p.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('');
 
             const qrContainer = document.getElementById('pmQR');
             qrContainer.innerHTML = '';
@@ -5328,6 +6031,43 @@
 
             projectModal.classList.add('open');
         }
+
+        function stepProjectModal(delta) {
+            const idx = PROJECTS.findIndex(item => item.id === activeProjectId);
+            if (idx === -1) return;
+            const nextIdx = (idx + delta + PROJECTS.length) % PROJECTS.length;
+            openProjectModal(PROJECTS[nextIdx].id);
+        }
+
+        document.getElementById('pmPrevBtn')?.addEventListener('click', () => stepProjectModal(-1));
+        document.getElementById('pmNextBtn')?.addEventListener('click', () => stepProjectModal(1));
+        document.getElementById('pmAuditBtn')?.addEventListener('click', () => {
+            if (!activeModalUrl) return;
+            projectModal.classList.remove('open');
+            jumpAndAuditUrl(activeModalUrl);
+        });
+        document.getElementById('pmSimilarBtn')?.addEventListener('click', () => {
+            const p = PROJECTS.find(item => item.id === activeProjectId);
+            projectModal.classList.remove('open');
+            if (p) {
+                const pkgSel = document.getElementById('payPackage');
+                const projField = document.getElementById('payProject');
+                const notesField = document.getElementById('payNotes');
+                if (pkgSel) {
+                    pkgSel.value = p.category === 'ai' || p.category === 'mobile'
+                        ? 'Custom AI & Mobile App Suite'
+                        : 'Business Commerce / Booking App';
+                    pkgSel.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                if (projField) projField.value = `Similar to ${p.title}`;
+                if (notesField) {
+                    notesField.value = `Interested in a custom build similar to ${p.title} (${p.stack}).`;
+                    notesField.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+            document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+            showToast('Project reference pre-filled in Billing!');
+        });
 
         document.getElementById('pmCopyBtn').addEventListener('click', () => {
             if (activeModalUrl) copyText(activeModalUrl, 'Project URL copied');
@@ -6937,6 +7677,12 @@
                 }
 
                 form.reset();
+                try { localStorage.removeItem('meet_contact_draft_v1'); } catch {}
+                const charEl = document.getElementById('cfCharCount');
+                const draftEl = document.getElementById('cfDraftStatus');
+                if (charEl) charEl.textContent = '0 / 1500';
+                if (draftEl) draftEl.textContent = 'Draft auto-saves locally';
+                document.querySelectorAll('#contactTopicChips .preset-btn').forEach(b => b.classList.remove('active'));
                 form.style.display = 'none';
                 document.getElementById('contactSuccess').classList.add('show');
                 showToast('Message delivered');
@@ -6991,7 +7737,10 @@
         const cmdList = document.getElementById('cmdList');
 
         const COMMANDS = [
+            { label: 'Live Website Security & SEO Audit', hint: 'Live Tool', action: () => { activateToolTab('site-audit'); document.querySelector('#tools').scrollIntoView(); } },
             { label: 'Website Packages & QR Payment', hint: 'Pricing', action: () => document.querySelector('#pricing').scrollIntoView() },
+            { label: 'Find / Download My Invoice PDF', hint: 'Billing', action: () => { document.querySelector('#invoiceLookupForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => document.getElementById('lookupInvNumber')?.focus(), 350); } },
+            { label: 'Copy UPI / Google Pay ID', hint: 'Payment', action: () => document.getElementById('copyUpiIdBtn')?.click() },
             { label: 'Watch Motion Showreel Video', hint: 'Video', action: () => document.querySelector('#showreel').scrollIntoView() },
             { label: 'Open AI Help Concierge', hint: 'Gemini AI', action: () => window.openAiHelpModal?.() },
             { label: 'Open Admin Database Portal (Meet Only)', hint: 'Database', action: () => window.openDbPortalModal?.() },
@@ -7018,14 +7767,35 @@
             }))
         ];
 
+        let cmdActiveIdx = 0;
+        let cmdFilteredList = [];
+
+        function updateCmdActiveHighlight() {
+            const items = cmdList.querySelectorAll('.command-item');
+            items.forEach((el, idx) => {
+                el.classList.toggle('active', idx === cmdActiveIdx);
+                if (idx === cmdActiveIdx) el.scrollIntoView({ block: 'nearest' });
+            });
+        }
+
         function renderCommands(query = '') {
             const q = query.trim().toLowerCase();
             cmdList.innerHTML = '';
-            COMMANDS.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q)).forEach(c => {
+            cmdFilteredList = COMMANDS.filter(c => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+            cmdActiveIdx = 0;
+            if (!cmdFilteredList.length) {
+                cmdList.innerHTML = '<div style="padding:18px;font-size:13px;color:var(--text-muted);text-align:center;">No matching commands found.</div>';
+                return;
+            }
+            cmdFilteredList.forEach((c, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'command-item';
-                btn.innerHTML = `<span>${c.label}</span><small>${c.hint}</small>`;
+                btn.className = 'command-item' + (idx === 0 ? ' active' : '');
+                btn.innerHTML = `<span>${escapeHtml(c.label)}</span><small>${escapeHtml(c.hint)}</small>`;
+                btn.addEventListener('mouseenter', () => {
+                    cmdActiveIdx = idx;
+                    updateCmdActiveHighlight();
+                });
                 btn.addEventListener('click', () => {
                     cmdModal.classList.remove('open');
                     c.action();
@@ -7042,11 +7812,31 @@
         }
 
         document.getElementById('openCmdBtn').addEventListener('click', openCmdPalette);
+        document.getElementById('headerCmdBtn')?.addEventListener('click', openCmdPalette);
         document.getElementById('cmdClose').addEventListener('click', () => cmdModal.classList.remove('open'));
         cmdModal.addEventListener('click', e => {
             if (e.target === cmdModal) cmdModal.classList.remove('open');
         });
         cmdInput.addEventListener('input', () => renderCommands(cmdInput.value));
+        cmdInput.addEventListener('keydown', e => {
+            if (!cmdFilteredList.length) return;
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cmdActiveIdx = (cmdActiveIdx + 1) % cmdFilteredList.length;
+                updateCmdActiveHighlight();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cmdActiveIdx = (cmdActiveIdx - 1 + cmdFilteredList.length) % cmdFilteredList.length;
+                updateCmdActiveHighlight();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                const chosen = cmdFilteredList[cmdActiveIdx];
+                if (chosen) {
+                    cmdModal.classList.remove('open');
+                    chosen.action();
+                }
+            }
+        });
 
         document.addEventListener('keydown', e => {
             if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -7179,7 +7969,7 @@
                     ['06', 'Live Deployments'],
                     ['06', 'Security Domains'],
                     ['v16', 'Android APK'],
-                    ['2025', 'GLS CSE Cohort']
+                    ['2029', 'GLS CSE Cohort']
                 ];
                 items.forEach((it, idx) => {
                     const cardP = easeOutCubic((localT - idx * 0.14) / 0.8);
@@ -7867,6 +8657,7 @@
             const togglePwdBtn = document.getElementById('dbTogglePwdBtn');
 
             let activeTab = 'bookings';
+            let payStatusFilter = 'all';
             let dbSnapshot = null;
             // Kept strictly in memory (never localStorage/sessionStorage); no Firebase user login can unlock this portal
             let dbPortalToken = null;
@@ -7957,8 +8748,15 @@
 
             function renderActiveDbTable() {
                 if (!dbSnapshot) return;
+                const payFiltersEl = document.getElementById('dbPayStatusFilters');
+                if (payFiltersEl) {
+                    payFiltersEl.classList.toggle('show', activeTab === 'payments');
+                }
                 const q = searchInput.value.trim().toLowerCase();
-                const rows = dbSnapshot.tables[activeTab] || [];
+                let rows = dbSnapshot.tables[activeTab] || [];
+                if (activeTab === 'payments' && payStatusFilter !== 'all') {
+                    rows = rows.filter(r => String(r.status || '').toLowerCase() === payStatusFilter);
+                }
                 const filtered = !q
                     ? rows
                     : rows.filter(r => JSON.stringify(r).toLowerCase().includes(q));
@@ -8073,7 +8871,8 @@
                                         <td>
                                             ${p.status === 'confirmed'
                                                 ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                                       <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}', '${escapeHtml(p.invoiceNumber)}')">View Here</button>
+                                                       <button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}', '${escapeHtml(p.invoiceNumber)}')">View</button>
+                                                       <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}/pdf?t=${encodeURIComponent(p.receiptToken)}" class="btn btn-secondary btn-sm" download>PDF ↓</a>
                                                        <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">↗</a>
                                                    </div>`
                                                 : p.status === 'pending'
@@ -8108,6 +8907,27 @@
 
                             holder.appendChild(cBtn);
                             holder.appendChild(dBtn);
+                        } else if (p.status === 'confirmed' && p.receiptToken) {
+                            const fullUrl = `${window.location.origin}/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+                            const cpBtn = document.createElement('button');
+                            cpBtn.type = 'button';
+                            cpBtn.className = 'btn btn-secondary btn-sm';
+                            cpBtn.textContent = 'Copy Link';
+                            cpBtn.addEventListener('click', () => copyText(fullUrl, `Copied link for ${p.invoiceNumber}`));
+                            holder.appendChild(cpBtn);
+
+                            const digits = String(p.clientPhone || '').replace(/[^\d]/g, '');
+                            if (digits.length >= 10) {
+                                const sym = p.currency === 'USD' ? '$' : '₹';
+                                const waMsg = `Hi ${p.clientName}, your payment (${sym}${Number(p.amount).toLocaleString('en-IN')}) for ${p.projectTitle} is confirmed! Official invoice (${p.invoiceNumber}) & PDF: ${fullUrl}`;
+                                const waLink = document.createElement('a');
+                                waLink.href = `https://wa.me/${digits}?text=${encodeURIComponent(waMsg)}`;
+                                waLink.target = '_blank';
+                                waLink.rel = 'noopener noreferrer';
+                                waLink.className = 'btn btn-secondary btn-sm';
+                                waLink.textContent = 'WhatsApp ↗';
+                                holder.appendChild(waLink);
+                            }
                         } else {
                             holder.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">—</span>';
                         }
@@ -8285,6 +9105,10 @@
                     document.getElementById('dbStatMessages').textContent = String(data.stats.messagesCount);
                     document.getElementById('dbStatUnread').textContent = String(data.stats.unreadMessagesCount);
                     document.getElementById('dbStatUsers').textContent = String(data.stats.usersCount);
+                    const inrEl = document.getElementById('dbStatInr');
+                    const usdEl = document.getElementById('dbStatUsd');
+                    if (inrEl) inrEl.textContent = `₹${Number(data.stats.confirmedInr || 0).toLocaleString('en-IN')}`;
+                    if (usdEl) usdEl.textContent = `$${Number(data.stats.confirmedUsd || 0).toLocaleString('en-US')}`;
 
                     const waStatus = document.getElementById('dbWaStatusText');
                     const waInput = document.getElementById('dbWaNumberInput');
@@ -8484,6 +9308,53 @@
                     activeTab = btn.dataset.dbtab;
                     renderActiveDbTable();
                 });
+            });
+
+            document.querySelectorAll('#dbPayStatusFilters [data-payfilter]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#dbPayStatusFilters [data-payfilter]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    payStatusFilter = btn.dataset.payfilter || 'all';
+                    renderActiveDbTable();
+                });
+            });
+
+            function escapeCsvCell(val) {
+                let s = val === null || val === undefined ? '' : (typeof val === 'object' ? JSON.stringify(val) : String(val));
+                // Prevent spreadsheet formula injection
+                if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+                return `"${s.replace(/"/g, '""')}"`;
+            }
+
+            document.getElementById('dbExportCsvBtn')?.addEventListener('click', () => {
+                if (!dbSnapshot) return;
+                const rows = dbSnapshot.tables[activeTab] || [];
+                if (!rows.length) {
+                    showToast(`No rows to export in ${activeTab}.`);
+                    return;
+                }
+                const q = searchInput.value.trim().toLowerCase();
+                let filtered = activeTab === 'payments' && payStatusFilter !== 'all'
+                    ? rows.filter(r => String(r.status || '').toLowerCase() === payStatusFilter)
+                    : rows;
+                if (q) filtered = filtered.filter(r => JSON.stringify(r).toLowerCase().includes(q));
+                if (!filtered.length) {
+                    showToast('No filtered rows to export.');
+                    return;
+                }
+                const cols = Array.from(new Set(filtered.flatMap(r => Object.keys(r))));
+                const lines = [
+                    cols.map(escapeCsvCell).join(','),
+                    ...filtered.map(r => cols.map(c => escapeCsvCell(r[c])).join(','))
+                ];
+                const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `meet_portfolio_${activeTab}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast(`Exported ${filtered.length} rows to ${activeTab}.csv`);
             });
 
             document.getElementById('dbExportJsonBtn').addEventListener('click', () => {
@@ -8967,6 +9838,356 @@
             });
 
             syncUpiDeepLink();
+        })();
+
+        /* =========================================================
+           LIVE WEBSITE SECURITY & SEO AUDITOR
+        ========================================================= */
+        (() => {
+            const form = document.getElementById('siteAuditForm');
+            const urlInput = document.getElementById('siteAuditUrlInput');
+            const submitBtn = document.getElementById('siteAuditSubmitBtn');
+            const errBox = document.getElementById('siteAuditError');
+            const resultsBox = document.getElementById('siteAuditResults');
+            const gradeBadge = document.getElementById('auditGradeBadge');
+            const checkedUrlEl = document.getElementById('auditCheckedUrl');
+            const scoreNumEl = document.getElementById('auditScoreNum');
+            const metaPillsEl = document.getElementById('auditMetaPills');
+            const headersListEl = document.getElementById('auditHeadersList');
+            const seoListEl = document.getElementById('auditSeoList');
+            const recsListEl = document.getElementById('auditRecsList');
+            const copyBtn = document.getElementById('auditCopyReportBtn');
+            const quoteBtn = document.getElementById('auditRequestFixBtn');
+
+            let lastAudit = null;
+
+            if (!form || !urlInput) return;
+
+            document.querySelectorAll('#auditPresets [data-audit-url]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    urlInput.value = btn.dataset.auditUrl || '';
+                    form.requestSubmit();
+                });
+            });
+
+            function gradeClass(grade) {
+                if (grade === 'A+' || grade === 'A') return 'grade-a';
+                if (grade === 'B') return 'grade-b';
+                if (grade === 'C') return 'grade-c';
+                return 'grade-d';
+            }
+
+            function renderAudit(data) {
+                lastAudit = data;
+                errBox.style.display = 'none';
+                resultsBox.classList.add('show');
+
+                gradeBadge.className = 'audit-grade-badge ' + gradeClass(data.grade);
+                gradeBadge.textContent = data.grade || '—';
+                checkedUrlEl.textContent = data.finalUrl || data.url || '';
+                scoreNumEl.textContent = String(data.score ?? 0);
+
+                metaPillsEl.innerHTML = [
+                    `<span class="audit-meta-chip ${data.httpsEnabled ? 'ok' : 'warn'}">${data.httpsEnabled ? 'HTTPS Enabled' : 'No HTTPS'}</span>`,
+                    `<span class="audit-meta-chip">HTTP ${escapeHtml(String(data.statusCode ?? '—'))}</span>`,
+                    `<span class="audit-meta-chip">${escapeHtml(String(data.latencyMs ?? 0))} ms</span>`,
+                    data.redirects ? `<span class="audit-meta-chip">${escapeHtml(String(data.redirects))} redirect${data.redirects > 1 ? 's' : ''}</span>` : '',
+                    data.serverHeader ? `<span class="audit-meta-chip">${escapeHtml(data.serverHeader)}</span>` : ''
+                ].filter(Boolean).join('');
+
+                headersListEl.innerHTML = (data.headers || []).map(h => `
+                    <div class="audit-row">
+                        <div style="min-width:0;">
+                            <div style="font-weight:600;color:var(--text);">${escapeHtml(h.name)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);word-break:break-word;margin-top:2px;">
+                                ${h.present ? escapeHtml(h.value || 'Configured') : escapeHtml(h.recommendation || 'Missing header')}
+                            </div>
+                        </div>
+                        <span class="audit-status-tag ${h.present ? 'pass' : 'miss'}">${h.present ? 'PASS' : 'MISS'}</span>
+                    </div>
+                `).join('');
+
+                const seo = data.seo || {};
+                const seoRows = [
+                    { label: 'Title Tag', ok: Boolean(seo.title), val: seo.title || 'Missing <title> tag' },
+                    { label: 'Meta Description', ok: Boolean(seo.description), val: seo.description || 'Missing meta description' },
+                    { label: 'OpenGraph (og:title)', ok: Boolean(seo.ogTitle), val: seo.ogTitle || 'Missing og:title preview tag' },
+                    { label: 'Mobile Viewport', ok: Boolean(seo.hasViewport), val: seo.hasViewport ? 'Configured for mobile screens' : 'Missing viewport meta tag' },
+                    { label: 'Canonical Link', ok: Boolean(seo.hasCanonical), val: seo.hasCanonical ? 'Canonical URL declared' : 'Optional canonical link not set' }
+                ];
+                seoListEl.innerHTML = seoRows.map(r => `
+                    <div class="audit-row">
+                        <div style="min-width:0;">
+                            <div style="font-weight:600;color:var(--text);">${escapeHtml(r.label)}</div>
+                            <div style="font-size:11.5px;color:var(--text-muted);word-break:break-word;margin-top:2px;">${escapeHtml(r.val)}</div>
+                        </div>
+                        <span class="audit-status-tag ${r.ok ? 'pass' : 'miss'}">${r.ok ? 'OK' : 'WARN'}</span>
+                    </div>
+                `).join('');
+
+                const recs = Array.isArray(data.recommendations) && data.recommendations.length
+                    ? data.recommendations
+                    : ['Great baseline posture! All key HTTPS, security header, and core SEO checks look solid.'];
+                recsListEl.innerHTML = recs.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+            }
+
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const rawUrl = urlInput.value.trim();
+                if (!rawUrl) {
+                    errBox.textContent = 'Please enter a website URL (e.g. https://example.com).';
+                    errBox.style.display = 'block';
+                    return;
+                }
+                errBox.style.display = 'none';
+                resultsBox.classList.remove('show');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Auditing...';
+
+                try {
+                    const res = await fetch('/api/tools/site-audit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ url: rawUrl })
+                    });
+                    const data = await safeReadJson(res);
+                    if (!res.ok) throw new Error(data.error || 'Could not audit that website.');
+                    renderAudit(data);
+                    showToast(`Audit complete — Grade ${data.grade} (${data.score}/100)`);
+                } catch (err) {
+                    errBox.textContent = err?.message || 'Unable to reach that website right now.';
+                    errBox.style.display = 'block';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Run Live Audit';
+                }
+            });
+
+            copyBtn?.addEventListener('click', () => {
+                if (!lastAudit) return;
+                const lines = [
+                    `Website Security & SEO Audit — Meet Patel`,
+                    `URL: ${lastAudit.finalUrl || lastAudit.url}`,
+                    `Grade: ${lastAudit.grade} (${lastAudit.score}/100) | HTTP ${lastAudit.statusCode} | ${lastAudit.latencyMs}ms | HTTPS: ${lastAudit.httpsEnabled ? 'Yes' : 'No'}`,
+                    '',
+                    'Security Headers:',
+                    ...(lastAudit.headers || []).map(h => `- [${h.present ? 'PASS' : 'MISS'}] ${h.name}`),
+                    '',
+                    'Recommendations:',
+                    ...(lastAudit.recommendations || ['No urgent gaps found.']).map(r => `- ${r}`)
+                ];
+                copyText(lines.join('\n'), 'Audit report copied to clipboard!');
+            });
+
+            quoteBtn?.addEventListener('click', () => {
+                if (lastAudit) {
+                    const siteField = document.getElementById('payWebsiteUrl');
+                    const notesField = document.getElementById('payNotes');
+                    if (siteField) siteField.value = lastAudit.finalUrl || lastAudit.url || '';
+                    if (notesField) {
+                        const missing = (lastAudit.headers || []).filter(h => !h.present).map(h => h.name).join(', ');
+                        notesField.value = `Live Audit Fix Request — Score ${lastAudit.score}/100 (Grade ${lastAudit.grade}).${missing ? ' Missing: ' + missing : ''}`;
+                        notesField.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                }
+                document.querySelector('#pricing')?.scrollIntoView({ behavior: 'smooth' });
+                showToast('Audit details pre-filled in Billing section.');
+            });
+        })();
+
+        /* =========================================================
+           BACK-TO-TOP FLOATING CONTROL
+        ========================================================= */
+        (() => {
+            const topBtn = document.getElementById('backToTopBtn');
+            if (!topBtn) return;
+            const syncTopBtn = () => {
+                topBtn.classList.toggle('visible', window.scrollY > 520);
+            };
+            window.addEventListener('scroll', syncTopBtn, { passive: true });
+            syncTopBtn();
+            topBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        })();
+
+        /* =========================================================
+           MAIN SITE INTERACTIVE SUITE (IST CLOCK, READINESS CHECK,
+           CASE STUDY ARROWS, VCARD, CONTACT TOPICS & DRAFT AUTOSAVE)
+        ========================================================= */
+        (() => {
+            // 1. Live Ahmedabad (IST) clock
+            const clockEl = document.getElementById('heroIstClock');
+            if (clockEl) {
+                const tickIst = () => {
+                    try {
+                        const t = new Intl.DateTimeFormat('en-IN', {
+                            timeZone: 'Asia/Kolkata',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true
+                        }).format(new Date());
+                        clockEl.textContent = `IST ${t.toUpperCase()}`;
+                    } catch {
+                        clockEl.textContent = 'Ahmedabad, IST';
+                    }
+                };
+                tickIst();
+                setInterval(tickIst, 30000);
+            }
+
+            // 2. Hero "Audit Any Website" quick action
+            document.getElementById('heroAuditShortcutBtn')?.addEventListener('click', () => {
+                activateToolTab('site-audit');
+                document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' });
+                setTimeout(() => document.getElementById('siteAuditUrlInput')?.focus(), 380);
+            });
+
+            // 3. Keyboard left/right arrows inside Case Study Modal
+            document.addEventListener('keydown', e => {
+                const pm = document.getElementById('projectModal');
+                if (!pm || !pm.classList.contains('open')) return;
+                if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+                if (e.key === 'ArrowRight') document.getElementById('pmNextBtn')?.click();
+                if (e.key === 'ArrowLeft') document.getElementById('pmPrevBtn')?.click();
+            });
+
+            // 4. Interactive Security Readiness Self-Check
+            const grid = document.getElementById('secReadinessGrid');
+            const pctEl = document.getElementById('secReadinessPct');
+            const verdictEl = document.getElementById('secReadinessVerdict');
+            const fillEl = document.getElementById('secReadinessFill');
+            if (grid) {
+                const boxes = Array.from(grid.querySelectorAll('input[type="checkbox"]'));
+                const syncReadiness = () => {
+                    let done = 0;
+                    boxes.forEach(cb => {
+                        const tile = cb.closest('.sec-check-tile');
+                        if (tile) tile.classList.toggle('checked', cb.checked);
+                        if (cb.checked) done++;
+                    });
+                    const pct = Math.round((done / boxes.length) * 100);
+                    if (pctEl) pctEl.textContent = `${pct}%`;
+                    if (fillEl) fillEl.style.width = `${pct}%`;
+                    if (verdictEl) {
+                        const label = pct === 100 ? 'Hardened baseline' : pct >= 67 ? 'Good — close remaining gaps' : pct >= 34 ? 'Needs hardening' : 'High exposure — review recommended';
+                        verdictEl.textContent = `${done} of ${boxes.length} active · ${label}`;
+                    }
+                };
+                boxes.forEach(cb => cb.addEventListener('change', syncReadiness));
+                syncReadiness();
+
+                document.getElementById('secReadinessAuditBtn')?.addEventListener('click', () => {
+                    activateToolTab('site-audit');
+                    document.getElementById('tools')?.scrollIntoView({ behavior: 'smooth' });
+                    setTimeout(() => document.getElementById('siteAuditUrlInput')?.focus(), 380);
+                });
+
+                document.getElementById('secReadinessBookBtn')?.addEventListener('click', () => {
+                    const missing = boxes.filter(cb => !cb.checked).map(cb => cb.value);
+                    const subj = document.getElementById('cfSubject');
+                    const msg = document.getElementById('cfMessage');
+                    if (subj) subj.value = 'Security Hardening & VAPT Inquiry';
+                    if (msg) {
+                        msg.value = missing.length
+                            ? `Hi Meet, I completed the security readiness self-check and would like help hardening:\n- ${missing.join('\n- ')}`
+                            : 'Hi Meet, I would like a deeper OWASP VAPT review and penetration test for my website.';
+                        msg.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                    showToast('Security gaps added to your inquiry message!');
+                });
+            }
+
+            // 5. Download Contact vCard (.vcf)
+            document.getElementById('downloadVcardBtn')?.addEventListener('click', () => {
+                const origin = window.location.origin;
+                const vcf = [
+                    'BEGIN:VCARD',
+                    'VERSION:3.0',
+                    'FN:Meet Patel',
+                    'N:Patel;Meet;;;',
+                    'TITLE:Full-Stack, AI & Cybersecurity Engineer',
+                    'EMAIL;TYPE=INTERNET:mitpatel24112007@gmail.com',
+                    `URL:${origin}`,
+                    'ADR;TYPE=HOME:;;Ahmedabad;Gujarat;;India',
+                    'NOTE:GitHub: https://github.com/mit2411',
+                    'END:VCARD'
+                ].join('\r\n');
+                const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Meet_Patel.vcf';
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Contact card (Meet_Patel.vcf) downloaded!');
+            });
+
+            // 6. Contact Quick Topic Chips + Character Counter + Local Draft Autosave
+            const cfName = document.getElementById('cfName');
+            const cfEmail = document.getElementById('cfEmail');
+            const cfSubject = document.getElementById('cfSubject');
+            const cfMessage = document.getElementById('cfMessage');
+            const charCount = document.getElementById('cfCharCount');
+            const draftStatus = document.getElementById('cfDraftStatus');
+            const DRAFT_KEY = 'meet_contact_draft_v1';
+
+            const updateCharCount = () => {
+                if (charCount && cfMessage) {
+                    charCount.textContent = `${cfMessage.value.length} / 1500`;
+                }
+            };
+
+            const saveDraft = () => {
+                try {
+                    const data = {
+                        name: cfName?.value || '',
+                        email: cfEmail?.value || '',
+                        subject: cfSubject?.value || '',
+                        message: cfMessage?.value || ''
+                    };
+                    if (data.name || data.email || data.subject || data.message) {
+                        localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
+                        if (draftStatus) draftStatus.textContent = 'Draft saved locally';
+                    } else {
+                        localStorage.removeItem(DRAFT_KEY);
+                        if (draftStatus) draftStatus.textContent = 'Draft auto-saves locally';
+                    }
+                } catch {}
+            };
+
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (raw) {
+                    const saved = JSON.parse(raw);
+                    if (cfName && !cfName.value && saved.name) cfName.value = saved.name;
+                    if (cfEmail && !cfEmail.value && saved.email) cfEmail.value = saved.email;
+                    if (cfSubject && !cfSubject.value && saved.subject) cfSubject.value = saved.subject;
+                    if (cfMessage && !cfMessage.value && saved.message) cfMessage.value = saved.message;
+                    if (draftStatus && (saved.subject || saved.message)) draftStatus.textContent = 'Restored unsent draft';
+                }
+            } catch {}
+            updateCharCount();
+
+            [cfName, cfEmail, cfSubject, cfMessage].forEach(el => {
+                el?.addEventListener('input', () => {
+                    updateCharCount();
+                    saveDraft();
+                });
+            });
+
+            document.querySelectorAll('#contactTopicChips [data-topic]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#contactTopicChips .preset-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    if (cfSubject) {
+                        cfSubject.value = btn.dataset.topic || '';
+                        cfSubject.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
+                    cfMessage?.focus();
+                });
+            });
         })();
     </script>
 </body>

@@ -1,7 +1,9 @@
 import 'dotenv/config';
 import crypto from 'crypto';
+import dns from 'dns/promises';
 import express, { type Request } from 'express';
 import fs from 'fs';
+import net from 'net';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { ensurePortfolioSchema, isDatabaseConfigured } from './src/db/index.ts';
@@ -1203,6 +1205,282 @@ app.get(['/invoice/:invoiceNumber/pdf', '/api/invoice/:invoiceNumber/pdf'], asyn
   } catch (error) {
     console.error('Invoice PDF generation error:', error);
     res.status(500).send('Unable to generate invoice PDF right now.');
+  }
+});
+
+// =========================================================
+// LIVE WEBSITE SECURITY & SEO AUDITOR (SSRF-HARDENED)
+// =========================================================
+function isPrivateOrReservedIp(rawIp: string): boolean {
+  const ip = rawIp.toLowerCase().replace(/^::ffff:/, '');
+  if (net.isIPv4(ip)) {
+    const parts = ip.split('.').map(Number);
+    if (parts.length !== 4 || parts.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true;
+    if (a === 100 && b >= 64 && b <= 127) return true;
+    if (a === 169 && b === 254) return true;
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a >= 224) return true;
+    return false;
+  }
+  if (net.isIPv6(ip)) {
+    if (ip === '::' || ip === '::1') return true;
+    if (ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80') || ip.startsWith('ff')) {
+      return true;
+    }
+    return false;
+  }
+  return true;
+}
+
+async function assertSafePublicUrl(rawUrl: string): Promise<URL> {
+  let candidate = rawUrl.trim();
+  if (!candidate) throw new Error('Please enter a public website URL.');
+  if (/^(javascript|data|file|vbscript):/i.test(candidate)) {
+    throw new Error('Only http:// and https:// URLs are supported.');
+  }
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(candidate) && !/^https?:\/\//i.test(candidate)) {
+    throw new Error('Only http:// and https:// URLs are supported.');
+  }
+  if (!/^https?:\/\//i.test(candidate)) candidate = `https://${candidate}`;
+  let parsed: URL;
+  try {
+    parsed = new URL(candidate);
+  } catch {
+    throw new Error('Please enter a valid website URL (e.g. https://example.com).');
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Only http:// and https:// URLs are supported.');
+  }
+  if (parsed.username || parsed.password) {
+    throw new Error('URLs with embedded credentials are not allowed.');
+  }
+  const host = parsed.hostname.toLowerCase();
+  if (
+    !host ||
+    host === 'localhost' ||
+    host.endsWith('.localhost') ||
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
+  ) {
+    throw new Error('Private or localhost addresses cannot be audited.');
+  }
+  if (net.isIP(host)) {
+    if (isPrivateOrReservedIp(host)) {
+      throw new Error('Private or reserved IP addresses cannot be audited.');
+    }
+    return parsed;
+  }
+  const records = await dns.lookup(host, { all: true });
+  if (!records.length) {
+    throw new Error('Domain could not be resolved.');
+  }
+  for (const rec of records) {
+    if (isPrivateOrReservedIp(rec.address)) {
+      throw new Error('Target domain resolves to a private network address.');
+    }
+  }
+  return parsed;
+}
+
+function extractMetaMatch(html: string, regex: RegExp): string {
+  const m = html.match(regex);
+  return m && m[1] ? m[1].replace(/\s+/g, ' ').trim().slice(0, 180) : '';
+}
+
+app.post('/api/tools/site-audit', async (req, res) => {
+  try {
+    const rawUrl = typeof req.body?.url === 'string' ? req.body.url.trim().slice(0, 280) : '';
+    let currentUrl = await assertSafePublicUrl(rawUrl);
+
+    const startedAt = Date.now();
+    let finalResponse: Response | null = null;
+    let redirects = 0;
+
+    while (redirects <= 2) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 7000);
+      try {
+        const resp = await fetch(currentUrl.toString(), {
+          method: 'GET',
+          redirect: 'manual',
+          signal: controller.signal,
+          headers: {
+            'User-Agent': 'MeetPatelSiteAuditor/1.0 (+https://vercel.app)',
+            Accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.1',
+          },
+        });
+        if (resp.status >= 300 && resp.status < 400 && resp.headers.get('location')) {
+          const loc = resp.headers.get('location')!;
+          if (redirects >= 2) {
+            finalResponse = resp;
+            break;
+          }
+          const nextUrl = new URL(loc, currentUrl);
+          currentUrl = await assertSafePublicUrl(nextUrl.toString());
+          redirects++;
+          continue;
+        }
+        finalResponse = resp;
+        break;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    if (!finalResponse) {
+      res.status(502).json({ error: 'Unable to reach that website right now.' });
+      return;
+    }
+
+    const latencyMs = Date.now() - startedAt;
+    const httpsEnabled = currentUrl.protocol === 'https:';
+    const contentType = finalResponse.headers.get('content-type') || '';
+
+    // Cap HTML body read to 128 KB
+    let htmlSnippet = '';
+    if (/text\/html|application\/xhtml/i.test(contentType) && finalResponse.body) {
+      const reader = finalResponse.body.getReader();
+      const decoder = new TextDecoder();
+      let bytesRead = 0;
+      while (bytesRead < 131072) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          bytesRead += value.byteLength;
+          htmlSnippet += decoder.decode(value, { stream: true });
+        }
+      }
+      reader.cancel().catch(() => {});
+    }
+
+    const headerChecks = [
+      {
+        name: 'Strict-Transport-Security (HSTS)',
+        key: 'strict-transport-security',
+        points: 18,
+        tip: 'Add HSTS to enforce HTTPS-only connections in browsers.',
+      },
+      {
+        name: 'Content-Security-Policy (CSP)',
+        key: 'content-security-policy',
+        points: 18,
+        tip: 'Define a strict CSP header to mitigate XSS and script injection.',
+      },
+      {
+        name: 'X-Content-Type-Options',
+        key: 'x-content-type-options',
+        points: 12,
+        tip: 'Set X-Content-Type-Options: nosniff to prevent MIME sniffing.',
+      },
+      {
+        name: 'X-Frame-Options',
+        key: 'x-frame-options',
+        points: 10,
+        tip: 'Set DENY or SAMEORIGIN (or CSP frame-ancestors) against clickjacking.',
+      },
+      {
+        name: 'Referrer-Policy',
+        key: 'referrer-policy',
+        points: 8,
+        tip: 'Use strict-origin-when-cross-origin to reduce referrer leakage.',
+      },
+      {
+        name: 'Permissions-Policy',
+        key: 'permissions-policy',
+        points: 6,
+        tip: 'Restrict unused browser features like camera, mic, or geolocation.',
+      },
+    ];
+
+    let score = httpsEnabled ? 18 : 0;
+    const recommendations: string[] = [];
+    if (!httpsEnabled) {
+      recommendations.push('Enable HTTPS / SSL certificate and redirect HTTP traffic to HTTPS.');
+    }
+
+    const headers = headerChecks.map((hc) => {
+      const value = (finalResponse!.headers.get(hc.key) || '').trim();
+      const present = Boolean(value);
+      if (present) {
+        score += hc.points;
+      } else {
+        recommendations.push(hc.tip);
+      }
+      return {
+        name: hc.name,
+        present,
+        value: value ? value.slice(0, 120) : '',
+        recommendation: present ? 'Configured' : hc.tip,
+      };
+    });
+
+    const title = extractMetaMatch(htmlSnippet, /<title[^>]*>([\s\S]*?)<\/title>/i);
+    const description =
+      extractMetaMatch(
+        htmlSnippet,
+        /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["'][^>]*>/i,
+      ) ||
+      extractMetaMatch(
+        htmlSnippet,
+        /<meta[^>]+content=["']([^"']*)["'][^>]+name=["']description["'][^>]*>/i,
+      );
+    const ogTitle =
+      extractMetaMatch(
+        htmlSnippet,
+        /<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']*)["'][^>]*>/i,
+      ) ||
+      extractMetaMatch(
+        htmlSnippet,
+        /<meta[^>]+content=["']([^"']*)["'][^>]+property=["']og:title["'][^>]*>/i,
+      );
+    const hasViewport = /<meta[^>]+name=["']viewport["']/i.test(htmlSnippet);
+    const hasCanonical = /<link[^>]+rel=["']canonical["']/i.test(htmlSnippet);
+
+    if (title) score += 3;
+    else recommendations.push('Add a clear <title> tag for SEO and browser tabs.');
+    if (description) score += 3;
+    else recommendations.push('Add a <meta name="description"> tag for search snippets.');
+    if (ogTitle) score += 2;
+    else recommendations.push('Add OpenGraph (og:title) tags for rich WhatsApp/social previews.');
+    if (hasViewport) score += 2;
+    else recommendations.push('Add a responsive <meta name="viewport"> tag for mobile screens.');
+
+    score = Math.min(100, Math.max(0, score));
+    const grade =
+      score >= 92 ? 'A+' : score >= 82 ? 'A' : score >= 68 ? 'B' : score >= 52 ? 'C' : score >= 36 ? 'D' : 'F';
+
+    res.json({
+      url: rawUrl,
+      finalUrl: currentUrl.toString(),
+      statusCode: finalResponse.status,
+      latencyMs,
+      httpsEnabled,
+      redirects,
+      serverHeader: (finalResponse.headers.get('server') || '').slice(0, 60),
+      score,
+      grade,
+      headers,
+      seo: {
+        title,
+        description,
+        ogTitle,
+        hasViewport,
+        hasCanonical,
+      },
+      recommendations: recommendations.slice(0, 6),
+      checkedAt: new Date().toISOString(),
+    });
+  } catch (error) {
+    const isAbort = error instanceof Error && error.name === 'AbortError';
+    const msg = isAbort
+      ? 'Website took too long to respond (timeout after 7s).'
+      : error instanceof Error
+        ? error.message
+        : 'Unable to audit that website right now.';
+    res.status(400).json({ error: msg });
   }
 });
 

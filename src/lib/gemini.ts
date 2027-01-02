@@ -23,7 +23,7 @@ Provide accurate, technical, concise, and actionable answers grounded strictly i
 PROFILE & EDUCATION:
 - Name: Meet Patel
 - Role: Full-Stack Software Engineer, Applied AI Builder & Advanced Cybersecurity Specialist
-- Education: B.Tech Computer Science & Engineering, GLS University (2025 Cohort), Ahmedabad, Gujarat, India
+- Education: B.Tech Computer Science & Engineering, GLS University (2029 Cohort), Ahmedabad, Gujarat, India
 - Contact: mitpatel24112007@gmail.com | GitHub: https://github.com/mit2411
 
 SHIPPED LIVE PRODUCTS (6):
