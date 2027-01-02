@@ -21,8 +21,19 @@ export async function logOut() {
   return signOut(auth);
 }
 
+async function waitForAuthReadySafe(timeoutMs = 1500): Promise<void> {
+  try {
+    await Promise.race([
+      auth.authStateReady(),
+      new Promise<void>((resolve) => setTimeout(resolve, timeoutMs)),
+    ]);
+  } catch {
+    // Ignore Firebase readiness errors in restricted iframes / domains
+  }
+}
+
 export async function authFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  await auth.authStateReady();
+  await waitForAuthReadySafe(2500);
   const user = auth.currentUser;
   if (!user) {
     throw new Error('Please sign in first.');
@@ -37,13 +48,23 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
 }
 
 export async function optionalAuthFetch(input: string, init: RequestInit = {}): Promise<Response> {
-  await auth.authStateReady();
-  const user = auth.currentUser;
   const headers = new Headers(init.headers);
-  if (user) {
-    const token = await user.getIdToken();
-    headers.set('Authorization', `Bearer ${token}`);
+  try {
+    await waitForAuthReadySafe(1200);
+    const user = auth.currentUser;
+    if (user) {
+      const token = await Promise.race([
+        user.getIdToken(),
+        new Promise<string>((_, reject) => setTimeout(() => reject(new Error('timeout')), 1500)),
+      ]);
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+    }
+  } catch {
+    // Never block public submissions (payments, bookings, contact) if Firebase Auth fails or stalls
   }
+
   if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }

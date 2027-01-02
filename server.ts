@@ -1,8 +1,10 @@
 import 'dotenv/config';
 import crypto from 'crypto';
 import express, { type Request } from 'express';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { ensurePortfolioSchema, isDatabaseConfigured } from './src/db/index.ts';
 import {
   cancelOwnBooking,
   confirmBooking,
@@ -60,12 +62,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = process.env.VERCEL ? process.cwd() : __dirname;
 
-// Build browser Firebase Auth module dynamically in local/AI Studio dev only (Vercel uses build output)
-if (!process.env.VERCEL) {
+// Build browser Firebase Auth module dynamically in local/AI Studio dev only (when source file exists)
+const clientAuthEntry = path.join(ROOT_DIR, 'src/client/firebase-client.ts');
+if (!process.env.VERCEL && fs.existsSync(clientAuthEntry)) {
   try {
     const esbuild = await import('esbuild');
     esbuild.buildSync({
-      entryPoints: [path.join(ROOT_DIR, 'src/client/firebase-client.ts')],
+      entryPoints: [clientAuthEntry],
       bundle: true,
       outfile: path.join(ROOT_DIR, 'public/firebase-client.js'),
       format: 'esm',
@@ -83,6 +86,53 @@ const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '128kb' }));
 app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+
+// Health diagnostics endpoint (non-sensitive configuration check for AI Studio & Vercel)
+app.get('/api/health', async (_req, res) => {
+  const dbConfigured = isDatabaseConfigured();
+  let dbConnected = false;
+  let dbError = '';
+  if (dbConfigured) {
+    try {
+      await ensurePortfolioSchema();
+      dbConnected = true;
+    } catch (err) {
+      dbError = err instanceof Error ? err.message : 'Database connection error';
+    }
+  } else {
+    dbError = 'Missing SQL_HOST/SQL_USER/SQL_PASSWORD/SQL_DB_NAME or DATABASE_URL';
+  }
+  const wa = dbConnected ? await getEffectiveWhatsappNumber().catch(() => ({ number: '', source: 'unset' as const })) : { number: '', source: 'unset' as const };
+  res.status(dbConnected ? 200 : 503).json({
+    ok: dbConnected,
+    databaseConfigured: dbConfigured,
+    databaseConnected: dbConnected,
+    databaseError: dbError || undefined,
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    dbPortalConfigured: Boolean(process.env.DB_PORTAL_PASSWORD),
+    whatsappConfigured: Boolean(wa.number),
+    whatsappSource: wa.source,
+    vercel: Boolean(process.env.VERCEL),
+  });
+});
+
+// Ensure tables exist lazily on DB-backed API and invoice routes
+app.use(['/api', '/invoice'], async (req, res, next) => {
+  if (req.path === '/health' || req.path === '/ai/status' || req.path === '/payments/config') {
+    next();
+    return;
+  }
+  try {
+    await ensurePortfolioSchema();
+    next();
+  } catch (error) {
+    const msg =
+      error instanceof Error
+        ? error.message
+        : 'Database unavailable. Check SQL_HOST / DATABASE_URL environment variables.';
+    res.status(503).json({ error: msg });
+  }
+});
 
 function getRequestBaseUrl(req: Request): string {
   const protoHeader = req.headers['x-forwarded-proto'];
@@ -805,26 +855,37 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
     const cleanEmail = typeof clientEmail === 'string' ? clientEmail.trim().slice(0, 160) : '';
     const cleanPhone = typeof clientPhone === 'string' ? clientPhone.trim().slice(0, 30) : '';
     const cleanProject = typeof projectTitle === 'string' ? projectTitle.trim().slice(0, 160) : '';
-    const cleanPackage = typeof packageName === 'string' ? packageName.trim().slice(0, 100) : '';
+    const cleanPackage =
+      typeof packageName === 'string' && packageName.trim()
+        ? packageName.trim().slice(0, 100)
+        : 'Custom Website Service';
     const cleanCurrency = currency === 'USD' ? 'USD' : 'INR';
     const cleanMethod = paymentMethod === 'PayPal' ? 'PayPal' : 'UPI';
-    const numericAmount = Math.round(Number(amount));
+    const rawAmountNum = Number(String(amount ?? '').replace(/[,₹$\s]/g, ''));
+    const numericAmount = Math.round(rawAmountNum);
     const cleanRef =
-      typeof transactionRef === 'string' ? transactionRef.trim().slice(0, 80) : '';
+      typeof transactionRef === 'string' ? transactionRef.replace(/\s+/g, ' ').trim().slice(0, 80) : '';
     const cleanNotes = typeof notes === 'string' ? notes.trim().slice(0, 600) : '';
 
-    if (
-      !cleanName ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
-      !cleanProject ||
-      !cleanPackage ||
-      !Number.isFinite(numericAmount) ||
-      numericAmount < 1 ||
-      numericAmount > 10000000 ||
-      !/^[a-zA-Z0-9._:/-]{4,80}$/.test(cleanRef)
-    ) {
+    if (!cleanName) {
+      res.status(400).json({ error: 'Please enter your full or business name.' });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      res.status(400).json({ error: 'Please enter a valid email address to receive your invoice.' });
+      return;
+    }
+    if (!cleanProject) {
+      res.status(400).json({ error: 'Please enter your website or project name.' });
+      return;
+    }
+    if (!Number.isFinite(numericAmount) || numericAmount < 1 || numericAmount > 10000000) {
+      res.status(400).json({ error: 'Please enter a valid payment amount (minimum 1).' });
+      return;
+    }
+    if (!/^[a-zA-Z0-9\s._:/#+-]{3,80}$/.test(cleanRef)) {
       res.status(400).json({
-        error: 'Please fill Name, Email, Project Name, valid Amount, and a valid UTR / Transaction Reference ID.',
+        error: 'Please enter a valid UTR / UPI Ref / PayPal Transaction ID (at least 3 characters).',
       });
       return;
     }
