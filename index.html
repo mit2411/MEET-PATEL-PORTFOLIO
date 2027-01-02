@@ -5956,12 +5956,27 @@
 
         async function safeReadJson(res) {
             const rawText = await res.text();
-            if (!rawText) return {};
+            if (!rawText) {
+                return res.ok ? {} : { error: `Server returned HTTP ${res.status}. Please check server and database setup.` };
+            }
             try {
                 return JSON.parse(rawText);
             } catch {
                 return { error: `Server returned HTTP ${res.status}. Please check database connection or try again.` };
             }
+        }
+
+        function buildFallbackProfile(user) {
+            if (!user) return null;
+            const email = user.email || '';
+            return {
+                uid: user.uid,
+                email,
+                displayName: user.displayName || (email ? email.split('@')[0] : 'Account'),
+                photoUrl: user.photoURL || '',
+                isAdmin: email.toLowerCase() === 'mitpatel24112007@gmail.com',
+                clientOnly: true,
+            };
         }
 
         async function handleSignIn() {
@@ -5970,8 +5985,12 @@
                 return;
             }
             try {
-                await window.PortfolioAuth.signInWithGoogle();
-                showToast('Signed in successfully');
+                const cred = await window.PortfolioAuth.signInWithGoogle();
+                if (cred && cred.user) {
+                    updateAuthUI(buildFallbackProfile(cred.user));
+                }
+                const label = cred?.user?.displayName || cred?.user?.email || 'Account';
+                showToast(`Signed in as ${label}`);
             } catch (err) {
                 console.error('Sign in failed:', err);
                 const code = String(err?.code || err?.message || '');
@@ -6060,7 +6079,7 @@
 
             try {
                 const res = await window.PortfolioAuth.authFetch('/api/bookings');
-                const data = await res.json();
+                const data = await safeReadJson(res);
                 if (!res.ok) throw new Error(data.error || 'Failed to load bookings');
 
                 cachedBookings = data.bookings || [];
@@ -6073,7 +6092,7 @@
                     document.getElementById('adminInboxSection').style.display = 'none';
                 }
             } catch (err) {
-                listEl.innerHTML = `<div style="font-size:13px;color:var(--error);">${escapeHtml(err.message)}</div>`;
+                listEl.innerHTML = `<div style="font-size:13px;color:var(--text-secondary);">${escapeHtml(err.message)}</div>`;
             }
 
             loadUserPaymentsPortal();
@@ -6085,7 +6104,11 @@
             if (!section || !listEl || !currentProfile || !window.PortfolioAuth) return;
             try {
                 const res = await window.PortfolioAuth.authFetch('/api/payments/my');
-                const data = await res.json();
+                const data = await safeReadJson(res);
+                if (!res.ok) {
+                    section.style.display = 'none';
+                    return;
+                }
                 const items = data.payments || [];
                 if (!items.length) {
                     section.style.display = 'none';
@@ -6127,7 +6150,7 @@
             const box = document.getElementById('adminMessagesList');
             try {
                 const res = await window.PortfolioAuth.authFetch('/api/messages');
-                const data = await res.json();
+                const data = await safeReadJson(res);
                 if (!res.ok) throw new Error(data.error || 'Failed to load messages');
 
                 const msgs = data.messages || [];
@@ -6320,7 +6343,7 @@
                     method: 'PATCH',
                     body: JSON.stringify({ adminNote }),
                 });
-                const data = await res.json();
+                const data = await safeReadJson(res);
                 if (!res.ok) throw new Error(data.error || 'Confirm failed');
                 await dispatchConfirmationEmail(data.booking, btnEl);
             } catch (err) {
@@ -6337,7 +6360,7 @@
                     method: 'PATCH',
                     body: JSON.stringify({ adminNote }),
                 });
-                const data = await res.json();
+                const data = await safeReadJson(res);
                 if (!res.ok) throw new Error(data.error || 'Decline failed');
                 showToast('Booking declined');
                 await loadBookingsPortal();
@@ -6353,7 +6376,7 @@
                 const res = await window.PortfolioAuth.authFetch(`/api/bookings/${bookingId}/cancel`, {
                     method: 'PATCH',
                 });
-                const data = await res.json();
+                const data = await safeReadJson(res);
                 if (!res.ok) throw new Error(data.error || 'Cancel failed');
                 showToast('Booking request cancelled');
                 await loadBookingsPortal();
@@ -6441,9 +6464,11 @@
                     updateAuthUI(null);
                     return;
                 }
+                // Update visible website UI immediately from Firebase Auth user
+                updateAuthUI(buildFallbackProfile(user));
                 try {
                     const res = await window.PortfolioAuth.authFetch('/api/me');
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     if (res.ok && data.user) {
                         updateAuthUI(data.user);
                     }
@@ -6471,7 +6496,7 @@
                 if (!chosen) return;
                 try {
                     const res = await fetch(`/api/bookings/availability?date=${encodeURIComponent(chosen)}`);
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     const confirmedSet = new Set(data.confirmedTimes || []);
                     const pendingSet = new Set(data.pendingTimes || []);
 
@@ -6531,7 +6556,7 @@
                     body: JSON.stringify(payload),
                 });
                 const data = await safeReadJson(res);
-                if (!res.ok) throw new Error(data.error || 'Booking failed');
+                if (!res.ok) throw new Error(data.error || `Booking failed (HTTP ${res.status})`);
 
                 lastBooking = data.booking;
                 form.reset();
@@ -6592,7 +6617,7 @@
                 });
                 const data = await safeReadJson(res);
                 if (!res.ok) {
-                    throw new Error(data.error || 'Could not store message');
+                    throw new Error(data.error || `Could not store message (HTTP ${res.status})`);
                 }
 
                 if (window.emailjs) {
@@ -7208,7 +7233,7 @@
             async function checkAiReadiness() {
                 try {
                     const res = await fetch('/api/ai/status');
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     setupNoticeEl.style.display = data.configured ? 'none' : 'block';
                     modalBadgeEl.textContent = data.configured
                         ? `AI Engineering & Security Concierge · ${data.model} Live`
@@ -7557,7 +7582,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ adminNote: '' })
                     });
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     if (!res.ok) throw new Error(data.error || 'Confirm failed');
 
                     if (window.emailjs) {
@@ -7608,7 +7633,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ adminNote: '' })
                     });
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     if (!res.ok) throw new Error(data.error || 'Decline failed');
                     showToast('Booking declined');
                     await loadDatabaseSnapshot();
@@ -8002,6 +8027,11 @@
                 gateError.style.display = 'none';
                 const p1 = document.getElementById('dbSetupPass1').value;
                 const p2 = document.getElementById('dbSetupPass2').value;
+                if (p1.length < 6 || p1.length > 128) {
+                    gateError.style.display = 'block';
+                    gateError.textContent = 'Password must be between 6 and 128 characters.';
+                    return;
+                }
                 if (p1 !== p2) {
                     gateError.style.display = 'block';
                     gateError.textContent = 'Passwords do not match.';
@@ -8009,7 +8039,7 @@
                 }
                 const btn = document.getElementById('dbSetupSubmitBtn');
                 btn.disabled = true;
-                btn.textContent = 'Saving to Cloud SQL...';
+                btn.textContent = 'Saving to Database...';
                 try {
                     const res = await fetch('/api/admin/database/setup', {
                         method: 'POST',
@@ -8017,14 +8047,32 @@
                         body: JSON.stringify({ password: p1 })
                     });
                     const data = await safeReadJson(res);
-                    if (!res.ok) throw new Error(data.error || 'Setup failed');
+                    if (res.status === 409) {
+                        // Password already exists via env or prior setup — try unlocking directly with the entered password
+                        const unlockRes = await fetch('/api/admin/database/unlock', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ password: p1 })
+                        });
+                        const unlockData = await safeReadJson(unlockRes);
+                        if (unlockRes.ok && unlockData.token) {
+                            dbPortalToken = unlockData.token;
+                            setupForm.reset();
+                            showToast('Database Portal unlocked');
+                            await loadDatabaseSnapshot();
+                            return;
+                        }
+                        await showLockScreen();
+                        throw new Error(data.error || 'Password is already configured. Please enter your database password below.');
+                    }
+                    if (!res.ok) throw new Error(data.error || `Setup failed (HTTP ${res.status})`);
                     dbPortalToken = data.token;
                     setupForm.reset();
                     showToast('Database password saved & portal unlocked');
                     await loadDatabaseSnapshot();
                 } catch (err) {
                     gateError.style.display = 'block';
-                    gateError.textContent = err.message;
+                    gateError.textContent = err.message || 'Unable to save database password.';
                 } finally {
                     btn.disabled = false;
                     btn.textContent = 'Save Password in Database & Open';
@@ -8045,7 +8093,7 @@
                         body: JSON.stringify({ password })
                     });
                     const data = await safeReadJson(res);
-                    if (!res.ok) throw new Error(data.error || 'Unlock failed');
+                    if (!res.ok) throw new Error(data.error || `Unlock failed (HTTP ${res.status})`);
                     dbPortalToken = data.token;
                     unlockForm.reset();
                     showToast('Database Portal unlocked');
@@ -8142,7 +8190,7 @@
                         method: 'POST',
                         body: JSON.stringify({ whatsappNumber })
                     });
-                    const data = await res.json();
+                    const data = await safeReadJson(res);
                     if (!res.ok) throw new Error(data.error || 'Could not save WhatsApp number');
                     showToast('WhatsApp receiving number saved to Cloud SQL');
                     await loadDatabaseSnapshot();
@@ -8189,7 +8237,7 @@
             async function refreshPaymentConfig() {
                 try {
                     const res = await fetch('/api/payments/config');
-                    if (res.ok) activePaymentConfig = await res.json();
+                    if (res.ok) activePaymentConfig = await safeReadJson(res);
                 } catch {}
             }
             window.refreshPaymentConfig = refreshPaymentConfig;
@@ -8339,7 +8387,7 @@
                         body: JSON.stringify(payload),
                     });
                     const data = await safeReadJson(res);
-                    if (!res.ok) throw new Error(data.error || 'Could not log payment');
+                    if (!res.ok) throw new Error(data.error || `Could not log payment (HTTP ${res.status})`);
 
                     const p = data.payment;
                     const sym = p.currency === 'USD' ? '$' : '₹';

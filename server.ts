@@ -892,13 +892,17 @@ app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
 
     let userId: number | null = null;
     if (req.user) {
-      const dbUser = await getOrCreateUser(
-        req.user.uid,
-        req.user.email ?? cleanEmail,
-        (req.user.name as string | undefined) ?? cleanName,
-        (req.user.picture as string | undefined) ?? '',
-      );
-      userId = dbUser.id;
+      try {
+        const dbUser = await getOrCreateUser(
+          req.user.uid,
+          req.user.email ?? cleanEmail,
+          (req.user.name as string | undefined) ?? cleanName,
+          (req.user.picture as string | undefined) ?? '',
+        );
+        userId = dbUser.id;
+      } catch (userErr) {
+        console.error('Optional user sync during payment failed (proceeding as guest):', userErr);
+      }
     }
 
     const year = new Date().getFullYear();
@@ -1272,6 +1276,17 @@ app.use(express.static(ROOT_DIR));
 
 app.use((_req, res) => {
   res.sendFile(path.join(ROOT_DIR, 'index.html'));
+});
+
+app.use((err: unknown, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('Unhandled server error:', err);
+  if (res.headersSent) return;
+  const msg = err instanceof Error ? err.message : 'Unexpected server error.';
+  if (req.path.startsWith('/api')) {
+    res.status(500).json({ error: msg });
+  } else {
+    res.status(500).send(msg);
+  }
 });
 
 if (!process.env.VERCEL) {

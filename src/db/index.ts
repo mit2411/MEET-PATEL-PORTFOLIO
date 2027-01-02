@@ -104,8 +104,8 @@ export async function ensurePortfolioSchema(): Promise<void> {
         await pool.query(`CREATE SCHEMA IF NOT EXISTS meet_portfolio;`);
       }
 
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_users (
+      const ddlStatements = [
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_users (
           id SERIAL PRIMARY KEY,
           uid TEXT NOT NULL UNIQUE,
           email TEXT NOT NULL,
@@ -113,9 +113,8 @@ export async function ensurePortfolioSchema(): Promise<void> {
           photo_url TEXT NOT NULL DEFAULT '',
           role TEXT NOT NULL DEFAULT 'user',
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_bookings (
+        );`,
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_bookings (
           id SERIAL PRIMARY KEY,
           user_id INTEGER REFERENCES meet_portfolio.mp_portfolio_users(id),
           client_name TEXT NOT NULL,
@@ -130,9 +129,8 @@ export async function ensurePortfolioSchema(): Promise<void> {
           confirmation_email_sent BOOLEAN NOT NULL DEFAULT FALSE,
           confirmed_at TIMESTAMP,
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_messages (
+        );`,
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_messages (
           id SERIAL PRIMARY KEY,
           user_id INTEGER REFERENCES meet_portfolio.mp_portfolio_users(id),
           sender_name TEXT NOT NULL,
@@ -141,25 +139,22 @@ export async function ensurePortfolioSchema(): Promise<void> {
           body TEXT NOT NULL,
           status TEXT NOT NULL DEFAULT 'unread',
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_portal_access (
+        );`,
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_portal_access (
           id SERIAL PRIMARY KEY,
           portal_key TEXT NOT NULL UNIQUE,
           password_hash TEXT NOT NULL,
           updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_settings (
+        );`,
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_settings (
           id SERIAL PRIMARY KEY,
           setting_key TEXT NOT NULL UNIQUE,
           setting_value TEXT NOT NULL DEFAULT '',
           updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-
-        CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_payments (
+        );`,
+        `CREATE TABLE IF NOT EXISTS meet_portfolio.mp_portfolio_payments (
           id SERIAL PRIMARY KEY,
           user_id INTEGER REFERENCES meet_portfolio.mp_portfolio_users(id),
           invoice_number TEXT NOT NULL UNIQUE,
@@ -179,8 +174,12 @@ export async function ensurePortfolioSchema(): Promise<void> {
           admin_note TEXT NOT NULL DEFAULT '',
           confirmed_at TIMESTAMP,
           created_at TIMESTAMP NOT NULL DEFAULT NOW()
-        );
-      `);
+        );`,
+      ];
+
+      for (const ddl of ddlStatements) {
+        await pool.query(ddl);
+      }
     })().catch((err) => {
       global._portfolioSchemaPromise = undefined;
       throw err;

@@ -5,8 +5,11 @@ const derivePortalSecret = (): string => {
   if (process.env.DB_PORTAL_SECRET) return process.env.DB_PORTAL_SECRET;
   const seed = [
     process.env.DB_PORTAL_PASSWORD,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
     process.env.SQL_PASSWORD,
     process.env.GEMINI_API_KEY,
+    process.env.WHATSAPP_NUMBER,
   ]
     .filter(Boolean)
     .join('|');
