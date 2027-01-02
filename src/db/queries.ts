@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, or } from 'drizzle-orm';
 import { db } from './index.ts';
-import { bookings, messages, portalAccess, users } from './schema.ts';
+import { bookings, messages, payments, portalAccess, siteSettings, users } from './schema.ts';
 import { isAdminEmail } from '../middleware/auth.ts';
 
 export async function getOrCreateUser(
@@ -312,5 +312,240 @@ export async function upsertPortalPassword(passwordHash: string) {
   } catch (error) {
     console.error('Update portal password failed:', error);
     throw new Error('Unable to save portal password.', { cause: error });
+  }
+}
+
+export async function getSiteSetting(key: string): Promise<string> {
+  try {
+    const rows = await db
+      .select({ value: siteSettings.settingValue })
+      .from(siteSettings)
+      .where(eq(siteSettings.settingKey, key))
+      .limit(1);
+    return rows[0]?.value ?? '';
+  } catch (error) {
+    console.error('Fetch site setting failed:', error);
+    return '';
+  }
+}
+
+export async function upsertSiteSetting(key: string, value: string) {
+  try {
+    const result = await db
+      .insert(siteSettings)
+      .values({ settingKey: key, settingValue: value, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: siteSettings.settingKey,
+        set: { settingValue: value, updatedAt: new Date() },
+      })
+      .returning();
+    return result[0];
+  } catch (error) {
+    console.error('Update site setting failed:', error);
+    throw new Error('Unable to save setting.', { cause: error });
+  }
+}
+
+export interface CreatePaymentInput {
+  userId: number | null;
+  invoiceNumber: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  projectTitle: string;
+  packageName: string;
+  currency: 'INR' | 'USD';
+  amount: number;
+  paymentMethod: 'UPI' | 'PayPal';
+  transactionRef: string;
+  notes: string;
+  confirmToken: string;
+  receiptToken: string;
+}
+
+export async function createPaymentRecord(input: CreatePaymentInput) {
+  try {
+    const existing = await db
+      .select({ id: payments.id })
+      .from(payments)
+      .where(
+        and(
+          eq(payments.transactionRef, input.transactionRef),
+          inArray(payments.status, ['pending', 'confirmed']),
+        ),
+      )
+      .limit(1);
+
+    if (existing.length > 0) {
+      return { duplicate: true as const, payment: null };
+    }
+
+    const result = await db
+      .insert(payments)
+      .values({
+        userId: input.userId,
+        invoiceNumber: input.invoiceNumber,
+        clientName: input.clientName,
+        clientEmail: input.clientEmail.toLowerCase(),
+        clientPhone: input.clientPhone,
+        projectTitle: input.projectTitle,
+        packageName: input.packageName,
+        currency: input.currency,
+        amount: input.amount,
+        paymentMethod: input.paymentMethod,
+        transactionRef: input.transactionRef,
+        notes: input.notes,
+        status: 'pending',
+        confirmToken: input.confirmToken,
+        receiptToken: input.receiptToken,
+      })
+      .returning();
+
+    return { duplicate: false as const, payment: result[0] };
+  } catch (error) {
+    console.error('Create payment failed:', error);
+    throw new Error('Unable to record payment.', { cause: error });
+  }
+}
+
+export async function getPaymentByConfirmToken(confirmToken: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(payments)
+      .where(eq(payments.confirmToken, confirmToken))
+      .limit(1);
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('Fetch payment by token failed:', error);
+    throw new Error('Unable to locate payment verification record.', { cause: error });
+  }
+}
+
+export async function getPaymentByInvoiceAndToken(invoiceNumber: string, receiptToken: string) {
+  try {
+    const rows = await db
+      .select()
+      .from(payments)
+      .where(
+        and(
+          eq(payments.invoiceNumber, invoiceNumber),
+          eq(payments.receiptToken, receiptToken),
+        ),
+      )
+      .limit(1);
+    return rows[0] ?? null;
+  } catch (error) {
+    console.error('Fetch invoice failed:', error);
+    throw new Error('Unable to load invoice.', { cause: error });
+  }
+}
+
+export async function getUserPayments(userId: number, email: string) {
+  try {
+    const condition = email
+      ? or(eq(payments.userId, userId), eq(payments.clientEmail, email.toLowerCase()))
+      : eq(payments.userId, userId);
+
+    return await db
+      .select({
+        id: payments.id,
+        invoiceNumber: payments.invoiceNumber,
+        clientName: payments.clientName,
+        clientEmail: payments.clientEmail,
+        projectTitle: payments.projectTitle,
+        packageName: payments.packageName,
+        currency: payments.currency,
+        amount: payments.amount,
+        paymentMethod: payments.paymentMethod,
+        transactionRef: payments.transactionRef,
+        status: payments.status,
+        receiptToken: payments.receiptToken,
+        confirmedAt: payments.confirmedAt,
+        createdAt: payments.createdAt,
+      })
+      .from(payments)
+      .where(condition)
+      .orderBy(desc(payments.createdAt))
+      .limit(50);
+  } catch (error) {
+    console.error('Fetch user payments failed:', error);
+    throw new Error('Unable to load your payments.', { cause: error });
+  }
+}
+
+export async function getAllPayments() {
+  try {
+    return await db
+      .select({
+        id: payments.id,
+        userId: payments.userId,
+        invoiceNumber: payments.invoiceNumber,
+        clientName: payments.clientName,
+        clientEmail: payments.clientEmail,
+        clientPhone: payments.clientPhone,
+        projectTitle: payments.projectTitle,
+        packageName: payments.packageName,
+        currency: payments.currency,
+        amount: payments.amount,
+        paymentMethod: payments.paymentMethod,
+        transactionRef: payments.transactionRef,
+        notes: payments.notes,
+        status: payments.status,
+        receiptToken: payments.receiptToken,
+        adminNote: payments.adminNote,
+        confirmedAt: payments.confirmedAt,
+        createdAt: payments.createdAt,
+      })
+      .from(payments)
+      .orderBy(desc(payments.createdAt))
+      .limit(100);
+  } catch (error) {
+    console.error('Fetch all payments failed:', error);
+    throw new Error('Unable to load payments.', { cause: error });
+  }
+}
+
+export async function updatePaymentStatusById(
+  id: number,
+  status: 'confirmed' | 'declined',
+  adminNote = '',
+) {
+  try {
+    const result = await db
+      .update(payments)
+      .set({
+        status,
+        adminNote,
+        ...(status === 'confirmed' ? { confirmedAt: new Date() } : {}),
+      })
+      .where(eq(payments.id, id))
+      .returning();
+    return result[0] ?? null;
+  } catch (error) {
+    console.error('Update payment status failed:', error);
+    throw new Error('Unable to update payment status.', { cause: error });
+  }
+}
+
+export async function updatePaymentStatusByToken(
+  confirmToken: string,
+  status: 'confirmed' | 'declined',
+  adminNote = '',
+) {
+  try {
+    const result = await db
+      .update(payments)
+      .set({
+        status,
+        adminNote,
+        ...(status === 'confirmed' ? { confirmedAt: new Date() } : {}),
+      })
+      .where(eq(payments.confirmToken, confirmToken))
+      .returning();
+    return result[0] ?? null;
+  } catch (error) {
+    console.error('Token payment update failed:', error);
+    throw new Error('Unable to update payment status.', { cause: error });
   }
 }

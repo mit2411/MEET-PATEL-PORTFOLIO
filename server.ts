@@ -1,5 +1,6 @@
 import 'dotenv/config';
-import express from 'express';
+import crypto from 'crypto';
+import express, { type Request } from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -8,18 +9,33 @@ import {
   createBooking,
   createContactMessage,
   createInitialPortalPassword,
+  createPaymentRecord,
   declineBooking,
   getAllBookings,
   getAllMessages,
+  getAllPayments,
   getAllUsers,
   getBookedSlotsByDate,
   getOrCreateUser,
+  getPaymentByConfirmToken,
+  getPaymentByInvoiceAndToken,
   getPortalAccessRecord,
+  getSiteSetting,
   getUserBookings,
+  getUserPayments,
   markConfirmationEmailSent,
   markMessageStatus,
+  updatePaymentStatusById,
+  updatePaymentStatusByToken,
   upsertPortalPassword,
+  upsertSiteSetting,
 } from './src/db/queries.ts';
+import {
+  formatCurrencyAmount,
+  renderOfficialInvoicePage,
+  renderWhatsappConfirmPage,
+  sanitizeWhatsappDigits,
+} from './src/lib/invoice-html.ts';
 import {
   isAdminEmail,
   optionalAuth,
@@ -66,6 +82,32 @@ const PORT = 3000;
 const HOST = '0.0.0.0';
 
 app.use(express.json({ limit: '128kb' }));
+app.use(express.urlencoded({ extended: false, limit: '32kb' }));
+
+function getRequestBaseUrl(req: Request): string {
+  const protoHeader = req.headers['x-forwarded-proto'];
+  const proto =
+    typeof protoHeader === 'string' && protoHeader
+      ? protoHeader.split(',')[0].trim()
+      : req.protocol || 'https';
+  const hostHeader = req.headers['x-forwarded-host'] || req.headers.host || 'localhost:3000';
+  const host = typeof hostHeader === 'string' ? hostHeader.split(',')[0].trim() : 'localhost:3000';
+  return `${proto}://${host}`;
+}
+
+async function getEffectiveWhatsappNumber(): Promise<{
+  number: string;
+  source: 'env' | 'database' | 'unset';
+}> {
+  if (process.env.WHATSAPP_NUMBER) {
+    const clean = sanitizeWhatsappDigits(process.env.WHATSAPP_NUMBER);
+    if (clean.length >= 10) return { number: clean, source: 'env' };
+  }
+  const dbVal = await getSiteSetting('whatsapp_number');
+  const cleanDb = sanitizeWhatsappDigits(dbVal);
+  if (cleanDb.length >= 10) return { number: cleanDb, source: 'database' };
+  return { number: '', source: 'unset' };
+}
 
 // Health / auth profile sync
 app.get('/api/me', requireAuth, async (req: AuthRequest, res) => {
@@ -509,19 +551,31 @@ app.post('/api/admin/database/password', requireDbPortalToken, async (req, res) 
 // Full Database Portal snapshot (Protected exclusively by DB Password Token)
 app.get('/api/admin/database', requireDbPortalToken, async (_req, res) => {
   try {
-    const [allUsers, allBookings, allMessages] = await Promise.all([
+    const [allUsers, allBookings, allMessages, allPayments, waConfig] = await Promise.all([
       getAllUsers(),
       getAllBookings(),
       getAllMessages(),
+      getAllPayments(),
+      getEffectiveWhatsappNumber(),
     ]);
+
+    const confirmedInr = allPayments
+      .filter((p) => p.status === 'confirmed' && p.currency === 'INR')
+      .reduce((sum, p) => sum + p.amount, 0);
+    const confirmedUsd = allPayments
+      .filter((p) => p.status === 'confirmed' && p.currency === 'USD')
+      .reduce((sum, p) => sum + p.amount, 0);
 
     res.json({
       schema: 'meet_portfolio',
       envManagedPassword: Boolean(process.env.DB_PORTAL_PASSWORD),
+      whatsappNumber: waConfig.number,
+      whatsappSource: waConfig.source,
       tables: {
         users: allUsers,
         bookings: allBookings,
         messages: allMessages,
+        payments: allPayments,
       },
       stats: {
         usersCount: allUsers.length,
@@ -531,10 +585,81 @@ app.get('/api/admin/database', requireDbPortalToken, async (_req, res) => {
         declinedCount: allBookings.filter((b) => b.status === 'declined').length,
         messagesCount: allMessages.length,
         unreadMessagesCount: allMessages.filter((m) => m.status === 'unread').length,
+        paymentsCount: allPayments.length,
+        pendingPaymentsCount: allPayments.filter((p) => p.status === 'pending').length,
+        confirmedPaymentsCount: allPayments.filter((p) => p.status === 'confirmed').length,
+        confirmedInr,
+        confirmedUsd,
       },
     });
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unable to inspect database.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.post('/api/admin/database/settings/whatsapp', requireDbPortalToken, async (req, res) => {
+  try {
+    if (process.env.WHATSAPP_NUMBER) {
+      res.status(409).json({
+        error: 'WhatsApp number is currently overridden by WHATSAPP_NUMBER secret.',
+      });
+      return;
+    }
+    const raw = typeof req.body?.whatsappNumber === 'string' ? req.body.whatsappNumber : '';
+    const digits = sanitizeWhatsappDigits(raw);
+    if (digits.length < 10 || digits.length > 15) {
+      res.status(400).json({
+        error: 'Enter a valid WhatsApp number with country code (e.g., 919876543210).',
+      });
+      return;
+    }
+    await upsertSiteSetting('whatsapp_number', digits);
+    res.json({ whatsappNumber: digits, message: 'WhatsApp notification number saved.' });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to save WhatsApp number.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/payments/:id/confirm', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid payment ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 300) : '';
+    const updated = await updatePaymentStatusById(id, 'confirmed', adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Payment record not found.' });
+      return;
+    }
+    res.json({ payment: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to confirm payment.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.patch('/api/admin/database/payments/:id/decline', requireDbPortalToken, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+      res.status(400).json({ error: 'Invalid payment ID.' });
+      return;
+    }
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 300) : '';
+    const updated = await updatePaymentStatusById(id, 'declined', adminNote);
+    if (!updated) {
+      res.status(404).json({ error: 'Payment record not found.' });
+      return;
+    }
+    res.json({ payment: updated });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to decline payment.';
     res.status(500).json({ error: msg });
   }
 });
@@ -617,6 +742,297 @@ app.patch('/api/admin/database/messages/:id/status', requireDbPortalToken, async
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Unable to update message status.';
     res.status(500).json({ error: msg });
+  }
+});
+
+// =========================================================
+// WEBSITE DEVELOPMENT PAYMENTS, WHATSAPP CONFIRMATION & INSTANT INVOICES
+// =========================================================
+app.get('/api/payments/config', async (_req, res) => {
+  try {
+    const wa = await getEffectiveWhatsappNumber();
+    res.json({
+      upiId: 'mitpatel24112007@okhdfcbank',
+      upiName: 'Patel Meet',
+      paypalName: 'MEETKUMAR PRAMODKUMAR PATEL',
+      whatsappConfigured: Boolean(wa.number),
+      whatsappSource: wa.source,
+    });
+  } catch {
+    res.json({
+      upiId: 'mitpatel24112007@okhdfcbank',
+      upiName: 'Patel Meet',
+      paypalName: 'MEETKUMAR PRAMODKUMAR PATEL',
+      whatsappConfigured: false,
+      whatsappSource: 'unset',
+    });
+  }
+});
+
+app.get('/api/payments/my', requireAuth, async (req: AuthRequest, res) => {
+  try {
+    const email = req.user!.email ?? '';
+    const dbUser = await getOrCreateUser(
+      req.user!.uid,
+      email,
+      (req.user!.name as string | undefined) ?? '',
+      (req.user!.picture as string | undefined) ?? '',
+    );
+    const list = await getUserPayments(dbUser.id, email);
+    res.json({ payments: list });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to fetch your payment invoices.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.post('/api/payments', optionalAuth, async (req: AuthRequest, res) => {
+  try {
+    const {
+      clientName,
+      clientEmail,
+      clientPhone = '',
+      projectTitle,
+      packageName,
+      currency = 'INR',
+      amount,
+      paymentMethod = 'UPI',
+      transactionRef,
+      notes = '',
+    } = req.body ?? {};
+
+    const cleanName = typeof clientName === 'string' ? clientName.trim().slice(0, 120) : '';
+    const cleanEmail = typeof clientEmail === 'string' ? clientEmail.trim().slice(0, 160) : '';
+    const cleanPhone = typeof clientPhone === 'string' ? clientPhone.trim().slice(0, 30) : '';
+    const cleanProject = typeof projectTitle === 'string' ? projectTitle.trim().slice(0, 160) : '';
+    const cleanPackage = typeof packageName === 'string' ? packageName.trim().slice(0, 100) : '';
+    const cleanCurrency = currency === 'USD' ? 'USD' : 'INR';
+    const cleanMethod = paymentMethod === 'PayPal' ? 'PayPal' : 'UPI';
+    const numericAmount = Math.round(Number(amount));
+    const cleanRef =
+      typeof transactionRef === 'string' ? transactionRef.trim().slice(0, 80) : '';
+    const cleanNotes = typeof notes === 'string' ? notes.trim().slice(0, 600) : '';
+
+    if (
+      !cleanName ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+      !cleanProject ||
+      !cleanPackage ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount < 1 ||
+      numericAmount > 10000000 ||
+      !/^[a-zA-Z0-9._:/-]{4,80}$/.test(cleanRef)
+    ) {
+      res.status(400).json({
+        error: 'Please fill Name, Email, Project Name, valid Amount, and a valid UTR / Transaction Reference ID.',
+      });
+      return;
+    }
+
+    let userId: number | null = null;
+    if (req.user) {
+      const dbUser = await getOrCreateUser(
+        req.user.uid,
+        req.user.email ?? cleanEmail,
+        (req.user.name as string | undefined) ?? cleanName,
+        (req.user.picture as string | undefined) ?? '',
+      );
+      userId = dbUser.id;
+    }
+
+    const year = new Date().getFullYear();
+    const suffix = crypto.randomInt(1000, 9999);
+    const invoiceNumber = `INV-${year}-${suffix}${crypto.randomInt(10, 99)}`;
+    const confirmToken = crypto.randomBytes(24).toString('hex');
+    const receiptToken = crypto.randomBytes(16).toString('hex');
+
+    const result = await createPaymentRecord({
+      userId,
+      invoiceNumber,
+      clientName: cleanName,
+      clientEmail: cleanEmail,
+      clientPhone: cleanPhone,
+      projectTitle: cleanProject,
+      packageName: cleanPackage,
+      currency: cleanCurrency,
+      amount: numericAmount,
+      paymentMethod: cleanMethod,
+      transactionRef: cleanRef,
+      notes: cleanNotes,
+      confirmToken,
+      receiptToken,
+    });
+
+    if (result.duplicate || !result.payment) {
+      res.status(409).json({
+        error: 'This Transaction / UTR Reference has already been submitted.',
+      });
+      return;
+    }
+
+    const baseUrl = getRequestBaseUrl(req);
+    const confirmUrl = `${baseUrl}/api/payments/confirm-wa/${confirmToken}`;
+    const invoiceUrl = `${baseUrl}/invoice/${result.payment.invoiceNumber}?t=${receiptToken}`;
+    const formattedAmount = formatCurrencyAmount(numericAmount, cleanCurrency);
+
+    const whatsappMessage = [
+      `*New Website Payment Verification*`,
+      `Invoice: ${result.payment.invoiceNumber}`,
+      `Client: ${cleanName}`,
+      `Email: ${cleanEmail}`,
+      cleanPhone ? `Phone: ${cleanPhone}` : '',
+      `Website / Project: ${cleanProject}`,
+      `Package: ${cleanPackage}`,
+      `Amount Paid: ${formattedAmount} (${cleanMethod})`,
+      `UTR / Txn ID: ${cleanRef}`,
+      cleanNotes ? `Notes: ${cleanNotes}` : '',
+      ``,
+      `Confirm Payment & Issue Invoice:`,
+      confirmUrl,
+      ``,
+      `Client Invoice Page:`,
+      invoiceUrl,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const wa = await getEffectiveWhatsappNumber();
+    const whatsappUrl = wa.number
+      ? `https://wa.me/${wa.number}?text=${encodeURIComponent(whatsappMessage)}`
+      : null;
+
+    res.status(201).json({
+      payment: {
+        id: result.payment.id,
+        invoiceNumber: result.payment.invoiceNumber,
+        clientName: result.payment.clientName,
+        clientEmail: result.payment.clientEmail,
+        projectTitle: result.payment.projectTitle,
+        packageName: result.payment.packageName,
+        currency: result.payment.currency,
+        amount: result.payment.amount,
+        paymentMethod: result.payment.paymentMethod,
+        transactionRef: result.payment.transactionRef,
+        status: result.payment.status,
+        receiptToken: result.payment.receiptToken,
+        createdAt: result.payment.createdAt,
+      },
+      invoiceUrl,
+      whatsappMessage,
+      whatsappUrl,
+      whatsappConfigured: Boolean(wa.number),
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to process payment record.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+app.get('/api/payments/status/:invoiceNumber', async (req, res) => {
+  try {
+    const invoiceNumber = typeof req.params.invoiceNumber === 'string' ? req.params.invoiceNumber.trim() : '';
+    const receiptToken = typeof req.query.t === 'string' ? req.query.t.trim() : '';
+    if (!/^INV-\d{4}-\d{4,8}$/.test(invoiceNumber) || !/^[a-f0-9]{16,64}$/.test(receiptToken)) {
+      res.status(400).json({ error: 'Invalid invoice reference.' });
+      return;
+    }
+    const payment = await getPaymentByInvoiceAndToken(invoiceNumber, receiptToken);
+    if (!payment) {
+      res.status(404).json({ error: 'Invoice not found.' });
+      return;
+    }
+    res.json({
+      invoiceNumber: payment.invoiceNumber,
+      clientName: payment.clientName,
+      clientEmail: payment.clientEmail,
+      projectTitle: payment.projectTitle,
+      packageName: payment.packageName,
+      currency: payment.currency,
+      amount: payment.amount,
+      paymentMethod: payment.paymentMethod,
+      transactionRef: payment.transactionRef,
+      status: payment.status,
+      adminNote: payment.adminNote,
+      confirmedAt: payment.confirmedAt,
+      createdAt: payment.createdAt,
+    });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : 'Unable to check invoice status.';
+    res.status(500).json({ error: msg });
+  }
+});
+
+// WhatsApp 1-Tap Verification Page (GET is read-only to prevent WhatsApp link-preview auto-confirm!)
+app.get('/api/payments/confirm-wa/:token', async (req, res) => {
+  try {
+    const token = typeof req.params.token === 'string' ? req.params.token.trim() : '';
+    if (!/^[a-f0-9]{32,64}$/.test(token)) {
+      res.status(400).send('Invalid payment confirmation link.');
+      return;
+    }
+    const payment = await getPaymentByConfirmToken(token);
+    if (!payment) {
+      res.status(404).send('Payment verification record not found.');
+      return;
+    }
+    const baseUrl = getRequestBaseUrl(req);
+    const invoiceUrl = `${baseUrl}/invoice/${payment.invoiceNumber}?t=${payment.receiptToken}`;
+    const justUpdated =
+      req.query.justConfirmed === '1'
+        ? 'confirmed'
+        : req.query.justDeclined === '1'
+          ? 'declined'
+          : '';
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(renderWhatsappConfirmPage({ payment, invoiceUrl, justUpdated }));
+  } catch {
+    res.status(500).send('Unable to load payment verification page.');
+  }
+});
+
+app.post('/api/payments/confirm-wa/:token', async (req, res) => {
+  try {
+    const token = typeof req.params.token === 'string' ? req.params.token.trim() : '';
+    if (!/^[a-f0-9]{32,64}$/.test(token)) {
+      res.status(400).send('Invalid payment confirmation link.');
+      return;
+    }
+    const decision = req.body?.decision === 'decline' ? 'declined' : 'confirmed';
+    const adminNote =
+      typeof req.body?.adminNote === 'string' ? req.body.adminNote.trim().slice(0, 300) : '';
+
+    const updated = await updatePaymentStatusByToken(token, decision, adminNote);
+    if (!updated) {
+      res.status(404).send('Payment record not found.');
+      return;
+    }
+
+    const flag = decision === 'confirmed' ? 'justConfirmed=1' : 'justDeclined=1';
+    res.redirect(303, `/api/payments/confirm-wa/${token}?${flag}`);
+  } catch {
+    res.status(500).send('Unable to confirm payment right now.');
+  }
+});
+
+// Printable Official Invoice Page
+app.get(['/invoice/:invoiceNumber', '/api/invoice/:invoiceNumber'], async (req, res) => {
+  try {
+    const invoiceNumber =
+      typeof req.params.invoiceNumber === 'string' ? req.params.invoiceNumber.trim() : '';
+    const receiptToken = typeof req.query.t === 'string' ? req.query.t.trim() : '';
+    if (!/^INV-\d{4}-\d{4,8}$/.test(invoiceNumber) || !/^[a-f0-9]{16,64}$/.test(receiptToken)) {
+      res.status(404).send('Invoice link is invalid or incomplete.');
+      return;
+    }
+    const payment = await getPaymentByInvoiceAndToken(invoiceNumber, receiptToken);
+    if (!payment) {
+      res.status(404).send('Invoice not found.');
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.send(renderOfficialInvoicePage(payment));
+  } catch {
+    res.status(500).send('Unable to render invoice.');
   }
 });
 

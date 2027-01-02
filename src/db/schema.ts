@@ -49,9 +49,39 @@ export const portalAccess = portfolioSchema.table('mp_portfolio_portal_access', 
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
 
+export const siteSettings = portfolioSchema.table('mp_portfolio_settings', {
+  id: serial('id').primaryKey(),
+  settingKey: text('setting_key').notNull().unique(),
+  settingValue: text('setting_value').notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export const payments = portfolioSchema.table('mp_portfolio_payments', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id').references(() => users.id),
+  invoiceNumber: text('invoice_number').notNull().unique(),
+  clientName: text('client_name').notNull(),
+  clientEmail: text('client_email').notNull(),
+  clientPhone: text('client_phone').notNull().default(''),
+  projectTitle: text('project_title').notNull(),
+  packageName: text('package_name').notNull(),
+  currency: text('currency').notNull().default('INR'),
+  amount: integer('amount').notNull(),
+  paymentMethod: text('payment_method').notNull(),
+  transactionRef: text('transaction_ref').notNull(),
+  notes: text('notes').notNull().default(''),
+  status: text('status').notNull().default('pending'),
+  confirmToken: text('confirm_token').notNull().unique(),
+  receiptToken: text('receipt_token').notNull(),
+  adminNote: text('admin_note').notNull().default(''),
+  confirmedAt: timestamp('confirmed_at'),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   bookings: many(bookings),
   messages: many(messages),
+  payments: many(payments),
 }));
 
 export const bookingsRelations = relations(bookings, ({ one }) => ({
@@ -64,6 +94,13 @@ export const bookingsRelations = relations(bookings, ({ one }) => ({
 export const messagesRelations = relations(messages, ({ one }) => ({
   user: one(users, {
     fields: [messages.userId],
+    references: [users.id],
+  }),
+}));
+
+export const paymentsRelations = relations(payments, ({ one }) => ({
+  user: one(users, {
+    fields: [payments.userId],
     references: [users.id],
   }),
 }));

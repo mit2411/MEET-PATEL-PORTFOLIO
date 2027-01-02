@@ -2395,9 +2395,211 @@
         ========================================================= */
         .db-stats-grid {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
             gap: 12px;
             margin-bottom: 18px;
+        }
+
+        .db-wa-bar {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            background: var(--surface-alt);
+        }
+
+        .db-wa-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+            flex: 1;
+            min-width: 240px;
+            justify-content: flex-end;
+        }
+
+        /* =========================================================
+           WEBSITE PRICING PACKAGES & DUAL-QR PAYMENT CHECKOUT
+        ========================================================= */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .pricing-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 24px 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-card);
+            background: var(--surface-card);
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out), background 180ms var(--ease-out);
+        }
+
+        .pricing-card:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+        }
+
+        .pricing-card.selected {
+            border-color: var(--accent);
+            background: var(--surface-alt);
+            box-shadow: 0 0 0 1px rgba(242, 183, 5, 0.25);
+        }
+
+        .pricing-meta {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .pricing-title {
+            font-family: var(--font-display);
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 6px;
+        }
+
+        .pricing-price {
+            font-family: var(--font-display);
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+            margin-top: 8px;
+        }
+
+        .pricing-subprice {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .pricing-list {
+            padding-left: 16px;
+            display: grid;
+            gap: 7px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .checkout-split {
+            display: grid;
+            grid-template-columns: 0.95fr 1.05fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .pay-method-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .pay-tab-btn {
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-btn);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background 160ms var(--ease-out);
+        }
+
+        .pay-tab-btn.active {
+            border-color: var(--accent);
+            background: rgba(242, 183, 5, 0.12);
+            color: var(--accent);
+        }
+
+        .qr-pay-card {
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            background: var(--surface);
+            text-align: center;
+        }
+
+        .qr-image-stage {
+            max-width: 260px;
+            margin: 0 auto 14px;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            background: #ffffff;
+        }
+
+        .qr-image-stage img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .qr-image-fallback {
+            display: none;
+            padding: 28px 16px;
+            background: #141418;
+            color: #f4f4f5;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .upi-id-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface-alt);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text);
+            word-break: break-all;
+        }
+
+        .pay-step-list {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: var(--radius-inner);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            display: grid;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .pay-tracker-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: var(--radius-inner);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            text-align: left;
+            display: grid;
+            gap: 8px;
         }
 
         .db-stat-box {
@@ -2520,11 +2722,13 @@
                 grid-column: span 6;
             }
             .capabilities-grid,
-            .security-grid {
+            .security-grid,
+            .pricing-grid {
                 grid-template-columns: repeat(2, 1fr);
             }
             .estimator-grid,
             .split-form-layout,
+            .checkout-split,
             .about-columns,
             .lightbox-grid,
             .sec-lab-grid,
@@ -2744,11 +2948,15 @@
             }
             .capabilities-grid,
             .security-grid,
+            .pricing-grid,
             .arcade-selector,
             .scope-options-grid,
             .ai-mode-grid,
             .db-stats-grid,
             .form-row-2 {
+                grid-template-columns: 1fr;
+            }
+            .pay-method-tabs {
                 grid-template-columns: 1fr;
             }
             .db-stats-grid {
@@ -2839,7 +3047,7 @@
                 <ul class="nav-links">
                     <li><a href="#work" class="active">Work</a></li>
                     <li><a href="#security">Security</a></li>
-                    <li><a href="#tools">Tools</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
                     <li><a href="#appointment">Schedule</a></li>
                     <li><a href="#contact">Contact</a></li>
                 </ul>
@@ -2857,6 +3065,7 @@
     <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
         <a href="#work">Selected Work</a>
         <a href="#security">Cybersecurity Fields</a>
+        <a href="#pricing">Website Pricing &amp; Pay</a>
         <a href="#showreel">Motion Showreel</a>
         <a href="#tools">Tools &amp; Resume</a>
         <a href="#appointment">Book Consultation</a>
@@ -2886,6 +3095,7 @@
                             </p>
                             <div class="hero-actions hero-stagger-3">
                                 <a href="#work" class="btn btn-primary">Explore Selected Work</a>
+                                <a href="#pricing" class="btn btn-secondary">Website Pricing &amp; Pay</a>
                                 <a href="#security" class="btn btn-secondary">Cybersecurity Fields</a>
                                 <button type="button" class="btn btn-ghost" id="openResumeModalBtn">View Resume</button>
                             </div>
@@ -3479,12 +3689,259 @@
             </div>
         </section>
 
+        <!-- ===== WEBSITE DEVELOPMENT PRICING, QR CHECKOUT & WHATSAPP INVOICE SECTION ===== -->
+        <section class="section reveal" id="pricing">
+            <div class="container">
+                <div class="section-head">
+                    <div>
+                        <span class="section-kicker">07 · Website Services &amp; Payment</span>
+                        <h2 class="section-title">Website development packages &amp; instant WhatsApp invoicing.</h2>
+                    </div>
+                    <p class="section-desc">
+                        Select a website package or enter a custom milestone amount, pay directly via Google Pay / UPI or PayPal QR, and send your verification to Meet Patel on WhatsApp to trigger an official printable invoice.
+                    </p>
+                </div>
+
+                <div class="pricing-grid" id="pricingCardsGrid" role="list">
+                    <button type="button" class="pricing-card" data-pkg="Starter Website" data-inr="7999" data-usd="99">
+                        <div>
+                            <div class="pricing-meta">01 · 5–7 DAYS DELIVERY</div>
+                            <h3 class="pricing-title">Starter Website</h3>
+                            <div class="pricing-price tabular">₹7,999</div>
+                            <div class="pricing-subprice tabular">or $99 USD · Full Source Ownership</div>
+                            <ul class="pricing-list" style="margin-top:14px;">
+                                <li>Responsive multi-section brand or portfolio website</li>
+                                <li>SEO meta tags, OpenGraph social cards &amp; fast load</li>
+                                <li>Direct contact form &amp; Vercel production deployment</li>
+                            </ul>
+                        </div>
+                        <span class="btn btn-secondary btn-sm" style="width:100%;">Select Starter Website</span>
+                    </button>
+
+                    <button type="button" class="pricing-card selected" data-pkg="Business Commerce / Booking App" data-inr="18999" data-usd="229">
+                        <div>
+                            <div class="pricing-meta">02 · MOST POPULAR · 2–3 WEEKS</div>
+                            <h3 class="pricing-title">Business &amp; Booking App</h3>
+                            <div class="pricing-price tabular">₹18,999</div>
+                            <div class="pricing-subprice tabular">or $229 USD · PostgreSQL + Admin</div>
+                            <ul class="pricing-list" style="margin-top:14px;">
+                                <li>Service / product catalog, booking slots &amp; user accounts</li>
+                                <li>PostgreSQL database, email confirmations &amp; admin console</li>
+                                <li>Custom domain SSL setup &amp; OWASP input hardening</li>
+                            </ul>
+                        </div>
+                        <span class="btn btn-primary btn-sm" style="width:100%;">Selected · Business App</span>
+                    </button>
+
+                    <button type="button" class="pricing-card" data-pkg="Custom AI & Mobile App Suite" data-inr="34999" data-usd="419">
+                        <div>
+                            <div class="pricing-meta">03 · FULL-STACK &amp; AI · 3–5 WEEKS</div>
+                            <h3 class="pricing-title">Custom AI / App Suite</h3>
+                            <div class="pricing-price tabular">₹34,999</div>
+                            <div class="pricing-subprice tabular">or $419 USD · AI + VAPT Hardened</div>
+                            <ul class="pricing-list" style="margin-top:14px;">
+                                <li>Custom web platform with Gemini AI workflows or Android APK</li>
+                                <li>Server-side APIs, role security &amp; VAPT vulnerability check</li>
+                                <li>Priority 30-day post-launch support &amp; documentation</li>
+                            </ul>
+                        </div>
+                        <span class="btn btn-secondary btn-sm" style="width:100%;">Select AI / App Suite</span>
+                    </button>
+
+                    <button type="button" class="pricing-card" data-pkg="Custom Milestone / Deposit" data-inr="5000" data-usd="65">
+                        <div>
+                            <div class="pricing-meta">04 · FLEXIBLE QUOTE OR DEPOSIT</div>
+                            <h3 class="pricing-title">Custom Milestone</h3>
+                            <div class="pricing-price tabular">Custom</div>
+                            <div class="pricing-subprice tabular">INR ₹ or USD $ · Editable Amount</div>
+                            <ul class="pricing-list" style="margin-top:14px;">
+                                <li>Pay a 50% kickoff deposit or custom project quote</li>
+                                <li>Ideal for redesigns, VAPT audits, or ongoing retainers</li>
+                                <li>Official invoice generated with your exact scope details</li>
+                            </ul>
+                        </div>
+                        <span class="btn btn-secondary btn-sm" style="width:100%;">Select Custom Amount</span>
+                    </button>
+                </div>
+
+                <div class="checkout-split">
+                    <!-- Left Column: Live Payment QR Codes (UPI / GPay + PayPal) -->
+                    <div class="form-card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                            <div>
+                                <div class="pricing-meta">STEP 1 · SCAN &amp; PAY DIRECTLY</div>
+                                <h3 style="font-size:20px;font-weight:700;margin-top:2px;">Official Payment QR &amp; ID</h3>
+                            </div>
+                        </div>
+
+                        <div class="pay-method-tabs" role="tablist" aria-label="Payment method">
+                            <button type="button" class="pay-tab-btn active" id="payTabUpi" role="tab" aria-selected="true">Google Pay / UPI (INR ₹)</button>
+                            <button type="button" class="pay-tab-btn" id="payTabPaypal" role="tab" aria-selected="false">PayPal (USD $ / Intl.)</button>
+                        </div>
+
+                        <div id="payPanelUpi" class="qr-pay-card">
+                            <div class="qr-image-stage">
+                                <img
+                                    src="/assets/aistudio/WhatsApp_Image_2027-01-02_at_11.12.48_AM_578f9d63.jpeg"
+                                    alt="Patel Meet Google Pay UPI QR Code"
+                                    referrerpolicy="no-referrer"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                />
+                                <div class="qr-image-fallback">
+                                    <strong>Patel Meet — Google Pay / UPI</strong><br />
+                                    Pay directly to UPI ID: <code>mitpatel24112007@okhdfcbank</code>
+                                </div>
+                            </div>
+                            <div class="upi-id-pill">
+                                <span>UPI ID: <strong>mitpatel24112007@okhdfcbank</strong></span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="copyUpiIdBtn" style="min-height:30px;padding:4px 10px;">Copy</button>
+                            </div>
+                            <div style="margin-top:12px;display:flex;justify-content:center;">
+                                <a id="upiDeepLinkBtn" href="upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&am=18999&cu=INR&tn=Website%20Development" class="btn btn-primary btn-sm">
+                                    Pay ₹18,999 via UPI App ↗
+                                </a>
+                            </div>
+                        </div>
+
+                        <div id="payPanelPaypal" class="qr-pay-card" style="display:none;">
+                            <div class="qr-image-stage">
+                                <img
+                                    src="/assets/aistudio/WhatsApp_Image_2027-01-02_at_11.20.51_AM_6a16df9f.jpeg"
+                                    alt="MEETKUMAR PRAMODKUMAR PATEL PayPal QR Code"
+                                    referrerpolicy="no-referrer"
+                                    onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"
+                                />
+                                <div class="qr-image-fallback">
+                                    <strong>PayPal — MEETKUMAR PRAMODKUMAR PATEL</strong><br />
+                                    Scan in the PayPal app or confirm payment details on the right.
+                                </div>
+                            </div>
+                            <div class="upi-id-pill">
+                                <span>PayPal Account: <strong>MEETKUMAR PRAMODKUMAR PATEL</strong></span>
+                            </div>
+                            <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
+                                Scan with PayPal mobile app for international USD payments, then enter your PayPal Transaction ID on the right.
+                            </p>
+                        </div>
+
+                        <div class="pay-step-list">
+                            <div><strong style="color:var(--accent);">1.</strong> Pay using the Google Pay / UPI QR or PayPal QR above.</div>
+                            <div><strong style="color:var(--accent);">2.</strong> Submit your UTR / Transaction ID here and tap <strong>Send on WhatsApp</strong>.</div>
+                            <div><strong style="color:var(--accent);">3.</strong> Once Meet taps <strong>Confirm</strong> on WhatsApp, your official printable invoice goes live immediately.</div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Client Verification, WhatsApp Handoff & Live Invoice Tracker -->
+                    <div class="form-card">
+                        <div class="pricing-meta" style="margin-bottom:4px;">STEP 2 · VERIFY PAYMENT &amp; GENERATE INVOICE</div>
+                        <h3 style="font-size:20px;font-weight:700;margin-bottom:14px;">Client Checkout &amp; WhatsApp Dispatch</h3>
+
+                        <form id="paymentForm" class="form-stack">
+                            <div class="form-row-2">
+                                <div>
+                                    <label class="field-label" for="payName">Client / Business Name</label>
+                                    <input class="field-input" id="payName" name="clientName" type="text" placeholder="Your full or company name" required />
+                                </div>
+                                <div>
+                                    <label class="field-label" for="payEmail">Client Email (Receives Invoice)</label>
+                                    <input class="field-input" id="payEmail" name="clientEmail" type="email" placeholder="you@example.com" required />
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div>
+                                    <label class="field-label" for="payPhone">Client WhatsApp Number</label>
+                                    <input class="field-input" id="payPhone" name="clientPhone" type="tel" placeholder="+91 98XXXXXXXX" required />
+                                </div>
+                                <div>
+                                    <label class="field-label" for="payProject">Website / Project Title</label>
+                                    <input class="field-input" id="payProject" name="projectTitle" type="text" placeholder="e.g., Horizon Clinic Website" required />
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div>
+                                    <label class="field-label" for="payPackage">Selected Website Package</label>
+                                    <select class="field-select" id="payPackage" name="packageName" required>
+                                        <option value="Starter Website">Starter Website</option>
+                                        <option value="Business Commerce / Booking App" selected>Business Commerce / Booking App</option>
+                                        <option value="Custom AI & Mobile App Suite">Custom AI &amp; Mobile App Suite</option>
+                                        <option value="Custom Milestone / Deposit">Custom Milestone / Deposit</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="payMethod">Payment Channel</label>
+                                    <select class="field-select" id="payMethod" name="paymentMethod" required>
+                                        <option value="UPI">Google Pay / UPI (INR ₹)</option>
+                                        <option value="PayPal">PayPal (USD $)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-row-2">
+                                <div>
+                                    <label class="field-label" for="payCurrency">Currency</label>
+                                    <select class="field-select" id="payCurrency" name="currency" required>
+                                        <option value="INR">INR (₹)</option>
+                                        <option value="USD">USD ($)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="field-label" for="payAmount">Amount Paid</label>
+                                    <input class="field-input tabular" id="payAmount" name="amount" type="number" min="1" max="10000000" value="18999" required />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="field-label" for="payUtr">UTR / UPI Ref / PayPal Transaction ID</label>
+                                <input class="field-input tabular" id="payUtr" name="transactionRef" type="text" minlength="4" maxlength="80" placeholder="Enter exact 12-digit UTR or PayPal Txn ID" required />
+                            </div>
+
+                            <div>
+                                <label class="field-label" for="payNotes">Project Notes / Requirements (Optional)</label>
+                                <textarea class="field-textarea" id="payNotes" name="notes" style="min-height:74px;" placeholder="Domain preferences, color style, or milestone notes..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary" id="paymentSubmit">Submit Payment &amp; Notify Meet on WhatsApp</button>
+                        </form>
+
+                        <div class="status-banner" id="paymentSuccessPanel">
+                            <h4 id="paySuccessHeading">Payment Logged · Ready for Meet's WhatsApp Confirmation</h4>
+                            <p id="paySuccessSubtext">
+                                Send the pre-filled verification message to Meet's WhatsApp now. Your official invoice updates automatically the moment Meet taps Confirm.
+                            </p>
+
+                            <div class="pay-tracker-box">
+                                <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;">
+                                    <span class="tabular" style="font-family:var(--font-mono);font-size:13px;font-weight:700;" id="payResultInv">INV-...</span>
+                                    <span class="db-badge pending" id="payResultStatusBadge">Pending Meet Confirmation</span>
+                                </div>
+                                <div style="font-size:13px;color:var(--text-secondary);" id="payResultDetails"></div>
+                                <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);" id="payResultUtr"></div>
+                            </div>
+
+                            <div id="payWaUnconfiguredNote" style="display:none;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(242,183,5,0.4);background:rgba(242,183,5,0.08);font-size:12px;color:var(--text);">
+                                Meet's WhatsApp receiving number has not been saved yet. Meet can set it inside <strong>Database Portal &gt; WhatsApp Number</strong> (or secret <code>WHATSAPP_NUMBER</code>). Copy the verification message below to send manually.
+                            </div>
+
+                            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+                                <a id="paySendWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Send to Meet on WhatsApp ↗</a>
+                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Official Invoice ↗</a>
+                                <button type="button" class="btn btn-secondary btn-sm" id="payCopyWaBtn">Copy WhatsApp Message</button>
+                                <button type="button" class="btn btn-ghost btn-sm" id="payResetBtn">New Payment</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- ===== APPOINTMENT BOOKING, USER PORTAL & ADMIN CONFIRMATION WORKFLOW ===== -->
         <section class="section reveal" id="appointment">
             <div class="container">
                 <div class="split-form-layout">
                     <div>
-                        <span class="section-kicker">07 · Schedule &amp; Booking Portal</span>
+                        <span class="section-kicker">08 · Schedule &amp; Booking Portal</span>
                         <h2 class="section-title">Book a project or security call.</h2>
                         <p class="section-desc" style="margin-top:12px;">
                             Requests are saved directly to PostgreSQL as <strong>Pending</strong>. Once Meet reviews and confirms your booking, a confirmation email is dispatched to your inbox automatically.
@@ -3602,6 +4059,12 @@
 
                         <div class="booking-list" id="bookingList"></div>
 
+                        <!-- Client Website Payments & Invoices -->
+                        <div id="userPaymentsSection" style="display:none;margin-top:28px;padding-top:22px;border-top:1px solid var(--border);">
+                            <h4 style="font-size:17px;font-weight:700;margin-bottom:12px;">My Website Payments &amp; Official Invoices</h4>
+                            <div class="booking-list" id="userPaymentsList"></div>
+                        </div>
+
                         <!-- Admin Inbox Messages (visible only to Meet) -->
                         <div id="adminInboxSection" style="display:none;margin-top:32px;padding-top:24px;border-top:1px solid var(--border);">
                             <h4 style="font-size:17px;font-weight:700;margin-bottom:12px;">Contact Inbox Messages</h4>
@@ -3617,7 +4080,7 @@
             <div class="container">
                 <div class="section-head">
                     <div>
-                        <span class="section-kicker">08 · Questions</span>
+                        <span class="section-kicker">09 · Questions</span>
                         <h2 class="section-title">Frequently asked details.</h2>
                     </div>
                 </div>
@@ -3665,7 +4128,7 @@
             <div class="container">
                 <div class="split-form-layout">
                     <div>
-                        <span class="section-kicker">09 · Contact</span>
+                        <span class="section-kicker">10 · Contact</span>
                         <h2 class="section-title">Start a conversation.</h2>
                         <p class="section-desc" style="margin-top:12px;">
                             Open to freelance full-stack builds, cybersecurity VAPT &amp; hardening assessments, and technical collaborations.
@@ -3902,6 +4365,10 @@
                             <div class="db-stat-lbl">Confirmed Appointments</div>
                         </div>
                         <div class="db-stat-box">
+                            <div class="db-stat-val" id="dbStatPayments">0</div>
+                            <div class="db-stat-lbl">Website Payments (<span id="dbStatPayPending">0</span> Pending)</div>
+                        </div>
+                        <div class="db-stat-box">
                             <div class="db-stat-val" id="dbStatMessages">0</div>
                             <div class="db-stat-lbl">Contact Messages (<span id="dbStatUnread">0</span> Unread)</div>
                         </div>
@@ -3911,9 +4378,21 @@
                         </div>
                     </div>
 
+                    <div class="db-wa-bar" id="dbWaConfigBar">
+                        <div>
+                            <div style="font-size:12px;font-family:var(--font-mono);color:var(--accent);text-transform:uppercase;">WhatsApp Payment Alert Number</div>
+                            <div id="dbWaStatusText" style="font-size:13px;color:var(--text-secondary);margin-top:2px;">Checking WhatsApp receiving number...</div>
+                        </div>
+                        <form id="dbWaForm" class="db-wa-form">
+                            <input class="field-input" id="dbWaNumberInput" type="tel" minlength="10" maxlength="18" style="min-height:38px;max-width:240px;" placeholder="e.g. 919876543210 (with country code)" required />
+                            <button type="submit" class="btn btn-primary btn-sm" id="dbWaSaveBtn">Save WhatsApp</button>
+                        </form>
+                    </div>
+
                     <div class="db-toolbar">
                         <div class="filter-bar" id="dbTableTabs" role="tablist" aria-label="Database tables">
                             <button type="button" class="filter-btn active" data-dbtab="bookings">Bookings Table</button>
+                            <button type="button" class="filter-btn" data-dbtab="payments">Payments &amp; Invoices</button>
                             <button type="button" class="filter-btn" data-dbtab="messages">Messages Table</button>
                             <button type="button" class="filter-btn" data-dbtab="users">Users Table</button>
                         </div>
@@ -5579,6 +6058,52 @@
             } catch (err) {
                 listEl.innerHTML = `<div style="font-size:13px;color:var(--error);">${escapeHtml(err.message)}</div>`;
             }
+
+            loadUserPaymentsPortal();
+        }
+
+        async function loadUserPaymentsPortal() {
+            const section = document.getElementById('userPaymentsSection');
+            const listEl = document.getElementById('userPaymentsList');
+            if (!section || !listEl || !currentProfile || !window.PortfolioAuth) return;
+            try {
+                const res = await window.PortfolioAuth.authFetch('/api/payments/my');
+                const data = await res.json();
+                const items = data.payments || [];
+                if (!items.length) {
+                    section.style.display = 'none';
+                    return;
+                }
+                section.style.display = 'block';
+                listEl.innerHTML = items.map(p => {
+                    const sym = p.currency === 'USD' ? '$' : '₹';
+                    const amt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
+                    const statusClass = p.status === 'confirmed' ? 'status-confirmed' : p.status === 'pending' ? 'status-pending' : 'status-declined';
+                    const statusLabel = p.status === 'confirmed' ? 'Confirmed · Official Invoice Paid' : p.status === 'pending' ? 'Pending Meet WhatsApp Confirmation' : 'Declined';
+                    const invUrl = `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+                    return `
+                        <div class="booking-record">
+                            <div class="booking-record-top">
+                                <div>
+                                    <strong style="font-size:16px;">${escapeHtml(p.projectTitle)} · ${escapeHtml(p.packageName)}</strong>
+                                    <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+                                        ${escapeHtml(p.invoiceNumber)} · ${escapeHtml(p.paymentMethod)} · Ref: ${escapeHtml(p.transactionRef)}
+                                    </div>
+                                </div>
+                                <div style="text-align:right;">
+                                    <div class="booking-status-text ${statusClass}">${statusLabel}</div>
+                                    <div class="tabular" style="font-size:13px;font-weight:700;margin-top:2px;">${escapeHtml(amt)}</div>
+                                </div>
+                            </div>
+                            <div class="booking-record-actions">
+                                <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Official Invoice ↗</a>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch {
+                section.style.display = 'none';
+            }
         }
 
         async function loadAdminMessages() {
@@ -5848,10 +6373,14 @@
                 const apptEmail = document.getElementById('apptEmail');
                 const cfName = document.getElementById('cfName');
                 const cfEmail = document.getElementById('cfEmail');
+                const payName = document.getElementById('payName');
+                const payEmail = document.getElementById('payEmail');
                 if (apptName && !apptName.value && profile.displayName) apptName.value = profile.displayName;
                 if (apptEmail && !apptEmail.value && profile.email) apptEmail.value = profile.email;
                 if (cfName && !cfName.value && profile.displayName) cfName.value = profile.displayName;
                 if (cfEmail && !cfEmail.value && profile.email) cfEmail.value = profile.email;
+                if (payName && !payName.value && profile.displayName) payName.value = profile.displayName;
+                if (payEmail && !payEmail.value && profile.email) payEmail.value = profile.email;
 
                 portalInfo.innerHTML = `
                     ${profile.photoUrl ? `<img class="portal-avatar" src="${escapeHtml(profile.photoUrl)}" alt="${escapeHtml(profile.displayName)}" referrerpolicy="no-referrer" />` : ''}
@@ -6108,6 +6637,7 @@
         const cmdList = document.getElementById('cmdList');
 
         const COMMANDS = [
+            { label: 'Website Packages & QR Payment', hint: 'Pricing', action: () => document.querySelector('#pricing').scrollIntoView() },
             { label: 'Watch Motion Showreel Video', hint: 'Video', action: () => document.querySelector('#showreel').scrollIntoView() },
             { label: 'Open AI Help Concierge', hint: 'Gemini AI', action: () => window.openAiHelpModal?.() },
             { label: 'Open Admin Database Portal (Meet Only)', hint: 'Database', action: () => window.openDbPortalModal?.() },
@@ -7151,6 +7681,76 @@
                     return;
                 }
 
+                if (activeTab === 'payments') {
+                    tableWrap.innerHTML = `
+                        <table class="db-table">
+                            <thead>
+                                <tr>
+                                    <th>Invoice</th>
+                                    <th>Client &amp; Project</th>
+                                    <th>Amount &amp; UTR Ref</th>
+                                    <th>Status</th>
+                                    <th>Invoice Link</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filtered.map(p => {
+                                    const sym = p.currency === 'USD' ? '$' : '₹';
+                                    const amt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
+                                    return `
+                                    <tr>
+                                        <td class="tabular" style="white-space:nowrap;">
+                                            <strong style="color:var(--accent);">${escapeHtml(p.invoiceNumber)}</strong>
+                                            <div style="font-size:11px;color:var(--text-muted);">${new Date(p.createdAt).toLocaleDateString()}</div>
+                                        </td>
+                                        <td>
+                                            <strong style="color:var(--text);">${escapeHtml(p.clientName)}</strong>
+                                            <div style="font-size:12px;">${escapeHtml(p.clientEmail)}${p.clientPhone ? ' · ' + escapeHtml(p.clientPhone) : ''}</div>
+                                            <div style="font-size:12px;color:var(--text);margin-top:2px;">${escapeHtml(p.projectTitle)} · ${escapeHtml(p.packageName)}</div>
+                                        </td>
+                                        <td class="tabular">
+                                            <strong style="color:var(--text);">${escapeHtml(amt)}</strong> (${escapeHtml(p.paymentMethod)})
+                                            <div style="font-size:12px;word-break:break-all;">Ref: ${escapeHtml(p.transactionRef)}</div>
+                                        </td>
+                                        <td><span class="db-badge ${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></td>
+                                        <td>
+                                            <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Invoice ↗</a>
+                                        </td>
+                                        <td>
+                                            <div style="display:flex;gap:6px;flex-wrap:wrap;" data-db-pay-id="${p.id}"></div>
+                                        </td>
+                                    </tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+
+                    filtered.forEach(p => {
+                        const holder = tableWrap.querySelector(`[data-db-pay-id="${p.id}"]`);
+                        if (!holder) return;
+                        if (p.status === 'pending') {
+                            const cBtn = document.createElement('button');
+                            cBtn.type = 'button';
+                            cBtn.className = 'btn btn-primary btn-sm';
+                            cBtn.textContent = 'Confirm & Issue';
+                            cBtn.addEventListener('click', () => confirmPaymentFromDbPortal(p, cBtn));
+
+                            const dBtn = document.createElement('button');
+                            dBtn.type = 'button';
+                            dBtn.className = 'btn btn-danger btn-sm';
+                            dBtn.textContent = 'Decline';
+                            dBtn.addEventListener('click', () => declinePaymentFromDbPortal(p.id, dBtn));
+
+                            holder.appendChild(cBtn);
+                            holder.appendChild(dBtn);
+                        } else {
+                            holder.innerHTML = '<span style="font-size:12px;color:var(--text-muted);">—</span>';
+                        }
+                    });
+                    return;
+                }
+
                 if (activeTab === 'messages') {
                     tableWrap.innerHTML = `
                         <table class="db-table">
@@ -7242,6 +7842,64 @@
                 `;
             }
 
+            async function confirmPaymentFromDbPortal(payment, btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Confirming...';
+                try {
+                    const res = await dbPortalFetch(`/api/admin/database/payments/${payment.id}/confirm`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ adminNote: '' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Confirm failed');
+
+                    if (window.emailjs && data.payment?.clientEmail) {
+                        const sym = data.payment.currency === 'USD' ? '$' : '₹';
+                        const amt = `${sym}${Number(data.payment.amount).toLocaleString('en-IN')}`;
+                        const invUrl = `${window.location.origin}/invoice/${encodeURIComponent(data.payment.invoiceNumber)}?t=${encodeURIComponent(data.payment.receiptToken)}`;
+                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_APPOINTMENT_TEMPLATE_ID, {
+                            to_email: data.payment.clientEmail,
+                            email: data.payment.clientEmail,
+                            user_email: data.payment.clientEmail,
+                            reply_to: EMAIL,
+                            name: data.payment.clientName,
+                            to_name: data.payment.clientName,
+                            from_name: 'Meet Patel',
+                            form_type: `Official Paid Invoice ${data.payment.invoiceNumber}`,
+                            meeting_type: `${data.payment.packageName} (${data.payment.projectTitle})`,
+                            appointment_date: new Date().toISOString().slice(0, 10),
+                            appointment_time: amt,
+                            status: 'PAID & CONFIRMED',
+                            admin_note: `Open Invoice: ${invUrl}`,
+                            message: `Hi ${data.payment.clientName},\nYour payment of ${amt} (${data.payment.paymentMethod}, Ref: ${data.payment.transactionRef}) is CONFIRMED.\nOfficial Invoice (${data.payment.invoiceNumber}): ${invUrl}`
+                        }).catch(() => {});
+                    }
+                    showToast(`Invoice ${data.payment.invoiceNumber} confirmed & issued`);
+                    await loadDatabaseSnapshot();
+                } catch (err) {
+                    showToast(err.message || 'Unable to confirm payment');
+                    btnEl.disabled = false;
+                    btnEl.textContent = 'Confirm & Issue';
+                }
+            }
+
+            async function declinePaymentFromDbPortal(paymentId, btnEl) {
+                btnEl.disabled = true;
+                try {
+                    const res = await dbPortalFetch(`/api/admin/database/payments/${paymentId}/decline`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ adminNote: '' })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Decline failed');
+                    showToast('Payment marked declined');
+                    await loadDatabaseSnapshot();
+                } catch (err) {
+                    showToast(err.message || 'Unable to decline payment');
+                    btnEl.disabled = false;
+                }
+            }
+
             async function loadDatabaseSnapshot() {
                 if (!dbPortalToken) return;
                 tableWrap.innerHTML = '<div style="padding:20px;font-size:13px;color:var(--text-muted);">Loading live database records...</div>';
@@ -7258,9 +7916,28 @@
                     document.getElementById('dbStatBookings').textContent = String(data.stats.bookingsCount);
                     document.getElementById('dbStatPending').textContent = String(data.stats.pendingCount);
                     document.getElementById('dbStatConfirmed').textContent = String(data.stats.confirmedCount);
+                    document.getElementById('dbStatPayments').textContent = String(data.stats.paymentsCount ?? 0);
+                    document.getElementById('dbStatPayPending').textContent = String(data.stats.pendingPaymentsCount ?? 0);
                     document.getElementById('dbStatMessages').textContent = String(data.stats.messagesCount);
                     document.getElementById('dbStatUnread').textContent = String(data.stats.unreadMessagesCount);
                     document.getElementById('dbStatUsers').textContent = String(data.stats.usersCount);
+
+                    const waStatus = document.getElementById('dbWaStatusText');
+                    const waInput = document.getElementById('dbWaNumberInput');
+                    const waForm = document.getElementById('dbWaForm');
+                    if (waStatus && waInput && waForm) {
+                        if (data.whatsappSource === 'env') {
+                            waStatus.textContent = `Active via WHATSAPP_NUMBER secret: +${data.whatsappNumber}`;
+                            waForm.style.display = 'none';
+                        } else if (data.whatsappNumber) {
+                            waStatus.textContent = `Active receiving WhatsApp: +${data.whatsappNumber} · Confirmed ₹${Number(data.stats.confirmedInr || 0).toLocaleString('en-IN')} / $${Number(data.stats.confirmedUsd || 0).toLocaleString('en-US')}`;
+                            waInput.value = data.whatsappNumber;
+                            waForm.style.display = 'flex';
+                        } else {
+                            waStatus.textContent = 'Not configured yet. Save your WhatsApp number with country code (e.g. 919876543210) so client payment alerts arrive directly on WhatsApp.';
+                            waForm.style.display = 'flex';
+                        }
+                    }
 
                     renderActiveDbTable();
                 } catch (err) {
@@ -7431,6 +8108,289 @@
                 URL.revokeObjectURL(url);
                 showToast(`Exported ${activeTab}.json`);
             });
+
+            document.getElementById('dbWaForm')?.addEventListener('submit', async e => {
+                e.preventDefault();
+                const input = document.getElementById('dbWaNumberInput');
+                const btn = document.getElementById('dbWaSaveBtn');
+                const whatsappNumber = input.value.trim();
+                btn.disabled = true;
+                btn.textContent = 'Saving...';
+                try {
+                    const res = await dbPortalFetch('/api/admin/database/settings/whatsapp', {
+                        method: 'POST',
+                        body: JSON.stringify({ whatsappNumber })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not save WhatsApp number');
+                    showToast('WhatsApp receiving number saved to Cloud SQL');
+                    await loadDatabaseSnapshot();
+                    window.refreshPaymentConfig?.();
+                } catch (err) {
+                    showToast(err.message || 'Unable to save WhatsApp number');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Save WhatsApp';
+                }
+            });
+        })();
+
+        /* =========================================================
+           WEBSITE PACKAGES, DUAL-QR PAYMENT & WHATSAPP INVOICE FLOW
+        ========================================================= */
+        (function initWebsitePayments() {
+            const pricingCards = document.querySelectorAll('#pricingCardsGrid .pricing-card');
+            const tabUpi = document.getElementById('payTabUpi');
+            const tabPaypal = document.getElementById('payTabPaypal');
+            const panelUpi = document.getElementById('payPanelUpi');
+            const panelPaypal = document.getElementById('payPanelPaypal');
+            const copyUpiBtn = document.getElementById('copyUpiIdBtn');
+            const upiDeepLinkBtn = document.getElementById('upiDeepLinkBtn');
+
+            const form = document.getElementById('paymentForm');
+            const pkgSelect = document.getElementById('payPackage');
+            const methodSelect = document.getElementById('payMethod');
+            const currencySelect = document.getElementById('payCurrency');
+            const amountInput = document.getElementById('payAmount');
+            const projectInput = document.getElementById('payProject');
+
+            const successPanel = document.getElementById('paymentSuccessPanel');
+            const waLinkEl = document.getElementById('paySendWhatsappLink');
+            const waNoteEl = document.getElementById('payWaUnconfiguredNote');
+            const invoiceLinkEl = document.getElementById('payInvoiceLink');
+            const copyWaBtn = document.getElementById('payCopyWaBtn');
+            const resetBtn = document.getElementById('payResetBtn');
+
+            let activePaymentConfig = { whatsappConfigured: false };
+            let lastWhatsappText = '';
+            let pollTimer = null;
+
+            async function refreshPaymentConfig() {
+                try {
+                    const res = await fetch('/api/payments/config');
+                    if (res.ok) activePaymentConfig = await res.json();
+                } catch {}
+            }
+            window.refreshPaymentConfig = refreshPaymentConfig;
+            refreshPaymentConfig();
+
+            function syncUpiDeepLink() {
+                if (!upiDeepLinkBtn) return;
+                const rawAmt = Math.max(1, Math.round(Number(amountInput?.value || 18999)));
+                const project = (projectInput?.value || 'Website Development').trim().slice(0, 40);
+                const isUsd = currencySelect?.value === 'USD';
+                const note = encodeURIComponent(`Web Project: ${project}`);
+                if (isUsd) {
+                    upiDeepLinkBtn.textContent = `Pay in INR via UPI App ↗`;
+                    upiDeepLinkBtn.href = `upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&cu=INR&tn=${note}`;
+                } else {
+                    upiDeepLinkBtn.textContent = `Pay ₹${rawAmt.toLocaleString('en-IN')} via UPI App ↗`;
+                    upiDeepLinkBtn.href = `upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&am=${rawAmt}&cu=INR&tn=${note}`;
+                }
+            }
+
+            function setQrTab(channel, syncSelects = true) {
+                const isPaypal = channel === 'PayPal';
+                tabUpi?.classList.toggle('active', !isPaypal);
+                tabPaypal?.classList.toggle('active', isPaypal);
+                tabUpi?.setAttribute('aria-selected', String(!isPaypal));
+                tabPaypal?.setAttribute('aria-selected', String(isPaypal));
+                if (panelUpi) panelUpi.style.display = isPaypal ? 'none' : 'block';
+                if (panelPaypal) panelPaypal.style.display = isPaypal ? 'block' : 'none';
+                if (syncSelects && methodSelect && currencySelect) {
+                    methodSelect.value = isPaypal ? 'PayPal' : 'UPI';
+                    const targetCurr = isPaypal ? 'USD' : 'INR';
+                    if (currencySelect.value !== targetCurr) {
+                        currencySelect.value = targetCurr;
+                        const selectedCard = document.querySelector('#pricingCardsGrid .pricing-card.selected');
+                        if (selectedCard) {
+                            amountInput.value = isPaypal ? selectedCard.dataset.usd : selectedCard.dataset.inr;
+                        }
+                    }
+                }
+                syncUpiDeepLink();
+            }
+
+            tabUpi?.addEventListener('click', () => setQrTab('UPI', true));
+            tabPaypal?.addEventListener('click', () => setQrTab('PayPal', true));
+
+            methodSelect?.addEventListener('change', () => setQrTab(methodSelect.value, true));
+            currencySelect?.addEventListener('change', () => {
+                const selectedCard = document.querySelector('#pricingCardsGrid .pricing-card.selected');
+                if (selectedCard) {
+                    amountInput.value = currencySelect.value === 'USD' ? selectedCard.dataset.usd : selectedCard.dataset.inr;
+                }
+                syncUpiDeepLink();
+            });
+            amountInput?.addEventListener('input', syncUpiDeepLink);
+            projectInput?.addEventListener('input', syncUpiDeepLink);
+
+            copyUpiBtn?.addEventListener('click', () => {
+                copyText('mitpatel24112007@okhdfcbank', 'UPI ID copied: mitpatel24112007@okhdfcbank');
+            });
+
+            pricingCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    pricingCards.forEach(c => {
+                        c.classList.remove('selected');
+                        const cta = c.querySelector('.btn');
+                        if (cta) {
+                            cta.classList.remove('btn-primary');
+                            cta.classList.add('btn-secondary');
+                            if (cta.textContent.startsWith('Selected · ')) {
+                                cta.textContent = 'Select ' + (c.querySelector('.pricing-title')?.textContent || 'Package');
+                            }
+                        }
+                    });
+                    card.classList.add('selected');
+                    const activeCta = card.querySelector('.btn');
+                    if (activeCta) {
+                        activeCta.classList.remove('btn-secondary');
+                        activeCta.classList.add('btn-primary');
+                        activeCta.textContent = 'Selected · ' + (card.querySelector('.pricing-title')?.textContent || 'Package');
+                    }
+
+                    const pkg = card.dataset.pkg || 'Custom Milestone / Deposit';
+                    if (pkgSelect) pkgSelect.value = pkg;
+                    if (amountInput && currencySelect) {
+                        amountInput.value = currencySelect.value === 'USD' ? (card.dataset.usd || '65') : (card.dataset.inr || '5000');
+                    }
+                    syncUpiDeepLink();
+                    form?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    showToast(`${pkg} selected`);
+                });
+            });
+
+            pkgSelect?.addEventListener('change', () => {
+                const match = Array.from(pricingCards).find(c => c.dataset.pkg === pkgSelect.value);
+                if (match) match.click();
+            });
+
+            function startStatusPolling(invoiceNumber, receiptToken) {
+                if (pollTimer) clearInterval(pollTimer);
+                pollTimer = setInterval(async () => {
+                    try {
+                        const res = await fetch(`/api/payments/status/${encodeURIComponent(invoiceNumber)}?t=${encodeURIComponent(receiptToken)}`);
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        const badge = document.getElementById('payResultStatusBadge');
+                        const heading = document.getElementById('paySuccessHeading');
+                        const sub = document.getElementById('paySuccessSubtext');
+                        if (data.status === 'confirmed') {
+                            clearInterval(pollTimer);
+                            pollTimer = null;
+                            if (badge) {
+                                badge.className = 'db-badge confirmed';
+                                badge.textContent = 'PAID & CONFIRMED · INVOICE ISSUED';
+                            }
+                            if (heading) heading.textContent = `Official Invoice Issued (${invoiceNumber})`;
+                            if (sub) sub.textContent = 'Meet has verified your payment! Your official printable tax/service invoice is now live.';
+                            showToast(`Payment confirmed! Invoice ${invoiceNumber} is ready.`);
+                            if (currentProfile) loadUserPaymentsPortal();
+                        } else if (data.status === 'declined') {
+                            clearInterval(pollTimer);
+                            pollTimer = null;
+                            if (badge) {
+                                badge.className = 'db-badge declined';
+                                badge.textContent = 'DECLINED · CONTACT MEET';
+                            }
+                            if (heading) heading.textContent = `Verification Declined (${invoiceNumber})`;
+                            if (sub) sub.textContent = 'Meet could not match this reference ID. Please reply on WhatsApp or resubmit with the correct UTR.';
+                        }
+                    } catch {}
+                }, 4000);
+            }
+
+            form?.addEventListener('submit', async e => {
+                e.preventDefault();
+                const btn = document.getElementById('paymentSubmit');
+                const fd = new FormData(form);
+                const payload = {
+                    clientName: String(fd.get('clientName') || '').trim(),
+                    clientEmail: String(fd.get('clientEmail') || '').trim(),
+                    clientPhone: String(fd.get('clientPhone') || '').trim(),
+                    projectTitle: String(fd.get('projectTitle') || '').trim(),
+                    packageName: String(fd.get('packageName') || '').trim(),
+                    currency: String(fd.get('currency') || 'INR'),
+                    amount: Number(fd.get('amount') || 0),
+                    paymentMethod: String(fd.get('paymentMethod') || 'UPI'),
+                    transactionRef: String(fd.get('transactionRef') || '').trim(),
+                    notes: String(fd.get('notes') || '').trim(),
+                };
+
+                btn.disabled = true;
+                btn.textContent = 'Creating Invoice & WhatsApp Link...';
+                try {
+                    const fetcher = window.PortfolioAuth ? window.PortfolioAuth.optionalAuthFetch : fetch;
+                    const res = await fetcher('/api/payments', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Could not log payment');
+
+                    const p = data.payment;
+                    const sym = p.currency === 'USD' ? '$' : '₹';
+                    const formattedAmt = `${sym}${Number(p.amount).toLocaleString('en-IN')}`;
+                    lastWhatsappText = data.whatsappMessage || '';
+
+                    document.getElementById('payResultInv').textContent = p.invoiceNumber;
+                    document.getElementById('payResultDetails').textContent = `${p.clientName} · ${p.projectTitle} (${p.packageName}) · ${formattedAmt}`;
+                    document.getElementById('payResultUtr').textContent = `${p.paymentMethod} Ref: ${p.transactionRef}`;
+
+                    const badge = document.getElementById('payResultStatusBadge');
+                    badge.className = 'db-badge pending';
+                    badge.textContent = 'Pending Meet Confirmation';
+
+                    if (invoiceLinkEl) invoiceLinkEl.href = data.invoiceUrl || `/invoice/${encodeURIComponent(p.invoiceNumber)}?t=${encodeURIComponent(p.receiptToken)}`;
+
+                    if (data.whatsappUrl) {
+                        waLinkEl.href = data.whatsappUrl;
+                        waLinkEl.style.display = 'inline-flex';
+                        waNoteEl.style.display = 'none';
+                    } else {
+                        waLinkEl.style.display = 'none';
+                        waNoteEl.style.display = 'block';
+                    }
+
+                    form.style.display = 'none';
+                    successPanel.classList.add('show');
+                    showToast(`Payment saved as ${p.invoiceNumber}. Send on WhatsApp to confirm!`);
+                    startStatusPolling(p.invoiceNumber, p.receiptToken);
+                    if (currentProfile) loadUserPaymentsPortal();
+                } catch (err) {
+                    showToast(err.message || 'Payment verification submission failed');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Submit Payment & Notify Meet on WhatsApp';
+                }
+            });
+
+            copyWaBtn?.addEventListener('click', () => {
+                if (lastWhatsappText) {
+                    copyText(lastWhatsappText, 'WhatsApp confirmation message copied!');
+                }
+            });
+
+            resetBtn?.addEventListener('click', () => {
+                if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+                successPanel.classList.remove('show');
+                form.reset();
+                form.style.display = 'grid';
+                if (currentProfile) {
+                    document.getElementById('payName').value = currentProfile.displayName || '';
+                    document.getElementById('payEmail').value = currentProfile.email || '';
+                }
+                const selectedCard = document.querySelector('#pricingCardsGrid .pricing-card.selected');
+                if (selectedCard) {
+                    pkgSelect.value = selectedCard.dataset.pkg;
+                    amountInput.value = currencySelect.value === 'USD' ? selectedCard.dataset.usd : selectedCard.dataset.inr;
+                }
+                syncUpiDeepLink();
+            });
+
+            syncUpiDeepLink();
         })();
     </script>
 </body>
