@@ -48,11 +48,12 @@ for (const file of rootStaticFiles) {
   }
 }
 
-// 3. Bundle Express backend cleanly as an ESM Vercel Serverless Function
+// 3. Bundle Express backend cleanly as an ESM Vercel Serverless Function (api/index.js)
+fs.rmSync(path.join(API_DIR, 'index.mjs'), { force: true });
 await esbuild.build({
   entryPoints: [path.join(ROOT, 'server.ts')],
   bundle: true,
-  outfile: path.join(API_DIR, 'index.mjs'),
+  outfile: path.join(API_DIR, 'index.js'),
   format: 'esm',
   platform: 'node',
   target: 'node20',
@@ -61,4 +62,4 @@ await esbuild.build({
   sourcemap: false,
 });
 
-console.log('Built static site (dist/) and serverless API handler (api/index.mjs).');
+console.log('Built static site (dist/) and serverless API handler (api/index.js).');
