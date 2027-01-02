@@ -2426,43 +2426,90 @@
         /* =========================================================
            WEBSITE PRICING PACKAGES & DUAL-QR PAYMENT CHECKOUT
         ========================================================= */
+        .pricing-swipe-hint {
+            display: none;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            letter-spacing: 0.04em;
+        }
+
         .pricing-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 18px;
-            margin-bottom: 28px;
+            margin-bottom: 30px;
+            align-items: stretch;
         }
 
         .pricing-card {
+            position: relative;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 16px;
-            padding: 24px 22px;
+            gap: 18px;
+            padding: 26px 22px 22px;
             border: 1px solid var(--border);
             border-radius: var(--radius-card);
             background: var(--surface-card);
             text-align: left;
             cursor: pointer;
-            transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out), background 180ms var(--ease-out);
+            overflow: hidden;
+            transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out), background 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+        }
+
+        .pricing-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: transparent;
+            transition: background 180ms var(--ease-out);
         }
 
         .pricing-card:hover {
             border-color: var(--border-strong);
-            transform: translateY(-2px);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
         }
 
         .pricing-card.selected {
             border-color: var(--accent);
             background: var(--surface-alt);
-            box-shadow: 0 0 0 1px rgba(242, 183, 5, 0.25);
+            box-shadow: 0 0 0 1px rgba(242, 183, 5, 0.28), 0 14px 34px rgba(0, 0, 0, 0.26);
+        }
+
+        .pricing-card.selected::before {
+            background: linear-gradient(90deg, var(--accent), #f7d046);
+        }
+
+        .pricing-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .pricing-meta {
             font-family: var(--font-mono);
             font-size: 11px;
             color: var(--text-muted);
-            letter-spacing: 0.04em;
+            letter-spacing: 0.05em;
+        }
+
+        .pricing-popular-tag {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #0b0c10;
+            background: var(--accent);
+            padding: 3px 7px;
+            border-radius: 5px;
         }
 
         .pricing-title {
@@ -2470,12 +2517,13 @@
             font-size: 19px;
             font-weight: 700;
             color: var(--text);
-            margin-top: 6px;
+            margin-top: 8px;
+            line-height: 1.25;
         }
 
         .pricing-price {
             font-family: var(--font-display);
-            font-size: 28px;
+            font-size: 25px;
             font-weight: 800;
             color: var(--accent);
             letter-spacing: -0.02em;
@@ -2484,55 +2532,105 @@
 
         .pricing-subprice {
             font-family: var(--font-mono);
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-secondary);
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
         .pricing-list {
-            padding-left: 16px;
+            list-style: none;
+            padding-left: 0;
             display: grid;
-            gap: 7px;
+            gap: 9px;
             font-size: 13px;
             color: var(--text-secondary);
-            line-height: 1.5;
+            line-height: 1.48;
+            margin-top: 16px;
+        }
+
+        .pricing-list li {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .pricing-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 0;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--accent);
         }
 
         .checkout-split {
             display: grid;
-            grid-template-columns: 0.95fr 1.05fr;
+            grid-template-columns: 0.92fr 1.08fr;
             gap: 24px;
             align-items: start;
+        }
+
+        .checkout-qr-col {
+            position: sticky;
+            top: 80px;
+        }
+
+        .checkout-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .checkout-step-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            text-transform: uppercase;
         }
 
         .pay-method-tabs {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-bottom: 18px;
+            gap: 6px;
+            padding: 4px;
+            border-radius: calc(var(--radius-btn) + 2px);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
         }
 
         .pay-tab-btn {
-            min-height: 44px;
-            padding: 10px 14px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-btn);
-            background: var(--surface);
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid transparent;
+            border-radius: calc(var(--radius-btn) - 2px);
+            background: transparent;
             color: var(--text-secondary);
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
+            white-space: nowrap;
             transition: border-color 160ms var(--ease-out), color 160ms var(--ease-out), background 160ms var(--ease-out);
         }
 
         .pay-tab-btn.active {
-            border-color: var(--accent);
-            background: rgba(242, 183, 5, 0.12);
+            border-color: rgba(242, 183, 5, 0.45);
+            background: rgba(242, 183, 5, 0.14);
             color: var(--accent);
         }
 
         .qr-pay-card {
-            padding: 20px;
+            padding: 20px 18px;
             border: 1px solid var(--border);
             border-radius: var(--radius-inner);
             background: var(--surface);
@@ -2540,17 +2638,20 @@
         }
 
         .qr-image-stage {
-            max-width: 260px;
+            max-width: 248px;
             margin: 0 auto 14px;
+            padding: 10px;
             border-radius: 14px;
             overflow: hidden;
             border: 1px solid var(--border);
             background: #ffffff;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
         }
 
         .qr-image-stage img {
             width: 100%;
             height: auto;
+            border-radius: 6px;
             display: block;
         }
 
@@ -2561,16 +2662,17 @@
             color: #f4f4f5;
             font-size: 13px;
             line-height: 1.5;
+            border-radius: 8px;
         }
 
         .upi-id-pill {
-            display: inline-flex;
+            display: flex;
             align-items: center;
             gap: 8px;
             flex-wrap: wrap;
             justify-content: center;
-            padding: 8px 12px;
-            border-radius: 8px;
+            padding: 9px 12px;
+            border-radius: 10px;
             border: 1px solid var(--border);
             background: var(--surface-alt);
             font-family: var(--font-mono);
@@ -2579,16 +2681,90 @@
             word-break: break-all;
         }
 
+        .live-bill-preview {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-inner);
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(242, 183, 5, 0.06), transparent);
+            display: grid;
+            gap: 8px;
+            font-size: 12.5px;
+        }
+
+        .live-bill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+            color: var(--text-secondary);
+        }
+
+        .live-bill-row strong {
+            color: var(--text);
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            word-break: break-word;
+        }
+
+        .live-bill-total {
+            padding-top: 8px;
+            margin-top: 2px;
+            border-top: 1px dashed var(--border-strong);
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .live-bill-total .amt {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        .form-section-label {
+            font-family: var(--font-mono);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--accent);
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+            margin-top: 4px;
+        }
+
         .pay-step-list {
-            margin-top: 18px;
+            margin-top: 16px;
             padding: 14px 16px;
             border-radius: var(--radius-inner);
             border: 1px solid var(--border);
             background: var(--surface);
             display: grid;
             gap: 8px;
-            font-size: 13px;
+            font-size: 12.5px;
             color: var(--text-secondary);
+            line-height: 1.48;
+        }
+
+        .invoice-lookup-card {
+            margin-top: 28px;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: var(--radius-card);
+            background: var(--surface-card);
+        }
+
+        #invoiceLookupForm {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 12px;
+            margin-top: 16px;
+            align-items: end;
         }
 
         .pay-tracker-box {
@@ -2736,6 +2912,9 @@
             .ai-desk-grid,
             .cv-grid {
                 grid-template-columns: 1fr;
+            }
+            .checkout-qr-col {
+                position: static;
             }
             .sec-lab-wide {
                 grid-column: span 1;
@@ -2951,7 +3130,6 @@
             }
             .capabilities-grid,
             .security-grid,
-            .pricing-grid,
             .arcade-selector,
             .scope-options-grid,
             .ai-mode-grid,
@@ -2959,8 +3137,45 @@
             .form-row-2 {
                 grid-template-columns: 1fr;
             }
+            .pricing-swipe-hint {
+                display: block;
+            }
+            .pricing-grid {
+                display: flex;
+                overflow-x: auto;
+                scroll-snap-type: x mandatory;
+                -webkit-overflow-scrolling: touch;
+                gap: 12px;
+                padding-bottom: 8px;
+                margin-bottom: 20px;
+                scrollbar-width: none;
+            }
+            .pricing-grid::-webkit-scrollbar {
+                display: none;
+            }
+            .pricing-card {
+                flex: 0 0 84%;
+                scroll-snap-align: start;
+                padding: 20px 18px 18px;
+            }
             .pay-method-tabs {
-                grid-template-columns: 1fr;
+                grid-template-columns: 1fr 1fr;
+            }
+            .pay-tab-btn {
+                font-size: 12px;
+                padding: 8px 8px;
+            }
+            .qr-image-stage {
+                max-width: min(230px, 100%);
+            }
+            .invoice-lookup-card {
+                padding: 18px 16px;
+            }
+            #lookupInvBtn,
+            #upiDeepLinkBtn,
+            #paymentSubmit {
+                width: 100%;
+                min-height: 48px;
             }
             .db-stats-grid {
                 grid-template-columns: repeat(2, 1fr);
@@ -3705,14 +3920,17 @@
                     </p>
                 </div>
 
+                <div class="pricing-swipe-hint">← Swipe to compare packages →</div>
                 <div class="pricing-grid" id="pricingCardsGrid" role="list">
                     <button type="button" class="pricing-card" data-pkg="Starter Website">
                         <div>
-                            <div class="pricing-meta">01 · 5–7 DAYS DELIVERY</div>
+                            <div class="pricing-meta-row">
+                                <span class="pricing-meta">01 · 5–7 DAYS</span>
+                            </div>
                             <h3 class="pricing-title">Starter Website</h3>
                             <div class="pricing-price">Custom Quote</div>
                             <div class="pricing-subprice">Finalized per scope · INR ₹ or USD $</div>
-                            <ul class="pricing-list" style="margin-top:14px;">
+                            <ul class="pricing-list">
                                 <li>Responsive multi-section brand or portfolio website</li>
                                 <li>SEO meta tags, OpenGraph social cards &amp; fast load</li>
                                 <li>Direct contact form &amp; Vercel production deployment</li>
@@ -3723,13 +3941,16 @@
 
                     <button type="button" class="pricing-card selected" data-pkg="Business Commerce / Booking App">
                         <div>
-                            <div class="pricing-meta">02 · MOST POPULAR · 2–3 WEEKS</div>
+                            <div class="pricing-meta-row">
+                                <span class="pricing-meta">02 · 2–3 WEEKS</span>
+                                <span class="pricing-popular-tag">POPULAR</span>
+                            </div>
                             <h3 class="pricing-title">Business &amp; Booking App</h3>
                             <div class="pricing-price">Custom Quote</div>
                             <div class="pricing-subprice">PostgreSQL + Admin · Flexible Rate</div>
-                            <ul class="pricing-list" style="margin-top:14px;">
+                            <ul class="pricing-list">
                                 <li>Service / product catalog, booking slots &amp; user accounts</li>
-                                <li>PostgreSQL database, email confirmations &amp; admin console</li>
+                                <li>PostgreSQL database, confirmations &amp; admin console</li>
                                 <li>Custom domain SSL setup &amp; OWASP input hardening</li>
                             </ul>
                         </div>
@@ -3738,13 +3959,15 @@
 
                     <button type="button" class="pricing-card" data-pkg="Custom AI & Mobile App Suite">
                         <div>
-                            <div class="pricing-meta">03 · FULL-STACK &amp; AI · 3–5 WEEKS</div>
+                            <div class="pricing-meta-row">
+                                <span class="pricing-meta">03 · 3–5 WEEKS</span>
+                            </div>
                             <h3 class="pricing-title">Custom AI / App Suite</h3>
                             <div class="pricing-price">Custom Quote</div>
                             <div class="pricing-subprice">Web + AI + Android · Scope-Based Rate</div>
-                            <ul class="pricing-list" style="margin-top:14px;">
-                                <li>Custom web platform with Gemini AI workflows or Android APK</li>
-                                <li>Server-side APIs, role security &amp; VAPT vulnerability check</li>
+                            <ul class="pricing-list">
+                                <li>Custom web platform with AI workflows or Android APK</li>
+                                <li>Server-side APIs, role security &amp; VAPT check</li>
                                 <li>Priority 30-day post-launch support &amp; documentation</li>
                             </ul>
                         </div>
@@ -3753,14 +3976,16 @@
 
                     <button type="button" class="pricing-card" data-pkg="Custom Milestone / Deposit">
                         <div>
-                            <div class="pricing-meta">04 · FLEXIBLE QUOTE OR DEPOSIT</div>
+                            <div class="pricing-meta-row">
+                                <span class="pricing-meta">04 · FLEXIBLE</span>
+                            </div>
                             <h3 class="pricing-title">Custom Milestone</h3>
                             <div class="pricing-price">Flexible Amount</div>
                             <div class="pricing-subprice">Advance Deposit · Final Balance · Audit</div>
-                            <ul class="pricing-list" style="margin-top:14px;">
+                            <ul class="pricing-list">
                                 <li>Pay an agreed kickoff deposit or final project balance</li>
                                 <li>Ideal for redesigns, VAPT audits, or ongoing retainers</li>
-                                <li>Official invoice generated with your exact scope details</li>
+                                <li>Official A4 PDF invoice with your exact scope details</li>
                             </ul>
                         </div>
                         <span class="btn btn-secondary btn-sm" style="width:100%;">Select Custom Milestone</span>
@@ -3768,18 +3993,18 @@
                 </div>
 
                 <div class="checkout-split">
-                    <!-- Left Column: Live Payment QR Codes (UPI / GPay + PayPal) -->
-                    <div class="form-card">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                    <!-- Left Column: Sticky Live Payment QR Codes (UPI / GPay + PayPal) & Billing Summary -->
+                    <div class="form-card checkout-qr-col">
+                        <div class="checkout-card-head">
                             <div>
-                                <div class="pricing-meta">STEP 1 · SCAN &amp; PAY DIRECTLY</div>
-                                <h3 style="font-size:20px;font-weight:700;margin-top:2px;">Official Payment QR &amp; ID</h3>
+                                <div class="checkout-step-num">Step 1 · Scan &amp; Pay Directly</div>
+                                <h3 style="font-size:20px;font-weight:700;margin-top:3px;">Official Payment QR &amp; ID</h3>
                             </div>
                         </div>
 
                         <div class="pay-method-tabs" role="tablist" aria-label="Payment method">
-                            <button type="button" class="pay-tab-btn active" id="payTabUpi" role="tab" aria-selected="true">Google Pay / UPI (INR ₹)</button>
-                            <button type="button" class="pay-tab-btn" id="payTabPaypal" role="tab" aria-selected="false">PayPal (USD $ / Intl.)</button>
+                            <button type="button" class="pay-tab-btn active" id="payTabUpi" role="tab" aria-selected="true">UPI / GPay (₹)</button>
+                            <button type="button" class="pay-tab-btn" id="payTabPaypal" role="tab" aria-selected="false">PayPal (USD $)</button>
                         </div>
 
                         <div id="payPanelUpi" class="qr-pay-card">
@@ -3796,11 +4021,11 @@
                                 </div>
                             </div>
                             <div class="upi-id-pill">
-                                <span>UPI ID: <strong>mitpatel24112007@okhdfcbank</strong></span>
-                                <button type="button" class="btn btn-secondary btn-sm" id="copyUpiIdBtn" style="min-height:30px;padding:4px 10px;">Copy</button>
+                                <span>UPI: <strong>mitpatel24112007@okhdfcbank</strong></span>
+                                <button type="button" class="btn btn-secondary btn-sm" id="copyUpiIdBtn" style="min-height:34px;padding:5px 12px;">Copy</button>
                             </div>
-                            <div style="margin-top:12px;display:flex;justify-content:center;">
-                                <a id="upiDeepLinkBtn" href="upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&cu=INR&tn=Website%20Development" class="btn btn-primary btn-sm">
+                            <div style="margin-top:12px;">
+                                <a id="upiDeepLinkBtn" href="upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&cu=INR&tn=Website%20Development" class="btn btn-primary btn-sm" style="width:100%;min-height:44px;">
                                     Open UPI App to Pay ↗
                                 </a>
                             </div>
@@ -3820,26 +4045,38 @@
                                 </div>
                             </div>
                             <div class="upi-id-pill">
-                                <span>PayPal Account: <strong>MEETKUMAR PRAMODKUMAR PATEL</strong></span>
+                                <span>PayPal: <strong>MEETKUMAR PRAMODKUMAR PATEL</strong></span>
                             </div>
-                            <p style="font-size:12px;color:var(--text-muted);margin-top:10px;">
-                                Scan with PayPal mobile app for international USD payments, then enter your PayPal Transaction ID on the right.
+                            <p style="font-size:12px;color:var(--text-muted);margin-top:10px;line-height:1.45;">
+                                Scan with PayPal mobile app for international USD payments, then enter your PayPal Transaction ID in Step 2.
                             </p>
                         </div>
 
+                        <div class="live-bill-preview" aria-live="polite">
+                            <div class="live-bill-row"><span>Selected Service</span><strong id="liveBillPkg">Business Commerce / Booking App</strong></div>
+                            <div class="live-bill-row"><span>Payment Channel</span><strong id="liveBillMethod">UPI (INR ₹)</strong></div>
+                            <div class="live-bill-row"><span>Invoice Status</span><strong style="color:var(--accent);">Unlocks after Meet confirms</strong></div>
+                            <div class="live-bill-total"><span>Entered Amount</span><span class="amt" id="liveBillAmt">—</span></div>
+                        </div>
+
                         <div class="pay-step-list">
-                            <div><strong style="color:var(--accent);">1.</strong> Enter your agreed amount below &amp; pay via Google Pay / UPI QR or PayPal QR.</div>
-                            <div><strong style="color:var(--accent);">2.</strong> Submit your UTR / Transaction ID here — all records save directly into Meet's Data Portal &amp; WhatsApp alert.</div>
-                            <div><strong style="color:var(--accent);">3.</strong> Once Meet taps <strong>Confirm</strong> on WhatsApp or in Data Portal, your official printable invoice is issued immediately.</div>
+                            <div><strong style="color:var(--accent);">1.</strong> Enter your agreed amount &amp; pay via UPI / GPay QR or PayPal QR.</div>
+                            <div><strong style="color:var(--accent);">2.</strong> Submit your UTR / Transaction ID in Step 2 and notify Meet on WhatsApp.</div>
+                            <div><strong style="color:var(--accent);">3.</strong> Once Meet taps <strong>Confirm</strong>, your signed A4 PDF invoice unlocks right here.</div>
                         </div>
                     </div>
 
                     <!-- Right Column: Client Verification, WhatsApp Handoff & Live Invoice Tracker -->
                     <div class="form-card">
-                        <div class="pricing-meta" style="margin-bottom:4px;">STEP 2 · VERIFY PAYMENT &amp; GENERATE INVOICE</div>
-                        <h3 style="font-size:20px;font-weight:700;margin-bottom:14px;">Client Checkout &amp; WhatsApp Dispatch</h3>
+                        <div class="checkout-card-head">
+                            <div>
+                                <div class="checkout-step-num">Step 2 · Verify &amp; Request Invoice</div>
+                                <h3 style="font-size:20px;font-weight:700;margin-top:3px;">Client Billing &amp; WhatsApp Dispatch</h3>
+                            </div>
+                        </div>
 
                         <form id="paymentForm" class="form-stack">
+                            <div class="form-section-label">A · Client &amp; Website Details</div>
                             <div class="form-row-2">
                                 <div>
                                     <label class="field-label" for="payName">Client / Business Name</label>
@@ -3864,9 +4101,10 @@
 
                             <div>
                                 <label class="field-label" for="payWebsiteUrl">Website URL / Live Domain Link (Appears on Bill)</label>
-                                <input class="field-input" id="payWebsiteUrl" name="websiteUrl" type="text" inputmode="url" placeholder="https://yourwebsite.com (Optional — e.g. client site or Vercel link)" maxlength="280" />
+                                <input class="field-input" id="payWebsiteUrl" name="websiteUrl" type="text" inputmode="url" placeholder="https://yourwebsite.com (Optional)" maxlength="280" />
                             </div>
 
+                            <div class="form-section-label" style="margin-top:10px;">B · Payment &amp; Transaction Details</div>
                             <div class="form-row-2">
                                 <div>
                                     <label class="field-label" for="payPackage">Selected Website Service</label>
@@ -3912,7 +4150,7 @@
 
                             <div id="paymentFormError" role="alert" style="display:none;padding:12px 14px;border-radius:8px;border:1px solid rgba(239,68,68,0.45);background:rgba(239,68,68,0.1);color:var(--error);font-size:13px;line-height:1.45;"></div>
 
-                            <button type="submit" class="btn btn-primary" id="paymentSubmit">Submit Payment &amp; Notify Meet on WhatsApp</button>
+                            <button type="submit" class="btn btn-primary" id="paymentSubmit" style="width:100%;min-height:48px;font-weight:700;">Submit Payment &amp; Notify Meet on WhatsApp</button>
                         </form>
 
                         <div class="status-banner" id="paymentSuccessPanel">
@@ -3937,7 +4175,8 @@
                             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
                                 <a id="paySendWhatsappLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Send to Meet on WhatsApp ↗</a>
                                 <button type="button" class="btn btn-primary btn-sm" id="payViewInvoiceHereBtn" style="display:none;">View Official Invoice</button>
-                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="display:none;">Open Full Page ↗</a>
+                                <a id="payDownloadPdfLink" href="#" download class="btn btn-secondary btn-sm" style="display:none;">Download PDF ↓</a>
+                                <a id="payInvoiceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm" style="display:none;">Open Full Page ↗</a>
                                 <button type="button" class="btn btn-secondary btn-sm" id="payCopyWaBtn">Copy WhatsApp Message</button>
                                 <button type="button" class="btn btn-ghost btn-sm" id="payResetBtn">New Payment</button>
                             </div>
@@ -3946,15 +4185,15 @@
                 </div>
 
                 <!-- Self-Service On-Website Invoice Lookup -->
-                <div style="margin-top:28px;padding:22px 24px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--surface);">
+                <div class="invoice-lookup-card">
                     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
                         <div>
                             <div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.08em;">Instant Client Invoice Lookup</div>
-                            <h3 style="font-size:18px;font-weight:700;margin-top:4px;">Already paid? View &amp; download your bill right here.</h3>
-                            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px;">Enter your Invoice Number and billing email to open your professional invoice directly on this website.</p>
+                            <h3 style="font-size:19px;font-weight:700;margin-top:4px;">Already paid? Check status &amp; download your PDF invoice.</h3>
+                            <p style="font-size:13px;color:var(--text-secondary);margin-top:3px;">Enter your Invoice Number and billing email to view or download your signed A4 PDF right here.</p>
                         </div>
                     </div>
-                    <form id="invoiceLookupForm" style="display:grid;grid-template-columns:1fr 1fr auto;gap:12px;margin-top:16px;align-items:end;">
+                    <form id="invoiceLookupForm">
                         <div>
                             <label class="field-label" for="lookupInvNum">Invoice Number</label>
                             <input class="field-input tabular" id="lookupInvNum" type="text" placeholder="INV-2027-123456" autocomplete="off" required />
@@ -4355,7 +4594,7 @@
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <button type="button" class="btn btn-secondary btn-sm" id="invViewerCopyBtn">Copy Link</button>
-                    <button type="button" class="btn btn-primary btn-sm" id="invViewerPrintBtn">Download / Print PDF</button>
+                    <a href="#" class="btn btn-primary btn-sm" id="invViewerPrintBtn" download>Download PDF ↓</a>
                     <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="invViewerFullLink">Full Page ↗</a>
                     <button type="button" class="modal-close" id="invViewerClose" aria-label="Close Invoice">✕</button>
                 </div>
@@ -6204,7 +6443,8 @@
                             <div class="booking-record-actions">
                                 ${isConfirmed
                                     ? `<button type="button" class="btn btn-primary btn-sm" onclick="window.openInvoiceViewer('${escapeHtml(invUrl)}', '${escapeHtml(p.invoiceNumber)}')">View Invoice Here</button>
-                                       <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open Full Page ↗</a>`
+                                       <a href="/invoice/${encodeURIComponent(p.invoiceNumber)}/pdf?t=${encodeURIComponent(p.receiptToken)}" download="Invoice-${escapeHtml(p.invoiceNumber)}.pdf" class="btn btn-secondary btn-sm">Download PDF ↓</a>
+                                       <a href="${escapeHtml(invUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Full Page ↗</a>`
                                     : p.status === 'pending'
                                         ? `<span style="font-size:12.5px;color:var(--text-muted);">Invoice locked (Pending) — unlocks once Meet confirms your payment.</span>`
                                         : `<span style="font-size:12.5px;color:var(--error);">Payment declined — please contact Meet on WhatsApp.</span>`
@@ -8324,7 +8564,25 @@
             window.refreshPaymentConfig = refreshPaymentConfig;
             refreshPaymentConfig();
 
+            function syncLiveBillPreview() {
+                const pkgEl = document.getElementById('liveBillPkg');
+                const methodEl = document.getElementById('liveBillMethod');
+                const amtEl = document.getElementById('liveBillAmt');
+                if (pkgEl && pkgSelect) pkgEl.textContent = pkgSelect.value || 'Custom Milestone / Deposit';
+                const isUsd = currencySelect?.value === 'USD';
+                const ch = methodSelect?.value === 'PayPal' ? 'PayPal' : 'UPI';
+                if (methodEl) methodEl.textContent = `${ch} (${isUsd ? 'USD $' : 'INR ₹'})`;
+                if (amtEl) {
+                    const num = Number(amountInput?.value || 0);
+                    amtEl.textContent =
+                        Number.isFinite(num) && num >= 1
+                            ? `${isUsd ? '$' : '₹'}${num.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`
+                            : '—';
+                }
+            }
+
             function syncUpiDeepLink() {
+                syncLiveBillPreview();
                 if (!upiDeepLinkBtn) return;
                 const parsedAmt = Math.round(Number(amountInput?.value || 0));
                 const project = (projectInput?.value || 'Website Development').trim().slice(0, 40);
@@ -8338,6 +8596,7 @@
                     upiDeepLinkBtn.href = `upi://pay?pa=mitpatel24112007@okhdfcbank&pn=Patel%20Meet&cu=INR&tn=${note}`;
                 }
             }
+            syncLiveBillPreview();
 
             function setQrTab(channel, syncSelects = true) {
                 const isPaypal = channel === 'PayPal';
@@ -8390,7 +8649,9 @@
                     const pkg = card.dataset.pkg || 'Custom Milestone / Deposit';
                     if (pkgSelect) pkgSelect.value = pkg;
                     syncUpiDeepLink();
-                    amountInput?.focus();
+                    if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+                        amountInput?.focus();
+                    }
                     showToast(`${pkg} selected — enter agreed amount`);
                 });
             });
@@ -8398,6 +8659,7 @@
             pkgSelect?.addEventListener('change', () => {
                 const match = Array.from(pricingCards).find(c => c.dataset.pkg === pkgSelect.value);
                 if (match) match.click();
+                syncLiveBillPreview();
             });
 
             function startStatusPolling(invoiceNumber, receiptToken) {
@@ -8424,7 +8686,13 @@
                             }
                             if (heading) heading.textContent = `Official Invoice Issued (${invoiceNumber})`;
                             if (sub) sub.textContent = 'Meet has verified and confirmed your payment! Your official printable invoice is now unlocked and ready.';
+                            const dlPdfBtn = document.getElementById('payDownloadPdfLink');
                             if (viewHereBtn) viewHereBtn.style.display = 'inline-flex';
+                            if (dlPdfBtn) {
+                                dlPdfBtn.href = `/invoice/${encodeURIComponent(invoiceNumber)}/pdf?t=${encodeURIComponent(receiptToken)}`;
+                                dlPdfBtn.setAttribute('download', `Invoice-${invoiceNumber}.pdf`);
+                                dlPdfBtn.style.display = 'inline-flex';
+                            }
                             if (invoiceLinkEl) {
                                 invoiceLinkEl.href = localInvoicePath;
                                 invoiceLinkEl.style.display = 'inline-flex';
@@ -8509,7 +8777,9 @@
                     if (heading) heading.textContent = "Payment Submitted · Pending Meet's Confirmation";
                     if (sub) sub.innerHTML = 'Send the pre-filled verification message to Meet on WhatsApp now. Your official invoice is locked as <strong>Pending</strong> and will unlock automatically the moment Meet confirms your payment.';
 
+                    const dlPdfBtn = document.getElementById('payDownloadPdfLink');
                     if (viewHereBtn) viewHereBtn.style.display = 'none';
+                    if (dlPdfBtn) { dlPdfBtn.href = '#'; dlPdfBtn.style.display = 'none'; }
                     if (invoiceLinkEl) {
                         invoiceLinkEl.href = '#';
                         invoiceLinkEl.style.display = 'none';
@@ -8558,10 +8828,21 @@
             window.openInvoiceViewer = (url, invNum) => {
                 if (!invModal || !invFrame || !url) return;
                 const absoluteUrl = /^https?:\/\//i.test(url) ? url : `${window.location.origin}${url}`;
+                let pdfUrl = '';
+                try {
+                    const parsed = new URL(absoluteUrl);
+                    parsed.pathname = parsed.pathname.replace(/\/$/, '') + '/pdf';
+                    pdfUrl = parsed.toString();
+                } catch {}
                 invTitle.textContent = invNum ? `Invoice ${invNum}` : 'Official Invoice';
                 invFullLink.href = absoluteUrl;
+                if (invPrintBtn && pdfUrl) {
+                    invPrintBtn.href = pdfUrl;
+                    invPrintBtn.setAttribute('download', `Invoice-${invNum || 'Receipt'}.pdf`);
+                }
                 invFrame.src = url;
                 invModal.dataset.invUrl = absoluteUrl;
+                invModal.dataset.pdfUrl = pdfUrl;
                 invModal.classList.add('open');
             };
 
@@ -8582,18 +8863,6 @@
             invCopyBtn?.addEventListener('click', () => {
                 const u = invModal?.dataset?.invUrl || '';
                 if (u) copyText(u, 'Invoice link copied!');
-            });
-
-            invPrintBtn?.addEventListener('click', () => {
-                try {
-                    if (invFrame?.contentWindow) {
-                        invFrame.contentWindow.focus();
-                        invFrame.contentWindow.print();
-                        return;
-                    }
-                } catch {}
-                const u = invModal?.dataset?.invUrl;
-                if (u) window.location.href = u;
             });
 
             // Self-Service Invoice Lookup Form
@@ -8676,11 +8945,14 @@
                 lastInvoiceNumber = '';
                 lastInvoiceConfirmed = false;
                 const viewHereBtn = document.getElementById('payViewInvoiceHereBtn');
+                const dlPdfBtn = document.getElementById('payDownloadPdfLink');
                 if (viewHereBtn) viewHereBtn.style.display = 'none';
+                if (dlPdfBtn) { dlPdfBtn.href = '#'; dlPdfBtn.style.display = 'none'; }
                 if (invoiceLinkEl) { invoiceLinkEl.href = '#'; invoiceLinkEl.style.display = 'none'; }
                 successPanel.classList.remove('show');
                 form.reset();
                 form.style.display = 'grid';
+                syncLiveBillPreview();
                 const errBox = document.getElementById('paymentFormError');
                 if (errBox) { errBox.style.display = 'none'; errBox.textContent = ''; }
                 if (currentProfile) {

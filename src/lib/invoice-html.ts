@@ -828,7 +828,8 @@ export function renderOfficialInvoicePage(payment: PaymentInvoiceView): string {
     <a href="/" class="btn btn-light">← Back to Portfolio</a>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <button type="button" class="btn btn-light" id="copyInvUrlBtn">Copy Link</button>
-      <button type="button" class="btn btn-gold" onclick="window.print()">Download / Print PDF</button>
+      <button type="button" class="btn btn-dark" onclick="window.print()">Print</button>
+      <a class="btn btn-gold" href="/invoice/${encodeURIComponent(payment.invoiceNumber)}/pdf?t=${encodeURIComponent(payment.receiptToken)}" download="Invoice-${escHtml(payment.invoiceNumber)}.pdf">Download PDF ↓</a>
     </div>
   </div>
 

@@ -40,6 +40,7 @@ import {
   sanitizeHttpUrl,
   sanitizeWhatsappDigits,
 } from './src/lib/invoice-html.ts';
+import { generateOfficialInvoicePdf } from './src/lib/invoice-pdf.ts';
 import {
   isAdminEmail,
   optionalAuth,
@@ -1168,6 +1169,40 @@ app.get(['/invoice/:invoiceNumber', '/api/invoice/:invoiceNumber'], async (req, 
     res.send(renderOfficialInvoicePage(payment));
   } catch {
     res.status(500).send('Unable to render invoice.');
+  }
+});
+
+// Direct Vector A4 PDF Invoice Download (works identically on phones, WhatsApp browser, and laptops)
+app.get(['/invoice/:invoiceNumber/pdf', '/api/invoice/:invoiceNumber/pdf'], async (req, res) => {
+  try {
+    const invoiceNumber =
+      typeof req.params.invoiceNumber === 'string' ? req.params.invoiceNumber.trim() : '';
+    const receiptToken = typeof req.query.t === 'string' ? req.query.t.trim() : '';
+    if (!/^INV-\d{4}-\d{4,8}$/.test(invoiceNumber) || !/^[a-f0-9]{16,64}$/.test(receiptToken)) {
+      res.status(404).send('Invoice PDF link is invalid or incomplete.');
+      return;
+    }
+    const payment = await getPaymentByInvoiceAndToken(invoiceNumber, receiptToken);
+    if (!payment) {
+      res.status(404).send('Invoice not found.');
+      return;
+    }
+    if (payment.status !== 'confirmed') {
+      res.status(403).send('This invoice PDF is locked until Meet confirms the payment.');
+      return;
+    }
+    const pdfBytes = await generateOfficialInvoicePdf(payment);
+    const disposition = req.query.view === '1' ? 'inline' : 'attachment';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `${disposition}; filename="Invoice-${payment.invoiceNumber}.pdf"`,
+    );
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(Buffer.from(pdfBytes));
+  } catch (error) {
+    console.error('Invoice PDF generation error:', error);
+    res.status(500).send('Unable to generate invoice PDF right now.');
   }
 });
 
