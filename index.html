@@ -138,17 +138,31 @@
         }
 
         /* =========================================================
-           SMOOTH COMPOSITOR ANIMATIONS
+           SMOOTH COMPOSITOR ANIMATIONS & MOTION CHOREOGRAPHY
         ========================================================= */
         .reveal {
             opacity: 0;
-            transform: translateY(18px);
-            transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+            transform: translateY(20px);
+            transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+            will-change: opacity, transform;
         }
 
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
+        }
+
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(16px) scale(0.985);
+            transition: opacity 440ms var(--ease-out), transform 440ms var(--ease-out);
+            transition-delay: var(--stagger-delay, 0ms);
+            will-change: opacity, transform;
+        }
+
+        .stagger-item.in-view {
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
 
         @keyframes fadeSlideIn {
@@ -170,6 +184,17 @@
             to {
                 opacity: 1;
                 transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes sheetSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(28px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
             }
         }
 
@@ -419,11 +444,32 @@
         }
 
         /* =========================================================
-           HERO SECTION
+           HERO SECTION & ARCHITECTURAL GRID BACKDROP
         ========================================================= */
         .hero-section {
-            padding-top: 112px;
+            position: relative;
+            padding-top: 108px;
             padding-bottom: 48px;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, var(--border) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+            background-size: 64px 64px;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 15%, transparent 100%);
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        .hero-section > .container {
+            position: relative;
+            z-index: 1;
         }
 
         .hero-split {
@@ -524,11 +570,21 @@
             position: relative;
             border-radius: var(--radius-outer);
             overflow: hidden;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
             background: var(--surface);
             min-height: 460px;
             height: 100%;
-            animation: fadeSlideIn 550ms var(--ease-out);
+            box-shadow: var(--shadow-elevated);
+            animation: fadeSlideIn 580ms var(--ease-out) 120ms both;
+        }
+
+        .hero-portrait-frame::after {
+            content: '';
+            position: absolute;
+            inset: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            pointer-events: none;
         }
 
         .hero-portrait-frame img {
@@ -536,11 +592,11 @@
             height: 100%;
             object-fit: cover;
             object-position: center 20%;
-            transition: transform 500ms var(--ease-out);
+            transition: transform 550ms var(--ease-out);
         }
 
         .hero-portrait-frame:hover img {
-            transform: scale(1.02);
+            transform: scale(1.025);
         }
 
         .portrait-fallback {
@@ -561,7 +617,7 @@
         .hero-portrait-scrim {
             position: absolute;
             inset: 0;
-            background: linear-gradient(to top, rgba(5, 5, 5, 0.9) 0%, rgba(5, 5, 5, 0.35) 38%, transparent 70%);
+            background: linear-gradient(to top, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.36) 40%, transparent 72%);
             display: flex;
             flex-direction: column;
             justify-content: flex-end;
@@ -590,6 +646,7 @@
             border-radius: var(--radius-outer);
             background: var(--surface);
             overflow: hidden;
+            animation: fadeSlideIn 620ms var(--ease-out) 180ms both;
         }
 
         .metric-cell {
@@ -738,7 +795,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+            transition: border-color 180ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
             animation: fadeSlideIn 320ms var(--ease-out);
         }
 
@@ -747,8 +804,13 @@
         }
 
         .project-card:hover {
-            border-color: var(--border-strong);
-            transform: translateY(-3px);
+            border-color: rgba(242, 183, 5, 0.42);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .project-card:active {
+            transform: scale(0.99);
         }
 
         .project-media {
@@ -1358,13 +1420,18 @@
             border-radius: var(--radius-outer);
             display: flex;
             flex-direction: column;
-            transition: border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+            transition: border-color 180ms var(--ease-out), transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
             animation: fadeSlideIn 300ms var(--ease-out);
         }
 
         .security-card:hover {
-            border-color: var(--border-strong);
-            transform: translateY(-3px);
+            border-color: rgba(242, 183, 5, 0.42);
+            transform: translateY(-4px);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .security-card:active {
+            transform: scale(0.99);
         }
 
         .security-card-meta {
@@ -1794,15 +1861,15 @@
 
         .memory-grid {
             display: grid;
-            grid-template-columns: repeat(4, 72px);
+            grid-template-columns: repeat(4, minmax(54px, 72px));
             gap: 10px;
             justify-content: center;
             margin: 18px auto;
         }
 
         .memory-card {
-            width: 72px;
-            height: 72px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
             border-radius: 10px;
             border: 1px solid var(--border-strong);
             background: var(--surface-alt);
@@ -2276,8 +2343,8 @@
             right: 20px;
             bottom: 20px;
             z-index: 1600;
-            height: 42px;
-            padding: 0 15px;
+            height: 44px;
+            padding: 0 16px;
             border-radius: 10px;
             background: var(--surface);
             border: 1px solid rgba(242, 183, 5, 0.55);
@@ -2297,12 +2364,30 @@
             background: var(--surface-alt);
         }
 
-        .bottom-ai-fab .fab-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 2px;
-            background: var(--accent);
-            box-shadow: 0 0 10px rgba(242, 183, 5, 0.75);
+        .modal-sheet-grab {
+            display: none;
+            width: 38px;
+            height: 4px;
+            border-radius: 99px;
+            background: var(--border-strong);
+            margin: 10px auto 2px;
+            flex-shrink: 0;
+        }
+
+        .mobile-thumb-bar {
+            display: none;
+        }
+
+        .db-pwd-form {
+            display: none;
+            margin-bottom: 16px;
+            padding: 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-inner);
+            background: var(--surface-alt);
+            gap: 10px;
+            grid-template-columns: 1fr 1fr auto;
+            align-items: end;
         }
 
         /* =========================================================
@@ -2349,6 +2434,7 @@
             border-radius: var(--radius-inner);
             background: var(--surface-alt);
             overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             max-height: 440px;
         }
 
@@ -2403,8 +2489,9 @@
         #toast {
             position: fixed;
             right: 20px;
-            bottom: 72px;
+            bottom: 76px;
             z-index: 3000;
+            max-width: min(380px, calc(100vw - 32px));
             padding: 12px 18px;
             border-radius: var(--radius-btn);
             background: var(--surface-alt);
@@ -2425,7 +2512,7 @@
         }
 
         /* =========================================================
-           RESPONSIVE & REDUCED MOTION
+           RESPONSIVE MOBILE & TABLET LAYOUT + TOUCH ERGONOMICS
         ========================================================= */
         @media (max-width: 1024px) {
             .project-card,
@@ -2452,23 +2539,43 @@
         }
 
         @media (max-width: 900px) {
+            .site-header {
+                height: 52px;
+            }
+            html {
+                scroll-padding-top: 66px;
+            }
+            .mobile-drawer {
+                top: 52px;
+                overflow-y: auto;
+            }
             .nav-links,
             .header-action .nav-cta {
                 display: none;
             }
             .mobile-menu-toggle {
                 display: inline-flex;
+                width: 40px;
+                height: 40px;
+            }
+            .hero-section {
+                padding-top: 84px;
+                padding-bottom: 36px;
             }
             .hero-split {
                 grid-template-columns: 1fr;
-                gap: 32px;
+                gap: 28px;
             }
             .hero-portrait-frame {
-                min-height: 360px;
-                max-height: 460px;
+                min-height: 320px;
+                max-height: 440px;
             }
             .metrics-strip {
                 grid-template-columns: repeat(2, 1fr);
+                margin-top: 28px;
+            }
+            .metric-cell {
+                padding: 18px 16px;
             }
             .metric-cell:nth-child(2) {
                 border-right: none;
@@ -2483,15 +2590,158 @@
             }
         }
 
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+            }
+            .bottom-ai-fab {
+                display: none;
+            }
+            .mobile-thumb-bar {
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: calc(48px + env(safe-area-inset-bottom, 0px));
+                padding-bottom: env(safe-area-inset-bottom, 0px);
+                background: var(--nav-bg);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-top: 1px solid var(--border);
+                z-index: 1550;
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                align-items: center;
+            }
+            .thumb-tab {
+                height: 48px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                font-size: 11px;
+                font-weight: 600;
+                color: var(--text-secondary);
+                white-space: nowrap;
+                transition: color 140ms var(--ease-out), transform 140ms var(--ease-out);
+            }
+            .thumb-tab:active {
+                transform: scale(0.95);
+            }
+            .thumb-tab.accent {
+                color: var(--accent);
+            }
+            .filter-bar,
+            .tools-tabs {
+                display: flex;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                max-width: 100%;
+                width: 100%;
+            }
+            .filter-bar::-webkit-scrollbar,
+            .tools-tabs::-webkit-scrollbar {
+                display: none;
+            }
+            .filter-btn,
+            .tool-tab-btn {
+                min-height: 40px;
+                flex-shrink: 0;
+            }
+            .modal-backdrop {
+                padding: 12px 0 0;
+                align-items: flex-end;
+            }
+            .modal-dialog,
+            .modal-dialog.modal-wide {
+                width: 100%;
+                max-height: 92dvh;
+                border-radius: 20px 20px 0 0;
+                border-bottom: none;
+                animation: sheetSlideUp 240ms var(--ease-out);
+            }
+            .modal-sheet-grab {
+                display: block;
+            }
+            .modal-head {
+                padding: 12px 18px 14px;
+            }
+            .modal-content {
+                padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+            }
+            .ai-console-card {
+                order: -1;
+            }
+            .ai-thread {
+                min-height: 220px;
+                max-height: 36dvh;
+            }
+            .db-pwd-form {
+                grid-template-columns: 1fr;
+            }
+            .field-input,
+            .field-select,
+            .field-textarea {
+                font-size: 16px;
+            }
+            #toast {
+                right: 16px;
+                left: 16px;
+                bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+                max-width: none;
+                text-align: center;
+            }
+        }
+
         @media (max-width: 640px) {
             .container {
                 width: calc(100% - 32px);
             }
             .section {
-                padding: 56px 0;
+                padding: 48px 0;
+            }
+            .section-head {
+                margin-bottom: 28px;
+                gap: 16px;
+            }
+            .hero-title {
+                font-size: clamp(2rem, 8.2vw, 2.7rem);
+                max-width: none;
+            }
+            .hero-actions {
+                margin-top: 24px;
+                gap: 10px;
+            }
+            .hero-actions .btn {
+                flex: 1 1 auto;
+                min-height: 44px;
+            }
+            .hero-utilities {
+                margin-top: 28px;
+                gap: 8px;
+            }
+            .utility-btn {
+                min-height: 42px;
+                font-size: 12px;
+            }
+            .projects-bento {
+                grid-template-columns: 1fr;
+                gap: 18px;
             }
             .project-card,
-            .project-card.featured,
+            .project-card.featured {
+                grid-column: auto;
+            }
+            .project-body,
+            .editorial-block,
+            .tool-card,
+            .form-card,
+            .portal-panel {
+                padding: 20px;
+            }
             .capabilities-grid,
             .security-grid,
             .arcade-selector,
@@ -2500,10 +2750,44 @@
             .db-stats-grid,
             .form-row-2 {
                 grid-template-columns: 1fr;
-                grid-column: span 12;
+            }
+            .db-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .focus-row,
+            .contact-dir-item {
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+            .focus-row span:last-child,
+            .focus-row a,
+            .contact-dir-item a,
+            .contact-dir-item button {
+                text-align: left;
+                word-break: break-word;
+            }
+            .showreel-controls {
+                padding: 12px 14px;
+            }
+            .showreel-chapters {
+                width: 100%;
+                flex-wrap: nowrap;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            .showreel-chapters::-webkit-scrollbar {
+                display: none;
+            }
+            .chapter-btn {
+                flex-shrink: 0;
+                min-height: 36px;
             }
             .cv-sheet {
-                padding: 20px;
+                padding: 18px;
+            }
+            .cv-header div[style*="text-align:right"] {
+                text-align: left !important;
             }
             .qr-workspace {
                 grid-template-columns: 1fr;
@@ -2511,20 +2795,34 @@
             .qr-frame {
                 margin-inline: auto;
             }
+            .arcade-stage {
+                padding: 16px;
+            }
+            .ttt-board {
+                grid-template-columns: repeat(3, min(84px, 24vw));
+            }
+            .ttt-cell {
+                width: min(84px, 24vw);
+                height: min(84px, 24vw);
+                font-size: 26px;
+            }
             .snake-grid {
-                grid-template-columns: repeat(20, 13px);
-                grid-template-rows: repeat(20, 13px);
+                grid-template-columns: repeat(20, min(14px, 3.6vw));
+                grid-template-rows: repeat(20, min(14px, 3.6vw));
             }
             .snake-cell {
-                width: 13px;
-                height: 13px;
+                width: min(14px, 3.6vw);
+                height: min(14px, 3.6vw);
+            }
+            .site-footer {
+                padding: 32px 0 36px;
             }
         }
 
         @media (prefers-reduced-motion: reduce) {
             html { scroll-behavior: auto; }
             .marquee-track { animation: none; }
-            .reveal { opacity: 1; transform: none; transition: none; }
+            .reveal, .stagger-item { opacity: 1; transform: none; transition: none; }
             *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
     </style>
@@ -2557,11 +2855,14 @@
     </header>
 
     <div class="mobile-drawer" id="mobileDrawer" aria-label="Mobile navigation">
-        <a href="#work">Work</a>
-        <a href="#security">Security</a>
-        <a href="#tools">Tools</a>
-        <a href="#appointment">Schedule</a>
-        <a href="#contact">Contact</a>
+        <a href="#work">Selected Work</a>
+        <a href="#security">Cybersecurity Fields</a>
+        <a href="#showreel">Motion Showreel</a>
+        <a href="#tools">Tools &amp; Resume</a>
+        <a href="#appointment">Book Consultation</a>
+        <a href="#contact">Direct Contact</a>
+        <button type="button" id="mobileAiHelpBtn">Open AI Help Copilot</button>
+        <button type="button" id="mobileThemeBtn">Toggle Light / Dark Theme</button>
         <button type="button" id="mobileAuthBtn">Sign In with Google</button>
     </div>
 
@@ -2572,25 +2873,25 @@
                 <div class="hero-split">
                     <div class="hero-copy">
                         <div>
-                            <div class="hero-kicker">
+                            <div class="hero-kicker hero-stagger-1">
                                 <span>Full-Stack, AI &amp; Cybersecurity Engineer</span>
                                 <span class="sep" aria-hidden="true">·</span>
                                 <span>Ahmedabad, India</span>
                                 <span class="sep" aria-hidden="true">·</span>
                                 <span>Open for Projects &amp; Security Audits</span>
                             </div>
-                            <h1 class="hero-title">Building resilient products and securing modern systems.</h1>
-                            <p class="hero-lead">
+                            <h1 class="hero-title hero-stagger-1">Building resilient products and securing modern systems.</h1>
+                            <p class="hero-lead hero-stagger-2">
                                 I architect and deploy production web platforms, applied AI tools, and Android apps—backed by advanced cybersecurity across VAPT, Red Teaming, network defense, SOC triage, and cloud hardening.
                             </p>
-                            <div class="hero-actions">
+                            <div class="hero-actions hero-stagger-3">
                                 <a href="#work" class="btn btn-primary">Explore Selected Work</a>
                                 <a href="#security" class="btn btn-secondary">Cybersecurity Fields</a>
                                 <button type="button" class="btn btn-ghost" id="openResumeModalBtn">View Resume</button>
                             </div>
                         </div>
 
-                        <div class="hero-utilities">
+                        <div class="hero-utilities hero-stagger-3">
                             <button type="button" class="utility-btn" id="themeToggleBtn">
                                 <span id="themeToggleLabel">Switch to Light Mode</span>
                             </button>
@@ -3440,15 +3741,36 @@
         </div>
     </footer>
 
-    <!-- Compact bottom-right AI Help launcher -->
+    <!-- Compact bottom-right AI Help launcher (Desktop) -->
     <button type="button" class="bottom-ai-fab" id="bottomAiHelpBtn" aria-label="Open AI Help Concierge">
-        <span class="fab-dot" aria-hidden="true"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);" aria-hidden="true"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9L12 3z"/><path d="M19 15l.9 2.1 2.1.9-2.1.9L19 21l-.9-2.1-2.1-.9 2.1-.9L19 15z"/></svg>
         <span>AI Help</span>
     </button>
+
+    <!-- Ergonomic Mobile Thumb Bar (<= 768px only) -->
+    <nav class="mobile-thumb-bar" aria-label="Mobile quick actions">
+        <a href="#work" class="thumb-tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            <span>Work</span>
+        </a>
+        <a href="#security" class="thumb-tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>Security</span>
+        </a>
+        <a href="#appointment" class="thumb-tab">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>Book</span>
+        </a>
+        <button type="button" class="thumb-tab accent" id="thumbAiHelpBtn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>AI Help</span>
+        </button>
+    </nav>
 
     <!-- ===== AI HELP CONCIERGE MODAL ===== -->
     <div class="modal-backdrop" id="aiHelpModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
         <div class="modal-dialog modal-wide">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
             <div class="modal-head">
                 <div>
                     <div class="tabular" id="aiModalBadge" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);">AI Engineering &amp; Security Concierge · Tool-Enabled</div>
@@ -3527,6 +3849,7 @@
     <!-- ===== DATABASE-PASSWORD PROTECTED PORTAL MODAL ===== -->
     <div class="modal-backdrop" id="dbPortalModal" role="dialog" aria-modal="true" aria-labelledby="dbModalTitle">
         <div class="modal-dialog modal-wide">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
             <div class="modal-head">
                 <div>
                     <div class="tabular" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);">Dedicated PostgreSQL Schema: meet_portfolio</div>
@@ -3594,8 +3917,8 @@
                             <button type="button" class="filter-btn" data-dbtab="messages">Messages Table</button>
                             <button type="button" class="filter-btn" data-dbtab="users">Users Table</button>
                         </div>
-                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                            <input type="search" id="dbSearchInput" class="field-input" style="min-height:36px;width:200px;" placeholder="Filter rows..." />
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;max-width:520px;">
+                            <input type="search" id="dbSearchInput" class="field-input" style="min-height:38px;flex:1;min-width:160px;" placeholder="Filter rows..." />
                             <button type="button" class="btn btn-secondary btn-sm" id="dbRefreshBtn">Refresh</button>
                             <button type="button" class="btn btn-secondary btn-sm" id="dbTogglePwdBtn">Change Password</button>
                             <button type="button" class="btn btn-primary btn-sm" id="dbExportJsonBtn">Export JSON</button>
@@ -3603,7 +3926,7 @@
                         </div>
                     </div>
 
-                    <form id="dbChangePwdForm" style="display:none;margin-bottom:16px;padding:16px;border:1px solid var(--border);border-radius:var(--radius-inner);background:var(--surface-alt);gap:10px;grid-template-columns:1fr 1fr auto;align-items:end;">
+                    <form id="dbChangePwdForm" class="db-pwd-form">
                         <div>
                             <label class="field-label" for="dbCurrPass">Current Password</label>
                             <input class="field-input" id="dbCurrPass" type="password" required />
@@ -3626,6 +3949,7 @@
     <!-- ===== CASE STUDY LIGHTBOX MODAL ===== -->
     <div class="modal-backdrop" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
         <div class="modal-dialog">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
             <div class="modal-head">
                 <div>
                     <div id="pmMeta" style="font-size:12px;color:var(--text-muted);"></div>
@@ -3670,6 +3994,7 @@
     <!-- ===== CYBERSECURITY DOMAIN METHODOLOGY MODAL ===== -->
     <div class="modal-backdrop" id="securityModal" role="dialog" aria-modal="true" aria-labelledby="smTitle">
         <div class="modal-dialog">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
             <div class="modal-head">
                 <div>
                     <div id="smMeta" style="font-family:var(--font-mono);font-size:12px;color:var(--accent);"></div>
@@ -3702,6 +4027,7 @@
     <!-- ===== RESUME PREVIEW MODAL ===== -->
     <div class="modal-backdrop" id="resumeModal" role="dialog" aria-modal="true" aria-labelledby="rmTitle">
         <div class="modal-dialog">
+            <div class="modal-sheet-grab" aria-hidden="true"></div>
             <div class="modal-head">
                 <h3 id="rmTitle" style="font-size:18px;font-weight:700;">Meet Patel — Resume</h3>
                 <div style="display:flex;align-items:center;gap:10px;">
@@ -3987,20 +4313,57 @@
         document.getElementById('copyEmailDirBtn').addEventListener('click', () => copyText(EMAIL, 'Email copied: ' + EMAIL));
 
         /* =========================================================
-           SCROLL REVEAL ANIMATIONS
+           SCROLL REVEAL & STAGGER CHOREOGRAPHY ANIMATIONS
         ========================================================= */
         const revealObserver = new IntersectionObserver(
             entries => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('visible');
+                        entry.target.classList.add('in-view');
                         revealObserver.unobserve(entry.target);
                     }
                 });
             },
-            { threshold: 0.08 }
+            { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
         );
         document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        function applyStaggerAnimations(containerSelector, itemSelector) {
+            const items = document.querySelectorAll(`${containerSelector} ${itemSelector}`);
+            items.forEach((item, idx) => {
+                item.classList.add('stagger-item');
+                item.style.setProperty('--stagger-delay', `${Math.min(idx * 55, 330)}ms`);
+                const rect = item.getBoundingClientRect();
+                if (rect.top < window.innerHeight * 0.96) {
+                    requestAnimationFrame(() => item.classList.add('in-view'));
+                } else {
+                    revealObserver.observe(item);
+                }
+            });
+        }
+        applyStaggerAnimations('#about', '.capability-item');
+        applyStaggerAnimations('#journey', '.journey-row');
+
+        // Kinetic tabular metric count-up on hero metrics strip
+        document.querySelectorAll('.metrics-strip .metric-value').forEach(el => {
+            const raw = el.textContent.trim();
+            if (/^\d{2,4}$/.test(raw)) {
+                const target = Number(raw);
+                const padLen = raw.length;
+                const startTs = performance.now();
+                const duration = target > 100 ? 680 : 520;
+                const step = now => {
+                    const p = Math.min(1, (now - startTs) / duration);
+                    const eased = 1 - Math.pow(1 - p, 3);
+                    const val = Math.round(eased * target);
+                    el.textContent = String(val).padStart(padLen, '0');
+                    if (p < 1) requestAnimationFrame(step);
+                    else el.textContent = raw;
+                };
+                requestAnimationFrame(step);
+            }
+        });
 
         /* =========================================================
            THEME TOGGLE
@@ -4044,10 +4407,15 @@
         }, { passive: true });
 
         /* =========================================================
-           MOBILE DRAWER
+           MOBILE DRAWER & THUMB NAVIGATION
         ========================================================= */
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileDrawer = document.getElementById('mobileDrawer');
+
+        function closeMobileDrawer() {
+            mobileDrawer.classList.remove('open');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+        }
 
         mobileMenuBtn.addEventListener('click', () => {
             const open = mobileDrawer.classList.toggle('open');
@@ -4055,10 +4423,22 @@
         });
 
         mobileDrawer.querySelectorAll('a').forEach(a => {
-            a.addEventListener('click', () => {
-                mobileDrawer.classList.remove('open');
-                mobileMenuBtn.setAttribute('aria-expanded', 'false');
-            });
+            a.addEventListener('click', closeMobileDrawer);
+        });
+
+        document.getElementById('mobileThemeBtn')?.addEventListener('click', () => {
+            themeToggleBtn.click();
+            closeMobileDrawer();
+        });
+
+        document.getElementById('mobileAiHelpBtn')?.addEventListener('click', () => {
+            closeMobileDrawer();
+            window.openAiHelpModal?.();
+        });
+
+        document.getElementById('thumbAiHelpBtn')?.addEventListener('click', () => {
+            closeMobileDrawer();
+            window.openAiHelpModal?.();
         });
 
         /* =========================================================
@@ -4106,6 +4486,8 @@
 
                 projectsGrid.appendChild(card);
             });
+
+            applyStaggerAnimations('#projectsGrid', '.project-card');
 
             projectsGrid.querySelectorAll('[data-inspect]').forEach(el => {
                 el.addEventListener('click', () => openProjectModal(el.dataset.inspect));
@@ -4222,6 +4604,8 @@
                 `;
                 securityGrid.appendChild(card);
             });
+
+            applyStaggerAnimations('#securityGrid', '.security-card');
 
             securityGrid.querySelectorAll('[data-sec-id]').forEach(btn => {
                 btn.addEventListener('click', () => openSecurityModal(btn.dataset.secId));
